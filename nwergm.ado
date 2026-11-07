@@ -2062,7 +2062,7 @@ program nwergm, eclass
 	}
 	// tripartite branch: under a dyad-dependent constraint MCMLE starts from zero and the MPLE is discarded
 	// (see below), so do not build the (large) MPLE design or fit it at all
-	local __tp_skipmple = (`__con_active' & "`con_dind'" == "0" & inlist("`method'", "mcmle", "cd") & `"`init'"' == "" & !`__ergm_curved')
+	local __tp_skipmple = (`__con_active' & "`con_dind'" == "0" & inlist("`method'", "mcmle", "cd") & !`__ergm_curved')
 	if `__tp_skipmple' local __ergm_sparse 0
 	if "`nonative'" == "" & !`__ergm_sparse' {
 		mata: __ergm_mple_native_setup_rc = ErgmNativeSetup(__nwergm_last_M, `__spdcode', __nwergm_last_G)
