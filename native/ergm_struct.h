@@ -56,6 +56,15 @@
 #define STC_OSTAR_ATTR      1038
 #define STC_ISTAR_ATTR      1039
 #define STC_BALANCE         1040  /* balance: triads of type 102 or 300 (directed), with 1 or 3 ties (undirected) */
+/* tripartite branch (experimental, not in R; undirected two-mode networks whose mode-1 nodes have attr == 0):
+   TP_STARCOV: sum over mode-1 nodes p of sum over unordered pairs {x, y} of p's partners of cm[x, y] (cm symmetric);
+               attr: 0 = mode-1 node, nonzero = mode-2 node.
+   TP_COLOC:   sum over "centre" nodes a (attr == -1) of sum over unordered pairs {p, q} of a's partners of the number of
+               pairs (y, z), y a partner of p and z a partner of q, both with attr > 0 and attr[y] == attr[z];
+               attr: 0 = mode-1 node, -1 = centre class, > 0 = category of the matched class.
+   Both identify the mode-1 endpoint of a toggled dyad by attr == 0, so they need no bipartite bookkeeping. */
+#define STC_TP_STARCOV      1041
+#define STC_TP_COLOC        1042
 
 #define S_OUT(g, v) ((g)->directed ? &(g)->outadj[(v)] : &(g)->adj[(v)])
 #define S_IN(g, v)  ((g)->directed ? &(g)->inadj[(v)] : (adjlist_t *)NULL)
@@ -588,6 +597,64 @@ static double change_struct(graph_t *g, int code, double p1, double p2, double *
 				return tied ? -c : c;
 			}
 			return 0.0;
+		}
+		case STC_TP_STARCOV: {
+			long pnode, x, m;
+			double c = 0.0;
+			adjlist_t *L;
+			if (attr[i] == 0.0 && attr[j] != 0.0) { pnode = i; x = j; }
+			else if (attr[j] == 0.0 && attr[i] != 0.0) { pnode = j; x = i; }
+			else return 0.0;
+			L = &g->adj[pnode];
+			for (m = 0; m < L->len; m++) {
+				long y = L->nb[m];
+				if (y != x) c += cm[(x - 1) * n + (y - 1)];
+			}
+			return tied ? -c : c;
+		}
+		case STC_TP_COLOC: {
+			long pnode, x, m, m2, m3;
+			double c = 0.0;
+			adjlist_t *L, *L2, *L3;
+			if (attr[i] == 0.0 && attr[j] != 0.0) { pnode = i; x = j; }
+			else if (attr[j] == 0.0 && attr[i] != 0.0) { pnode = j; x = i; }
+			else return 0.0;
+			if (attr[x] == -1.0) {
+				/* x is a centre: pairs (pnode, q), q another partner of x */
+				L = &g->adj[x]; L2 = &g->adj[pnode];
+				for (m = 0; m < L->len; m++) {
+					long q = L->nb[m];
+					if (q == pnode) continue;
+					L3 = &g->adj[q];
+					for (m2 = 0; m2 < L2->len; m2++) {
+						long y = L2->nb[m2];
+						if (!(attr[y] > 0.0)) continue;
+						for (m3 = 0; m3 < L3->len; m3++) {
+							long z = L3->nb[m3];
+							if (attr[z] > 0.0 && attr[z] == attr[y]) c += 1.0;
+						}
+					}
+				}
+			}
+			else if (attr[x] > 0.0) {
+				/* x is matched-class: for every centre a of pnode, partners q != pnode of a with a partner z matching x */
+				L2 = &g->adj[pnode];
+				for (m2 = 0; m2 < L2->len; m2++) {
+					long a = L2->nb[m2];
+					if (attr[a] != -1.0) continue;
+					L = &g->adj[a];
+					for (m = 0; m < L->len; m++) {
+						long q = L->nb[m];
+						if (q == pnode) continue;
+						L3 = &g->adj[q];
+						for (m3 = 0; m3 < L3->len; m3++) {
+							long z = L3->nb[m3];
+							if (attr[z] == attr[x]) c += 1.0;
+						}
+					}
+				}
+			}
+			return tied ? -c : c;
 		}
 		case STC_TRIADCENSUS:
 			return s_triadcensus(g, i, j, tied, (long)p1);

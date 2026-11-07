@@ -217,8 +217,14 @@ program nwergm, eclass
 				error 198
 			}
 		if `"`structural'"' != "" {
-			di "{err}structural() terms are not available for a two-mode network; use the bipartite terms."
-			error 198
+			// tripartite branch: only the tp* structural terms are allowed on a two-mode network
+			local __tp_rest `"`structural'"'
+			local __tp_rest : subinstr local __tp_rest "tpstarcov" "", all
+			local __tp_rest : subinstr local __tp_rest "tpcoloc" "", all
+			if regexm(`"`__tp_rest'"', "(^|[ )])[a-z][a-z0-9.]*[ ]*\(") | regexm(`"`__tp_rest'"', "^[ ]*[a-z]") {
+				di "{err}structural() terms are not available for a two-mode network (tripartite branch: only tpstarcov() and tpcoloc())."
+				error 198
+			}
 		}
 		}
 	}
