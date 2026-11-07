@@ -14050,7 +14050,9 @@ real matrix _ergm_con_bdfix(real matrix x, real scalar n, real scalar ismax)
 string rowvector _ergm_con_implies(string scalar nm)
 {
 	if (nm == "edges") return(("edges"))
-	if (nm == "degrees") return(("degrees", "edges", "idegrees", "odegrees", "idegreedist", "odegreedist", "degreedist", "bd"))
+	// tripartite branch (experimental): degrees no longer implies bd, so degrees + bd() keeps the degree bounds
+	// as a rejection check on the tetrad proposal (degree by alter group, e.g. one agency and one club per player).
+	if (nm == "degrees") return(("degrees", "edges", "idegrees", "odegrees", "idegreedist", "odegreedist", "degreedist"))
 	if (nm == "odegrees") return(("odegrees", "edges", "odegreedist"))
 	if (nm == "idegrees") return(("idegrees", "edges", "idegreedist"))
 	if (nm == "b1degrees" | nm == "b2degrees") return((nm, "edges"))
@@ -14104,7 +14106,7 @@ void _ergm_con_finish(string scalar weights)
 		if (__ncon_hasdyad & cols(nb) > 0 & !(cols(nb) == 1 & nb[1] == "edges")) nb = ("__no__")
 		if (cols(nb) == 1) {
 			if (nb[1] == "edges") code = 20
-			else if (nb[1] == "degrees" & !hasbd) code = 30
+			else if (nb[1] == "degrees") code = (hasbd & __ncon_bip) ? 38 : 30	// tripartite branch: degrees + bd() on a two-mode network -> typed swap (38)
 			else if (nb[1] == "odegrees" & !hasbd) code = 31
 			else if (nb[1] == "idegrees" & !hasbd) code = 32
 			else if (nb[1] == "b1degrees" & !hasbd) code = 33
@@ -14114,9 +14116,9 @@ void _ergm_con_finish(string scalar weights)
 			else if (nb[1] == "idegreedist" & !hasbd) code = 37
 			else if (nb[1] == "dyadnoise" & !hasbd & !__ncon_hasdyad) code = (rnd ? 50 : 51)
 		}
-		else if (cols(nb) == 2 & !hasbd & !__ncon_hasdyad) {
-			if (any(nb :== "idegrees") & any(nb :== "odegrees")) code = 30
-			else if (any(nb :== "b1degrees") & any(nb :== "b2degrees")) code = 30
+		else if (cols(nb) == 2 & !__ncon_hasdyad) {
+			if (any(nb :== "idegrees") & any(nb :== "odegrees") & !hasbd) code = 30
+			else if (any(nb :== "b1degrees") & any(nb :== "b2degrees")) code = (hasbd ? 38 : 30)	// tripartite branch: with bd() -> typed swap (38)
 		}
 	}
 	if (code >= .) {
