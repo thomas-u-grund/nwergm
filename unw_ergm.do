@@ -11804,8 +11804,18 @@ real matrix ergm_cd_sample(class ErgmModel scalar M, class ErgmGraph scalar G, r
 	real scalar nsteps, real scalar samplesize, pointer(real rowvector function) scalar proposalfn, real scalar acc){
 	real scalar d, step, k, tail, head, logratio, cutoff, ntog
 	real rowvector prop, chg, cum
-	real matrix out, tog
+	real matrix out, tog, tin, tout
 
+	// tripartite branch: native CD (the plugin restores the network after each draw; cur starts at 0, so the
+	// returned rows are the changes). Needed for native-only structural terms, which have no Mata change statistic.
+	if (M.native_enabled_sample & cols(M.con_par) > 0 & M.con_par[1] != 0 & st_global("TP_CD_MATA") == "") {
+		tin = G.all_ties()
+		st_numscalar("__ergm_native_cdsteps", nsteps)
+		out = ErgmNativeSampleCore(M, G, theta, 0, 1, samplesize, J(1, cols(theta), 0), tin, tout)
+		st_numscalar("__ergm_native_cdsteps", 0)
+		acc = st_numscalar("__ergm_native_naccept")
+		return(out)
+	}
 	out = J(samplesize, cols(theta), 0)
 	acc = 0
 	for (d=1; d<=samplesize; d++) {
