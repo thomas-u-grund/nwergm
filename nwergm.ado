@@ -2361,7 +2361,8 @@ program nwergm, eclass
 		else {
 			mata: `__theta0' = st_matrix("`__b_mple'")
 			// R: without a dyad-independent sample space MPLE is not an initial-value method; start from zeros
-			if `__con_active' {
+			// (tripartite branch: but keep starting values given in init())
+			if `__con_active' & `__e7_initmode' != 2 {
 				if `con_dind' == 0 mata: `__theta0' = `__theta0' :* __nwergm_last_M.isfixed
 			}
 			if `__obs_active' & !`__obs_info' mata: `__theta0' = `__theta0' :* __nwergm_last_M.isfixed
