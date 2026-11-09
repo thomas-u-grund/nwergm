@@ -293,6 +293,97 @@ static double s_tripercent(graph_t *g, long tail, long head, int tied, double *a
 	return (double)(ratiowith - ratiowithout) * (tied ? -100.0 : 100.0);
 }
 
+/* ---- tripartite branch: count cache for STC_TP_COLOC ------------------------------------------------------------
+   cnt[a][k] = number of (q, z) with q a partner of centre a and z a partner of q whose key is k (> 0). With it the
+   change statistic of a toggle costs O(deg(p)^2) instead of O(portfolio x deg). Built lazily from the graph on the
+   first use for a key array, kept in step by tpc_update() (called from toggle() before every toggle of the graph it
+   was built on), freed by tpc_free() at the start and end of every plugin call. Keys must be integers in
+   1..TPC_MAXKEY; otherwise, or with scalar __ergm_native_tpcdirect = 1, the direct count is used. */
+#define TPC_MAX 4
+#define TPC_MAXKEY 100000
+typedef struct { double *attr; long K; long *cnt; } tpc_t;
+static tpc_t g_tpc[TPC_MAX];
+static int g_ntpc = 0;
+static graph_t *g_tpc_graph = NULL;
+static int g_tpc_disabled = 0;
+
+static void tpc_free(void) {
+	int t;
+	for (t = 0; t < g_ntpc; t++) free(g_tpc[t].cnt);
+	g_ntpc = 0; g_tpc_graph = NULL;
+}
+static tpc_t *tpc_get(graph_t *g, double *attr, long n) {
+	int t;
+	long a, m, m2, K = 0, v;
+	tpc_t *c;
+	if (g_tpc_disabled || !g->adj) return NULL;
+	if (g_tpc_graph != NULL && g_tpc_graph != g) return NULL;
+	for (t = 0; t < g_ntpc; t++) if (g_tpc[t].attr == attr) return &g_tpc[t];
+	if (g_ntpc >= TPC_MAX) return NULL;
+	for (v = 1; v <= n; v++) {
+		double k = attr[v];
+		if (k > 0.0) {
+			if (k != floor(k) || k > TPC_MAXKEY) return NULL;
+			if ((long)k > K) K = (long)k;
+		}
+	}
+	c = &g_tpc[g_ntpc];
+	c->cnt = (long *)calloc((size_t)(n + 1) * (size_t)(K + 1), sizeof(long));
+	if (!c->cnt) return NULL;
+	c->attr = attr; c->K = K;
+	for (a = 1; a <= n; a++) {
+		adjlist_t *L;
+		if (attr[a] != -1.0) continue;
+		L = &g->adj[a];
+		for (m = 0; m < L->len; m++) {
+			adjlist_t *L2 = &g->adj[L->nb[m]];
+			for (m2 = 0; m2 < L2->len; m2++) {
+				double k = attr[L2->nb[m2]];
+				if (k > 0.0) c->cnt[a * (K + 1) + (long)k]++;
+			}
+		}
+	}
+	g_ntpc++;
+	g_tpc_graph = g;
+	return c;
+}
+/* called BEFORE the tie (i, j) is toggled; adding = 1 if the tie is being added */
+static void tpc_update(graph_t *g, long i, long j, int adding) {
+	int t;
+	long m, d = adding ? 1 : -1;
+	if (g != g_tpc_graph) return;
+	for (t = 0; t < g_ntpc; t++) {
+		tpc_t *c = &g_tpc[t];
+		double *attr = c->attr;
+		long p, x;
+		if (attr[i] == 0.0 && attr[j] != 0.0) { p = i; x = j; }
+		else if (attr[j] == 0.0 && attr[i] != 0.0) { p = j; x = i; }
+		else continue;
+		if (attr[x] == -1.0) {
+			adjlist_t *L = &g->adj[p];
+			for (m = 0; m < L->len; m++) {
+				double k = attr[L->nb[m]];
+				if (k > 0.0) c->cnt[x * (c->K + 1) + (long)k] += d;
+			}
+		}
+		else if (attr[x] > 0.0) {
+			adjlist_t *L = &g->adj[p];
+			long k = (long)attr[x];
+			for (m = 0; m < L->len; m++) {
+				long a = L->nb[m];
+				if (attr[a] == -1.0) c->cnt[a * (c->K + 1) + k] += d;
+			}
+		}
+	}
+}
+/* number of partners of p with key k */
+static long tpc_own(graph_t *g, double *attr, long p, double k) {
+	adjlist_t *L = &g->adj[p];
+	long m, o = 0;
+	for (m = 0; m < L->len; m++) if (attr[L->nb[m]] == k) o++;
+	return o;
+}
+
 static double change_struct(graph_t *g, int code, double p1, double p2, double *attr, double *cm, long n, double delta, long i, long j) {
 	int tied = (delta < 0.0);
 	double chg = 0.0;
@@ -619,6 +710,30 @@ static double change_struct(graph_t *g, int code, double p1, double p2, double *
 			if (attr[i] == 0.0 && attr[j] != 0.0) { pnode = i; x = j; }
 			else if (attr[j] == 0.0 && attr[i] != 0.0) { pnode = j; x = i; }
 			else return 0.0;
+			{
+				tpc_t *tc = tpc_get(g, attr, n);
+				if (tc) {
+					long KK = tc->K + 1;
+					adjlist_t *Lp = &g->adj[pnode];
+					if (attr[x] == -1.0) {
+						int pin = has_edge(g, pnode, x);
+						for (m2 = 0; m2 < Lp->len; m2++) {
+							double k = attr[Lp->nb[m2]];
+							if (!(k > 0.0)) continue;
+							c += (double)tc->cnt[x * KK + (long)k] - (pin ? (double)tpc_own(g, attr, pnode, k) : 0.0);
+						}
+					}
+					else if (attr[x] > 0.0) {
+						double own = (double)tpc_own(g, attr, pnode, attr[x]);
+						for (m2 = 0; m2 < Lp->len; m2++) {
+							long a = Lp->nb[m2];
+							if (attr[a] != -1.0) continue;
+							c += (double)tc->cnt[a * KK + (long)attr[x]] - own;
+						}
+					}
+					return tied ? -c : c;
+				}
+			}
 			if (attr[x] == -1.0) {
 				/* x is a centre: pairs (pnode, q), q another partner of x */
 				L = &g->adj[x]; L2 = &g->adj[pnode];

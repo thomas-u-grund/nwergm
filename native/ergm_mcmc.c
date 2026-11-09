@@ -2614,6 +2614,7 @@ static int toggle(graph_t *g, long i, long j) {
 		g_tlog_i[g_tlog_n] = i; g_tlog_j[g_tlog_n] = j; g_tlog_n++;
 	}
 	if (g == g_main && g->spc_on) spc_update(g, i, j);
+	if (g_ntpc > 0) tpc_update(g, i, j, !has_edge(g, i, j));
 	if (g == g_main && g_nctx > 0) ctx_commit(0, g, i, j);
 	return toggle_core(g, i, j);
 }
@@ -3236,6 +3237,7 @@ static void graph_unmake(graph_t *g) {
 }
 static void fb_free(void);
 static void ops_free(void) {
+	tpc_free();
 	int q;
 	for (q = 0; q < g_nctx; q++) {
 		graph_unmake(&g_ctx[q].g);
@@ -3793,6 +3795,11 @@ STDLL stata_call(int argc, char *argv[]) {
 		}
 	}
 	g_main = &g; g_attrp = attrs; g_covp = covmats;
+	tpc_free();
+	{
+		ST_double tv = 0.0;
+		g_tpc_disabled = (SF_scal_use("__ergm_native_tpcdirect", &tv) == 0 && tv == 1.0);
+	}
 	{
 		int q, r;
 		long t;
