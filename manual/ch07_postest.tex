@@ -109,7 +109,9 @@ After a fit \texttt{nwergm} stores the following in \texttt{e()}. The listings i
 \texttt{e(curved)} & 1 if the model has a curved term.\\
 \texttt{e(native)} & 1 if the native plugin was used (the sampler for Monte Carlo fits, the design-matrix build for pseudolikelihood fits), 0 for Mata. Informational only.\\
 \texttt{e(spcache)} & 1 if \opt{spcache} was used.\\
-\texttt{e(converged)} & 1 if the convergence test of the Monte Carlo iteration was satisfied (Monte Carlo fits only).\\
+\texttt{e(converged)} & After a Monte Carlo fit, 1 if the convergence test of the iteration was satisfied; 0 also when the maximum likelihood estimate does not exist. After a pseudolikelihood fit, 0 when the pseudolikelihood estimate does not exist (not with \opt{mpletype(penalized)}), otherwise 1 (Section~\ref{sec:existence}).\\
+\texttt{e(mple\_exists)} & 0 when the existence check found that the maximum pseudolikelihood estimate does not exist, otherwise 1; not posted with \opt{mplecheck(off)}. After a Monte Carlo fit it describes the starting value only.\\
+\texttt{e(mle\_exists)} & After a Monte Carlo fit: 0 when an observed statistic lies at the boundary of the simulated statistics, otherwise 1 (Section~\ref{sec:existence}).\\
 \texttt{e(mcmle\_iterations)} & Number of outer iterations (for stochastic approximation: of phase 2).\\
 \texttt{e(mcmc\_acceptrate)} & Acceptance rate of the final simulation.\\
 \texttt{e(mcmc\_burnin)}, \texttt{e(mcmc\_interval)}, \texttt{e(mcmc\_samplesize)} & Burn-in and interval as requested, and the number of draws kept by the last iteration (in the adaptive sample, more than the base size \opt{mcmcsamplesize()} if the effective sample size target needed it).\\

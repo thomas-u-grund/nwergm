@@ -10,6 +10,8 @@ scalars:
            e(nmissing) =  0
              e(curved) =  0
              e(native) =  1
+        e(mple_exists) =  1
+          e(converged) =  1
                  e(ll) =  -51.55428619540994
                e(ll_0) =  -83.17766166719343
               e(ll_se) =  0
@@ -30,8 +32,8 @@ macros:
              e(method) : "mple"
              e(depvar) : "flomarriage"
               e(title) : "Exponential-family random graph model (MPLE)"
-            e(version) : "1.12.0"
-             e(fittag) : "21 Nov 2026 07:34:39 13"
+            e(version) : "1.16.1"
+             e(fittag) : "30 Nov 2026 16:06:00 13"
                 e(cmd) : "nwergm"
          e(properties) : "b V"
 

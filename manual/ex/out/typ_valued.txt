@@ -15,6 +15,8 @@
    Density:  .172
    Mean degree:  6.70
    Temporal: false
+   (valued network: edges and density count every tie with a non-zero value;
+   minimum and maximum are tie values)
 
 . nwergm val, edges
 (note: tie values are ignored; the model is fitted to the binary network)

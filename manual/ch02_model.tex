@@ -35,9 +35,16 @@ which is the likelihood of a logistic regression of the tie indicators on the ch
 The variants (R's \texttt{control.ergm()} arguments):
 \begin{description}[style=nextline,nosep]
   \item[\opt{mpletype(glm|penalized)} (\texttt{MPLE.type})] \texttt{penalized} is the Firth (Jeffreys-prior) penalized pseudolikelihood, which is finite when the ordinary estimate does not exist because of separation. On a network whose dyads are all untied (or all tied) the penalized estimate is finite only when every statistic of the model varies over the dyads (for example \opt{edges} alone); otherwise \nwergm{} stops with a message that says why there is no estimate (return code 2000). It cannot be combined with \opt{offset()}.
-  \item[\opt{mplecheck(on|off)} (\texttt{MPLE.check})] Tests whether the estimate exists (a linear program for separation, solved by a simplex routine). If it does not, \nwergm{} warns \texttt{The MPLE does not exist!} and, with \opt{estimate(mple)}, reports the last iterate of \texttt{glm()}, as R does (huge coefficients, standard errors in the thousands). With \opt{mplecheck(off)} the iterate is reported without the test.
+  \item[\opt{mplecheck(on|off)} (\texttt{MPLE.check})] Tests whether the estimate exists (a linear program for separation, solved by a simplex routine). If it does not, \nwergm{} warns \texttt{The MPLE does not exist!} and, with \opt{estimate(mple)}, reports the last iterate of \texttt{glm()}, as R does (huge coefficients, standard errors in the thousands). With \opt{mplecheck(off)} the iterate is reported without the test (Section~\ref{sec:existence}).
   \item[\opt{mplecovariance(invhess|godambe|bootstrap)} (\texttt{MPLE.covariance.method})] Replaces the inverse-Hessian covariance of a dyad-dependent pseudolikelihood fit by the Godambe sandwich or by the covariance of 500 pseudolikelihood fits to networks simulated at the estimate (burn-in 1024, interval 1024).
 \end{description}
+
+\paragraph{Estimates that do not exist.}\label{sec:existence}
+An estimate does not exist when the likelihood, or the pseudolikelihood, keeps increasing as a coefficient moves towards $-\infty$ or $+\infty$: for example the coefficient of \opt{triangle} on a network without triangles. The coefficients that \nwergm{} then prints are finite numbers at which the computation stopped; they are not estimates, and \ergm{} reports \texttt{-Inf} or \texttt{+Inf} in their place. \nwergm{} prints a warning and stores \texttt{e(converged)}${}=0$, so check this scalar in do-files before using a fit.
+\begin{itemize}[nosep]
+  \item With \opt{estimate(mple)}, the existence check of \opt{mplecheck(on)} sets \texttt{e(mple\_exists)} and \texttt{e(converged)} to 0 when the ties are separated by a statistic. The penalized estimate (\opt{mpletype(penalized)}) is finite by construction and is not flagged. With \opt{mplecheck(off)} nothing is tested: \texttt{e(mple\_exists)} is not posted, and \texttt{e(converged)} is 1 whether or not the estimate exists.
+  \item After a Monte Carlo fit, \texttt{e(mle\_exists)} is 0, and so is \texttt{e(converged)}, when no simulated network of the final sample has a statistic below the observed one, or none has one above it. This is not checked for curved terms, missing dyads or constraints; there \texttt{e(mle\_exists)}${}=1$ does not show that the estimate exists. A pseudolikelihood starting value that does not exist (\texttt{e(mple\_exists)}${}=0$) does not by itself mark a Monte Carlo fit as not converged.
+\end{itemize}
 
 \subsection{Monte Carlo maximum likelihood}\label{sec:mcmle}
 

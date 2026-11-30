@@ -4,6 +4,8 @@ scalars:
            e(trifocus) =  .25
                   e(N) =  120
               e(nodes) =  16
+        e(mple_exists) =  1
+         e(mle_exists) =  1
           e(converged) =  1
    e(mcmle_iterations) =  1
     e(mcmc_acceptrate) =  .659462
@@ -20,13 +22,13 @@ scalars:
                  e(ll) =  -51.5534343475783
                e(ll_0) =  -83.17766166719343
               e(ll_se) =  .0008780343429634
-               e(df_m) =  3
-               e(rank) =  3
                 e(bic) =  117.4693439235027
                 e(aic) =  109.1068686951566
          e(deviance_0) =  166.3553233343869
            e(deviance) =  103.1068686951566
            e(df_resid) =  117
+               e(rank) =  3
+               e(df_m) =  3
 
 macros:
             e(predict) : "nwergm_p"
@@ -38,8 +40,8 @@ macros:
              e(method) : "mcmle"
              e(depvar) : "flomarriage"
               e(title) : "Exponential-family random graph model (MCMLE)"
-            e(version) : "1.12.0"
-             e(fittag) : "21 Nov 2026 07:34:35 2"
+            e(version) : "1.16.1"
+             e(fittag) : "30 Nov 2026 16:05:56 2"
                 e(cmd) : "nwergm"
          e(properties) : "b V"
 

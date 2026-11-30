@@ -29,6 +29,13 @@ for f in glob.glob(os.path.join(here, "out", "*.txt")):
     t = open(f).read()
     t2 = re.sub(r"file\n\s+/[^\n]*\n\s+> [^\n]*?/manual/ex/(\.\./fig/\S+) saved as", r"file \1 saved as", t)
     if t2 != t: open(f, "w").write(t2)
+# the same for a run from any other folder: no listing shows a path of the machine that ran it
+for f in glob.glob(os.path.join(here, "out", "*.txt")):
+    t = open(f).read()
+    t2 = re.sub(r"file\s+/Users/[^\n]*?/manual/ex/\.\./(fig/\S+) saved as", r"file ../\1 saved as", t)
+    t2 = re.sub(r"native plugin +: /Users/.*?number\)", "native plugin           : " + PLUGIN + "\nergm_mcmc_macos.plugin\n> (ships with the package, no separate version number)".replace("\n", "\n> ", 1), t2, flags=re.S)
+    t2 = re.sub(r'r\(plugin\) : "/Users/[^"]*"', 'r(plugin) : "~/Library/Application Support/Stata/.."', t2)
+    if t2 != t: open(f, "w").write(t2)
 fv = os.path.join(here, "out", "flo_version.txt")
 if os.path.exists(fv):
     t = open(fv).read()
