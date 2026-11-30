@@ -94,7 +94,7 @@ If the statistics of the sample do not vary at all the fit stops with the error 
 Without a number of nodes, {cmd:nwergm simulate} draws from the model of the last {cmd:nwergm} fit (R {cmd:simulate.ergm()}), starting from the last network of the fit or from {opt basis()}, at the
 fitted coefficients or at {opt coef()}. The chain is sequential (burn-in once, {opt interval()} proposals between draws) unless {opt nosequential} restarts every draw from the starting network.
 {opt nsim()} (default 1) is the number of draws. {opt output(network)} (the default) creates networks {it:generate}_1, {it:generate}_2, ... ({it:generate} alone when {opt nsim(1)}; default
-{it:generate} is {cmd:sim}); {opt output(stats)} only returns the statistics; {opt output(edgelist)} replaces the data with variables {cmd:_sim _tail _head} (specify {opt clear}).
+{it:generate} is {cmd:sim}; a network that you name and that exists needs {opt replace}; {opt name()} is the same as {opt generate()}); {opt output(stats)} only returns the statistics; {opt output(edgelist)} replaces the data with variables {cmd:_sim _tail _head} (specify {opt clear}).
 The statistics of the draws are returned in {cmd:r(stats)} with every {opt output()}, together with {cmd:r(nsim)}, {cmd:r(burnin)} and {cmd:r(interval)}.
 {opt burnin()} and {opt interval()} default to {cmd:e(mcmc_burnin)} and {cmd:e(mcmc_interval_final)} of the fit (16,384 and 1,024 after {opt method(mple)}). The constraints of the fit (dyad restrictions, fixed density) stay in force.
 The simulated networks have the node names of the starting network ({opt basis()} or the fitted network), and node {it:i} of a draw is node {it:i} of that network;

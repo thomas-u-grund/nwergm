@@ -10,7 +10,7 @@ program _nwergm_simfit, rclass
 	version 14
 	_nwergm_libcheck
 	syntax [, NSIM(integer 1) SEED(string) OUTput(string) BASIS(string) NOSEQuential ///
-		BURNin(integer -1) INTERval(integer -1) GENerate(string) COEF(string) CLEAR]
+		BURNin(integer -1) INTERval(integer -1) GENerate(string) COEF(string) CLEAR NAme(string) REPlace]
 	if `"`e(cmd)'"' != "nwergm" {
 		di as err "last nwergm estimates not found"
 		exit 301
@@ -46,7 +46,10 @@ program _nwergm_simfit, rclass
 		di as err "output(edgelist) replaces the data in memory; specify {bf:clear}."
 		exit 198
 	}
+	_nwergm_simname, name(`name') generate(`generate')
+	local __sim_typed = ("`generate'" != "")
 	if "`generate'" == "" local generate "sim"
+	if `__sim_typed' & "`replace'" == "" & "`output'" == "network" _nwergm_simfree `generate' `nsim' network
 	if `"`seed'"' != "" set seed `seed'
 	if `burnin' < 0 {
 		local burnin = 16384
@@ -157,7 +160,9 @@ program _nwergm_simfit, rclass
 			if `__sbip' mata: st_matrix("`M1'", asarray(`nets', `s')[__nwergm_last_G.mode2nodes, __nwergm_last_G.mode1nodes])
 			else mata: st_matrix("`M1'", asarray(`nets', `s'))
 			local nm = cond(`nsim' == 1, "`generate'", "`generate'_`s'")
-			capture nwdrop `nm'
+			// only a network of exactly this name is dropped: nwdrop would take the name for an abbreviation
+			_nwergm_simexists `nm'
+			if r(id) > 0 nwdrop `nm'
 			preserve
 			qui drop _all
 			qui set obs `nodes'

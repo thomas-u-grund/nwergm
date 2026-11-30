@@ -3452,21 +3452,6 @@ program nwergm_display
 	}
 end
 
-// Is a network of this name stored? The lookup runs in a program of its own: the compiled call sets locals (directed, nodes, valued, labs, ...)
-// of the program that calls it, and in nwergm_simulate that overwrote the local directed, so that every draw after the first of a repeated
-// generate() name was simulated as a directed network (bug in 1.15.2 and 1.16.0).
-capture program drop _nwergm_simexists
-program _nwergm_simexists, rclass
-	version 14
-	args name
-	return scalar id = 0
-	capture mata: nwf_syntax_named("`name'", 1)
-	if _rc == 0 {
-		capture confirm number `r(id)'
-		if _rc == 0 return scalar id = `r(id)'
-	}
-end
-
 /*
 	nwergm simulate (Part X's own example syntax): draws one or more
 	networks from a fully-specified ERGM (fixed theta, not estimated),
@@ -3503,7 +3488,8 @@ program nwergm_simulate
 		BIPARTITE(integer 0) ///
 		THETA(numlist) directed NSIM(integer 1) MCMCBURNIN(integer -1) ///
 		MCMCINTERVAL(integer 1024) PROPOSAL(string) SEED(string) GENERATE(string) SPCACHE ///
-		BASIS(string) CONSTRAINTS(string asis) MCMCPROP(string asis) NONATIVE OUTPUT(string) ]
+		BASIS(string) CONSTRAINTS(string asis) MCMCPROP(string asis) NONATIVE OUTPUT(string) NAme(string) REPlace ]
+	_nwergm_simname, name(`name') generate(`generate')
 	if `"`seed'"' != "" _nwergm_seed `seed', check
 	_nwergm_decaycheck, gwesp(`gwesp') gwdsp(`gwdsp') gwnsp(`gwnsp') gwdegree(`gwdegree') gwodegree(`gwodegree') gwidegree(`gwidegree') ///
 		bgwdegree1(`bgwdegree1') bgwdegree2(`bgwdegree2') bgwdsp1(`bgwdsp1') bgwdsp2(`bgwdsp2')
@@ -3671,6 +3657,7 @@ program nwergm_simulate
 		di "{err}output() must be {bf:network} or {bf:stats}."
 		exit 198
 	}
+	local __sim_typed = ("`generate'" != "")
 	if "`generate'" == "" local generate "ergmsim"
 	if "`output'" == "stats" {
 		capture confirm names `generate'
@@ -3679,6 +3666,7 @@ program nwergm_simulate
 			exit 198
 		}
 	}
+	if `__sim_typed' & "`replace'" == "" _nwergm_simfree `generate' `nsim' `output'
 	if `"`seed'"' != "" {
 		_nwergm_seed `seed'
 	}
@@ -4611,7 +4599,7 @@ program nwergm_simulate
 	if `__keepdata' restore
 	if "`output'" == "stats" {
 		// a frame has no matrix-size limit (a Stata matrix stops at c(max_matdim), 800 rows in Stata/BE) and leaves the data
-		// in memory alone; an existing frame of that name is replaced, as an existing draw is
+		// in memory alone; an existing frame of that name is replaced (the default; a typed one only with replace)
 		capture frame drop `generate'
 		frame create `generate'
 		frame `generate' {
@@ -5204,7 +5192,8 @@ program _nwergm_ego, eclass
 		di as err "internal error: the pseudopopulation has " _N " rows, not `pp'."
 		exit 498
 	}
-	capture nwdrop _egopp
+	_nwergm_simexists _egopp
+	if r(id) > 0 nwdrop _egopp
 	quietly nwrandom `pp', prob(`dens') name(_egopp) undirected
 	if `"`seed'"' != "" set seed `seed'
 	local fitopts "method(mcmle) mcmcburnin(`mcmcburnin') mcmcinterval(`mcmcinterval') mcmcsamplesize(`mcmcsamplesize') mcmleiterations(`mcmleiterations') mcmleeffectivesize(`mcmleeffectivesize')"
@@ -5215,7 +5204,8 @@ program _nwergm_ego, eclass
 	if `"`seed'"' != "" local fitopts "`fitopts' seed(`seed')"
 	capture noisily _nwergm_fit _egopp, `termopts' `fitopts' egotarget(`T') egonames(`egonames') egovt(`VT') egoshift(`shift') `options'
 	local rc = _rc
-	capture nwdrop _egopp
+	_nwergm_simexists _egopp
+	if r(id) > 0 nwdrop _egopp
 	if `rc' {
 		capture mata: mata drop ergm_target
 		exit `rc'

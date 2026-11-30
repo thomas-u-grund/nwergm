@@ -5,6 +5,19 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Nothing that you name is overwritten without replace (some do-files stop)
+
+- `nwergm simulate` (from a model and from a fit) with `generate()` stops with r(483) when one of the networks exists,
+  before it simulates anything, and with r(110) when the frame of `output(stats)` exists. Add `replace` to overwrite, as
+  a loop or a do-file that runs twice with the same names now has to. The draws under the default names are
+  overwritten as before.
+- New options `name()` (the same as `generate()`) and `replace`.
+
+### Fixed
+
+- `nwergm simulate` from a fit could delete another network: with only `sim_1` in memory, a single draw `sim` deleted
+  `sim_1`, because the name of the draw was taken for an abbreviation.
+
 ## [1.16.1] - 2026-11-24
 
 ### Results that change (read before you re-run old analyses)
