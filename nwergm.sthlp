@@ -514,6 +514,8 @@ also explains how missing dyads and missing covariate values are handled.
 {opt constraints(formula)}
 {opt seed(int)}
 {opt generate(string)}
+{opt name(string)}
+{opt replace}
 {opt output(network|stats)}
 {opt spcache}
 {opt nonative}]
@@ -594,12 +596,15 @@ not carried over. {cmd:nwergm simulate} from a fitted model (without {it:nodes})
 {opt nsim(int)} (default 1) draws that many independent networks (a fresh burn-in for each,
 matching {cmd:nwergm}'s own control conventions rather than continuing one long chain), named
 {opt generate()}{cmd:_1}, {opt generate()}{cmd:_2}, ... when {opt nsim()}{cmd: > 1} (default stub
-{cmd:ergmsim}), or plain {opt generate()} (default {cmd:ergmsim}) when {opt nsim(1)}.
+{cmd:ergmsim}), or plain {opt generate()} (default {cmd:ergmsim}) when {opt nsim(1)}. {opt name()} is the same option as
+{opt generate()}. When a network that you name in this way exists, the command stops before it simulates anything:
+add {opt replace}, or choose another name. The draws under the default names ({cmd:ergmsim}; {cmd:sim} from a fit) are
+overwritten by the next run without {opt replace}.
 
 {pstd}
 {opt output(stats)} (R: {cmd:output = "stats"}; default {opt output(network)}) stores only the statistics of the draws and creates no networks:
-{opt generate()} then names a new frame with one row per draw and one variable per model term (an existing frame of that name is replaced; the
-data in memory stay as they are). A frame has no limit on the number of draws, where a Stata matrix stops at 800 rows in Stata/BE. This is the
+{opt generate()} then names a new frame with one row per draw and one variable per model term (a frame that you name and that exists is only
+overwritten with {opt replace}; the data in memory stay as they are). A frame has no limit on the number of draws, where a Stata matrix stops at 800 rows in Stata/BE. This is the
 fast way to simulate many draws, for example {cmd:nwergm simulate 30, edges mutual theta(-3 1) directed nsim(1000) mcmcburnin(0) mcmcinterval(1) output(stats) generate(draws)},
 then {cmd:frame draws: summarize}: without {opt output(stats)} every draw is stored as a network, and storing each one costs more as more networks are
 in memory.

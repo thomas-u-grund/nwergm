@@ -28,7 +28,10 @@ f _nwergm_miss.ado
 f _nwergm_slowwarn.ado
 f _nwergm_libcheck.ado
 f _nwergm_ops.ado
+f _nwergm_simexists.ado
 f _nwergm_simfit.ado
+f _nwergm_simfree.ado
+f _nwergm_simname.ado
 f _nwergm_statop.ado
 f _nwergm_struct.ado
 f nwergm.ado
