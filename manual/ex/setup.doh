@@ -12,3 +12,4 @@ quietly adopath ++ "`nwergm'/lib"
 quietly adopath ++ "`nwergm'/lib/plugins/macos"
 quietly adopath ++ "`nwergm'"
 set more off
+set linesize 82

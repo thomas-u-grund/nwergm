@@ -32,8 +32,8 @@ macros:
              e(method) : "mple"
              e(depvar) : "flomarriage"
               e(title) : "Exponential-family random graph model (MPLE)"
-            e(version) : "1.16.1"
-             e(fittag) : "30 Nov 2026 16:06:00 13"
+            e(version) : "1.17.0"
+             e(fittag) : "30 Nov 2026 22:54:58 13"
                 e(cmd) : "nwergm"
          e(properties) : "b V"
 
