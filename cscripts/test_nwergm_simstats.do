@@ -50,8 +50,8 @@ assert _N == 30 & grp == ceil(_n / 10)
 frame m1: assert _N == 6 & c(k) == 3
 nwergm simulate 30, edges nodematch(grp) gwesp(.5) theta(-3 .8 .4) nsim(6) mcmcburnin(100) mcmcinterval(20) seed(3) generate(m2) output(stats) nonative
 frame m2: assert _N == 6
-* an existing frame is replaced
-nwergm simulate 30, edges nodematch(grp) gwesp(.5) theta(-3 .8 .4) nsim(4) mcmcburnin(100) mcmcinterval(20) seed(3) generate(m2) output(stats)
+* an existing frame is replaced when replace is given (required since 1.17.0)
+nwergm simulate 30, edges nodematch(grp) gwesp(.5) theta(-3 .8 .4) nsim(4) mcmcburnin(100) mcmcinterval(20) seed(3) generate(m2) output(stats) replace
 frame m2: assert _N == 4
 
 * more draws than a Stata matrix can hold (c(max_matdim) is 800 in Stata/BE)
