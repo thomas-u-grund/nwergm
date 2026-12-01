@@ -1,10 +1,13 @@
 {smcl}
-{* *! version 1.17.0  30nov2026 version 1.0.0  author: Thomas Grund}{...}
+{* *! version 1.17.1  01dec2026 version 1.0.0  author: Thomas Grund}{...}
+
+
 {title:Title}
 
 {p2colset 9 32 33 2}{...}
 {p2col :nwergm covariate terms {hline 2}}Node and dyadic covariate terms of {helpb nwergm}, with R ergm's argument conventions{p_end}
 {p2colreset}{...}
+
 
 {title:Syntax}
 
@@ -20,6 +23,7 @@ The categorical terms ({opt nodematch()}, {opt nodematchdiff()}, {opt nodefactor
 The suboptions {opt levels()}, {opt levelvalues()} and {opt signaction()} may be abbreviated to {opt lev()}, {opt levelv()} and {opt sign()}.
 On a two-mode network only {opt nodecov()}, {opt nodefactor()}, {opt nodematch()}, {opt nodematchdiff()}, {opt absdist()} and {opt edgecov()} of these terms are available
 (see {help nwergm_bipartite:nwergm (two-mode)}).
+
 
 {title:Level selection (R's levels=, base=)}
 
@@ -61,10 +65,12 @@ Several networks or matrices go into one option, {cmd:edgecov(lazega_fr lazega_c
 An asymmetric directed covariate uses its upper triangle, as in R{p_end}
 {synoptline}
 
+
 {title:Other options}
 
 {phang}
 {opt coeflabel(old new [old new ...])} renames coefficients (R's {cmd:Label()} operator).
+
 
 {title:Differences from R}
 
@@ -74,10 +80,17 @@ Character-valued {cmd:levels2} (grouping of cells), the {cmd:form=} argument for
 The curved (free-decay) pseudolikelihood fit follows R's trust-region algorithm, so on weakly identified data it ends at the same boundary solution as R; a decay value given in {opt gwespfree()}
 etc. is only the starting value for MCMLE.
 
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwergm##plugin:compiled plugin and Mata library}, {help nwergm##manual:manual} and {help nwergm##version:version} in {help nwergm}.
+
+
 {title:Also see}
 
 {psee}
 {helpb nwergm}, {helpb nwergm_estat}
 
 {hline}
-{pstd}{it:nwergm version 1.17.0, 30 November 2026}{p_end}{* nwversion}
+{pstd}{it:nwergm version 1.17.1, 1 December 2026}{p_end}{* nwversion}

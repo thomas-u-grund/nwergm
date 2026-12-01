@@ -1,10 +1,13 @@
 {smcl}
-{* *! version 1.17.0  30nov2026 author: Thomas Grund}{...}
+{* *! version 1.17.1  01dec2026 author: Thomas Grund}{...}
+
+
 {title:Title}
 
 {p2colset 9 33 34 2}{...}
 {p2col :nwergm operators() {hline 2}}Operator terms of R's ergm package in {helpb nwergm}{p_end}
 {p2colreset}{...}
+
 
 {title:Syntax}
 
@@ -18,12 +21,19 @@ they give the statistics of the operator in the order in which they are written,
 {cmd:Sum(F(triangle, filter(nodematch(sex))) | S(triangle, attrs(age>30)), label(a))}.
 Example:
 
-{phang2}{cmd:. nwergm mynet, edges operators(F(triangle kstar(2), filter(nodematch(sex))) Symmetrize(triangle, rule(strong)))}{p_end}
+{phang2}{cmd:. nwclear}{p_end}
+{phang2}{cmd:. clear}{p_end}
+{phang2}{cmd:. set seed 1}{p_end}
+{phang2}{cmd:. nwrandom 30, prob(0.3) name(mynet)}{p_end}
+{phang2}{cmd:. set obs 30}{p_end}
+{phang2}{cmd:. generate sex = 1 + mod(_n, 2)}{p_end}
+{phang2}{cmd:. nwergm mynet, edges operators(F(triangle istar(2), filter(nodematch(sex))) Symmetrize(triangle, rule(strong)))}{p_end}
 
 {pstd}
 The coefficient names are those of R ({cmd:Sum~a}, {cmd:S(age>30)~triangle}, {cmd:Symmetrize(strong)~triangle}, {cmd:Proj1~edges}) with {cmd:.} replaced by {cmd:_}.
 An operator makes the model dyad-dependent unless its terms are dyad-independent and the operator itself introduces no dependence, so {cmd:method(mcmle)} is then the default.
 All operators run in the native plugin that ships with the package; there is no slower fallback.
+
 
 {title:Operators}
 
@@ -68,6 +78,7 @@ them by position or coefficient name, default all. The fixed coefficients are re
 	standard error 0{p_end}
 {synoptline}
 
+
 {title:Remarks}
 
 {pstd}
@@ -84,10 +95,17 @@ only ({opt expstat()} stops with an error). A statistic can be transformed only 
 {pstd}
 For {cmd:Symmetrize()} with {cmd:rule(weak)} on a network with reciprocated ties, the pseudolikelihood is formed from the exact change statistics of the symmetrized network.
 
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwergm##plugin:compiled plugin and Mata library}, {help nwergm##manual:manual} and {help nwergm##version:version} in {help nwergm}.
+
+
 {title:Also see}
 
 {psee}
 {helpb nwergm}, {helpb nwergm_structural}, {helpb nwergm_estimation}
 
 {hline}
-{pstd}{it:nwergm version 1.17.0, 30 November 2026}{p_end}{* nwversion}
+{pstd}{it:nwergm version 1.17.1, 1 December 2026}{p_end}{* nwversion}

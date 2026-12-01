@@ -1,12 +1,15 @@
 {smcl}
-{* *! version 1.17.0  30nov2026 author: Thomas Grund}{...}
+{* *! version 1.17.1  01dec2026 author: Thomas Grund}{...}
 {vieweralsosee "nwergm" "help nwergm"}{...}
 {vieweralsosee "nwergm postestimation" "help nwergm_estat"}{...}
+
+
 {title:Title}
 
 {p2colset 9 31 32 2}{...}
 {p2col :nwergm estimation methods {hline 2}}Estimation methods, controls, simulation and diagnostics of {helpb nwergm}{p_end}
 {p2colreset}{...}
+
 
 {title:Syntax}
 
@@ -22,11 +25,13 @@
 {p 8 17 2}
 {cmd:estat gof} [{cmd:,} {opt gof(statistics)} {opt nsim(#)} {opt seed(#)} {opt gofburnin(#)} {opt gofinterval(#)} {opt plot} {opt maxdeg(#)} {opt maxdist(#)} {opt name(string)}]
 
+
 {title:Description}
 
 {pstd}
 The options below follow the arguments of R's {cmd:ergm()} and {cmd:control.ergm()}; the names of the R arguments are given in
 parentheses.
+
 
 {title:Estimation method}
 
@@ -50,6 +55,7 @@ With a curved (free-decay) term, {cmd:init()} is available for {cmd:method(mple)
 {cmd:.}) for each parameter of the model, the curved term's weight and decay or lambda last; it is the starting point of the pseudolikelihood fit. A value given for an
 {opt offset()} parameter replaces its {opt offset()} value.
 
+
 {title:Maximum pseudolikelihood}
 
 {phang}
@@ -72,6 +78,7 @@ without the test, so nothing is known about the existence and {cmd:e(mple_exists
 the bootstrap covariance from
 500 networks simulated at the MPLE (burn-in 1024, interval 1024).
 
+
 {title:Monte Carlo maximum likelihood controls}
 
 {phang}
@@ -87,6 +94,7 @@ iterations.
 Contrastive divergence uses {opt cdns:teps(#)} (CD.nsteps, 8), {opt cdsample:size(#)} (default CD.samplesize.per_theta = 128 times the number of free coefficients) and {opt mcmleiterations()} for
 CD.maxit.
 If the statistics of the sample do not vary at all the fit stops with the error of R: unconstrained MCMC sampling did not mix at all.
+
 
 {title:nwergm simulate}
 
@@ -104,6 +112,7 @@ A sequential chain with {opt output(stats)} is drawn in one pass of the sampler;
 The two follow the same chain rules but use the random numbers differently, so the same {opt seed()} gives different (equally distributed) draws with {opt output(stats)} and with
 {opt output(network)}.
 
+
 {title:estat gof}
 
 {pstd}
@@ -115,6 +124,7 @@ among
 returned
 in {cmd:r(gof_}{it:statistic}{cmd:)}. The summary values ({cmd:r(obs_meandeg)}, {cmd:r(sim_avgpath)}, {cmd:r(obs_triad_}{it:cat}{cmd:)} ...) of {help nwergm_estat} are also returned.
 
+
 {title:estat mcmcdiag}
 
 {pstd}
@@ -123,6 +133,7 @@ statistics, the test that the sample statistics differ from the observed ones (w
 Geweke
 statistic with individual and joint p-values. The matrices are returned in {cmd:r(mc_summary)}, {cmd:r(mc_quantiles)}, {cmd:r(mc_obstest)}, {cmd:r(mc_crosscorr)}, {cmd:r(mc_autocorr)} and
 {cmd:r(mc_geweke)}.
+
 
 {title:References}
 
@@ -133,5 +144,17 @@ Konis, K. 2007. {it:Linear Programming Algorithms for Detecting Separated Data i
 {phang}
 Snijders, T. A. B. 2002. Markov chain Monte Carlo estimation of exponential random graph models. {it:Journal of Social Structure} 3(2).{p_end}
 
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwergm##plugin:compiled plugin and Mata library}, {help nwergm##manual:manual} and {help nwergm##version:version} in {help nwergm}.
+
+
+{title:Also see}
+
+{pstd}
+{help nwergm}
+
 {hline}
-{pstd}{it:nwergm version 1.17.0, 30 November 2026}{p_end}{* nwversion}
+{pstd}{it:nwergm version 1.17.1, 1 December 2026}{p_end}{* nwversion}

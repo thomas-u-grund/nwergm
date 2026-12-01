@@ -1,14 +1,17 @@
 {smcl}
-{* *! version 1.17.0  30nov2026 nwergm_bipartite.sthlp  two-mode terms of nwergm}{...}
+{* *! version 1.17.1  01dec2026 nwergm_bipartite.sthlp  two-mode terms of nwergm}{...}
 {vieweralsosee "nwergm" "help nwergm"}{...}
 {viewerjumpto "Syntax" "nwergm_bipartite##syntax"}{...}
 {viewerjumpto "Terms" "nwergm_bipartite##terms"}{...}
 {viewerjumpto "Behaviour" "nwergm_bipartite##behaviour"}{...}
+
+
 {title:Title}
 
 {p2colset 5 27 29 2}{...}
 {p2col:{bf:nwergm (two-mode)} {hline 2}}Two-mode (bipartite) terms of {help nwergm}{p_end}
 {p2colreset}{...}
+
 
 {marker syntax}{...}
 {title:Syntax}
@@ -22,6 +25,7 @@ The terms of R's {cmd:ergm} that carry a mode in their name keep their R meaning
 Arguments of R's terms become the first argument of the option, and R's named arguments become suboptions after a comma.
 Level selections ({opt levels()}, {opt base()}) count positions in the sorted distinct values, as in R.
 Node attributes are numeric variables in the observation order of the nodes (mode-1 nodes first).
+
 
 {marker terms}{...}
 {title:Terms}
@@ -52,6 +56,7 @@ decay{p_end}
 {synopt:{opt nodemix(var)}}On a two-mode network, edges between each level of the mode-1 and each level of the mode-2 attribute (the first cell is omitted, as R){p_end}
 {synoptline}
 
+
 {marker behaviour}{...}
 {title:Behaviour as in R}
 
@@ -74,5 +79,17 @@ Constraints ({opt blockdiag()}, {opt freedyads()}) and {opt edgecov()} with a tw
 The pseudolikelihood fit solves the logistic regression to a tighter tolerance than Stata's default so that the coefficients agree with R to about 1e-6 when the fit is well identified.
 {p_end}
 
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwergm##plugin:compiled plugin and Mata library}, {help nwergm##manual:manual} and {help nwergm##version:version} in {help nwergm}.
+
+
+{title:Also see}
+
+{pstd}
+{help nwergm}
+
 {hline}
-{pstd}{it:nwergm version 1.17.0, 30 November 2026}{p_end}{* nwversion}
+{pstd}{it:nwergm version 1.17.1, 1 December 2026}{p_end}{* nwversion}

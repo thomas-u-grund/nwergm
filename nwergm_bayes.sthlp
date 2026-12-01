@@ -1,13 +1,16 @@
 {smcl}
-{* *! version 1.17.0  30nov2026 author: Thomas Grund}{...}
+{* *! version 1.17.1  01dec2026 author: Thomas Grund}{...}
 {vieweralsosee "nwergm" "help nwergm"}{...}
 {vieweralsosee "nwergm estimation" "help nwergm_estimation"}{...}
 {vieweralsosee "nwergm postestimation" "help nwergm_estat"}{...}
+
+
 {title:Title}
 
 {p2colset 9 27 28 2}{...}
 {p2col :nwergm Bayesian estimation {hline 2}}Bayesian ERGM with {cmd:estimate(bayes)}{p_end}
 {p2colreset}{...}
+
 
 {title:Syntax}
 
@@ -44,6 +47,7 @@
 {p2colreset}{...}
 {pstd}{cmd:method(bayes)} is a synonym of {cmd:estimate(bayes)}.
 
+
 {title:Description}
 
 {pstd}
@@ -55,7 +59,7 @@ second half of burn-in screens proposals before the costly auxiliary simulation 
 
 {pstd}
 The prior is multivariate normal, by default with mean 0 and variance 100 per coefficient. A free decay parameter (for example in
-{opt gwesp(#, free)}) has a log-normal prior with log-mean log(0.5) and log-standard deviation 0.75. Coefficients fixed by {opt offset()} are held
+{opt gwespfree(#)}) has a log-normal prior with log-mean log(0.5) and log-standard deviation 0.75. Coefficients fixed by {opt offset()} are held
 at their value and are not sampled.
 
 {pstd}
@@ -67,6 +71,7 @@ with the exceptions listed here: {opt operators()}, {opt constraints()}, {opt ob
 The table shows, for each coefficient, the posterior mean, standard deviation, median, equal-tailed credible interval, the effective sample size (ESS,
 as {cmd:coda}'s {cmd:effectiveSize()}, summed over the chains) and the Gelman-Rubin statistic (R-hat). {cmd:e(b)} holds the posterior means and {cmd:e(V)}
 the posterior covariance matrix. The draws are kept in a frame.
+
 
 {title:Postestimation}
 
@@ -85,6 +90,7 @@ burn-in per simulated network is 10000.
 {phang}
 {cmd:estat ic} is not available (there is no maximum likelihood).
 
+
 {title:Examples}
 
 {phang2}{cmd:. nwwebuse florentine, nwclear}{p_end}
@@ -92,7 +98,8 @@ burn-in per simulated network is 10000.
 {phang2}{cmd:. estat mcmcdiag, plot}{p_end}
 {phang2}{cmd:. estat posterior, saving(draws) replace plot(both)}{p_end}
 {phang2}{cmd:. estat gof, nsim(100)}{p_end}
-{phang2}{cmd:. nwergm flomarriage, edges gwesp(0.5, free) estimate(bayes) priorvar(25) iterations(5000)}{p_end}
+{phang2}{cmd:. nwergm flomarriage, edges gwespfree(0.5) estimate(bayes) priorvar(25) iterations(5000)}{p_end}
+
 
 {title:Stored results}
 
@@ -117,6 +124,7 @@ burn-in per simulated network is 10000.
 {synopt:{cmd:e(post_frame)}}name of the frame with the draws{p_end}
 {p2colreset}{...}
 
+
 {title:References}
 
 {phang}
@@ -124,5 +132,17 @@ Caimo, A. and N. Friel. 2011. Bayesian inference for exponential random graph mo
 {phang}
 Caimo, A. and N. Friel. 2014. Bergm: Bayesian exponential random graphs in R. {it:Journal of Statistical Software} 61(2).{p_end}
 
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwergm##plugin:compiled plugin and Mata library}, {help nwergm##manual:manual} and {help nwergm##version:version} in {help nwergm}.
+
+
+{title:Also see}
+
+{pstd}
+{help nwergm}
+
 {hline}
-{pstd}{it:nwergm version 1.17.0, 30 November 2026}{p_end}{* nwversion}
+{pstd}{it:nwergm version 1.17.1, 1 December 2026}{p_end}{* nwversion}

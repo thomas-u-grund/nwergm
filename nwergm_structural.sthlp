@@ -1,10 +1,13 @@
 {smcl}
-{* *! version 1.17.0  30nov2026 author: Thomas Grund}{...}
+{* *! version 1.17.1  01dec2026 author: Thomas Grund}{...}
+
+
 {title:Title}
 
 {p2colset 9 33 34 2}{...}
 {p2col :nwergm structural() {hline 2}}Structural terms of R's ergm package in {helpb nwergm}{p_end}
 {p2colreset}{...}
+
 
 {title:Syntax}
 
@@ -20,13 +23,20 @@ Arguments have R's names and defaults ({it:name}{cmd:=}{it:value}); values are n
 (R's {cmd:c(1,2,3)} is written {cmd:d=1 2 3}), and R's logical arguments are written as bare words ({cmd:diff}, {cmd:fixed}, {cmd:semi}, {cmd:homophily}) or {it:name}{cmd:=TRUE}.
 The first argument may be given without its name, as in R. Example:
 
-{phang2}{cmd:. nwergm mynet, edges structural(twopath triangle(attr=sex diff) cycle(k=3 4) altkstar(lambda=0.8 fixed))}{p_end}
+{phang2}{cmd:. nwclear}{p_end}
+{phang2}{cmd:. clear}{p_end}
+{phang2}{cmd:. set seed 1}{p_end}
+{phang2}{cmd:. nwrandom 40, prob(0.15) name(mynet) undirected}{p_end}
+{phang2}{cmd:. set obs 40}{p_end}
+{phang2}{cmd:. generate sex = 1 + mod(_n, 2)}{p_end}
+{phang2}{cmd:. nwergm mynet, edges structural(twopath triangle(attr=sex diff) cycle(k=3 4) altkstar(lambda=0.8 fixed)) seed(1)}{p_end}
 
 {pstd}
 A node attribute is a numeric variable in the current data set (one row per node, in the node order of the network). The coefficients are named after R's coefficient names with
 {cmd:_} instead of {cmd:.}, e.g. {cmd:triangle_sex_1}, {cmd:cycle3}, {cmd:odeg1_sex_2}, {cmd:threetrail_RRR}.
 Terms that depend on more than a dyad's own covariates make the model dyad-dependent, so {cmd:method(mcmle)} is the default for them; all of these terms use the native plugin.
 {cmd:density} and {cmd:meandeg} are collinear with {opt edges}; {opt edges} may be left out when one of them is used instead.
+
 
 {title:Terms}
 
@@ -51,6 +61,7 @@ Both kinds of network: {cmd:density}, {cmd:meandeg}, {cmd:twopath}, {cmd:isolate
 ties in an undirected one), {cmd:triadcensus}[{cmd:(levels=}{it:numlist or labels}{cmd:)}],
 {cmd:localtriangle(x=}{it:netname}{cmd:)} (a binary network with the same nodes), {cmd:nsp(d=}{it:numlist}[{cmd: type=}{it:OTP|ITP|OSP|ISP|RTP}]{cmd:)}.
 
+
 {title:Remarks}
 
 {pstd}
@@ -67,10 +78,17 @@ The terms that are options of {cmd:nwergm} itself ({opt gwesp()}, {opt gwdsp()},
 {cmd:structural()} needs the native plugin that ships with the package; there is no slower fallback. The {cmd:levels=} argument of the attribute terms is not available (all levels of the attribute are
 used).
 
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwergm##plugin:compiled plugin and Mata library}, {help nwergm##manual:manual} and {help nwergm##version:version} in {help nwergm}.
+
+
 {title:Also see}
 
 {psee}
 {helpb nwergm}, {helpb nwergm_estat}
 
 {hline}
-{pstd}{it:nwergm version 1.17.0, 30 November 2026}{p_end}{* nwversion}
+{pstd}{it:nwergm version 1.17.1, 1 December 2026}{p_end}{* nwversion}

@@ -1,11 +1,14 @@
 {smcl}
-{* *! version 1.17.0  30nov2026 author: Thomas Grund}{...}
+{* *! version 1.17.1  01dec2026 author: Thomas Grund}{...}
 {vieweralsosee "nwergm" "help nwergm"}{...}
+
+
 {title:Title}
 
 {p2colset 9 33 34 2}{...}
 {p2col :nwergm constraints {hline 2}}Sample-space constraints, proposals and sampling controls of nwergm{p_end}
 {p2colreset}{...}
+
 
 {title:Syntax}
 
@@ -14,6 +17,7 @@
 
 {p 8 16 2}
 {cmd:nwergm simulate} {it:nodes}{cmd:,} {it:terms} {opt theta(numlist)} {opt basis(netname)} {opt constraints(formula)} [{opt nsim(#)} {opt mcmcburnin(#)} {opt mcmcinterval(#)}]
+
 
 {title:Description}
 
@@ -36,6 +40,7 @@ Statistics that a constraint holds constant (for example {cmd:edges} under {cmd:
 note, as R does.
 A dyad-dependent constraint makes the sample space dyad-dependent: the default method is then {cmd:mcmle}, started from zero or from the values given in {opt init()}, and {cmd:method(mple)} reports
 the pseudolikelihood over the free dyads.
+
 
 {title:Constraint terms}
 
@@ -63,6 +68,7 @@ with missing dyads, so use {opt obsconstraints(observed)} there){p_end}
 {pstd}
 {cmd:hamming} stops with the same message as R's current release. {cmd:ChangeStats()}, {cmd:Dyads()} and {cmd:I()} are not available.
 
+
 {title:Proposals}
 
 {pstd}
@@ -79,6 +85,7 @@ one. {cmd:dyadnoise}: tie/no-tie
 proposal with the noise likelihood in the acceptance ratio. Other combinations stop with the message R gives. {cmd:odegreedist} and the degree-distribution constraints on two-mode networks are refused
 (R's released proposals for them fail).
 
+
 {title:Observation process}
 
 {pstd}
@@ -87,6 +94,7 @@ one under {opt constraints()} and one
 under {opt constraints()} and {opt obsconstraints()} together, started from the network; the coefficients solve the equation that sets the two expected statistics equal, and the information is the
 difference of their
 covariances. Requires {cmd:method(mcmle)}.
+
 
 {title:Sampling controls}
 
@@ -108,17 +116,46 @@ but not used, with R's note{p_end}
 draws have the node names of the basis network. {cmd:estat gof}
 simulates under the constraints of the fit.
 
+
 {title:Examples}
 
-{phang2}{cmd:. nwergm net1, edges triangle constraints(edges)}{p_end}
-{phang2}{cmd:. nwergm net1, edges mutual constraints(odegrees)}{p_end}
-{phang2}{cmd:. nwergm net1, edges triangle nodematch(g) constraints(blockdiag(g) + bd(maxout=5))}{p_end}
-{phang2}{cmd:. nwergm net1, edges triangle obsconstraints(fixallbut(unobserved))}{p_end}
-{phang2}{cmd:. nwergm simulate 12, edges triangle theta(-1 0.2) basis(net1) constraints(degrees) nsim(5) generate(sim)}{p_end}
+{pstd}A made-up network of 20 actors in two groups, with ties only within the groups, and a network {it:unobserved} that marks the dyads of actor 1 as the ones to be treated as unobserved:{p_end}
+{phang2}{cmd:. nwclear}{p_end}
+{phang2}{cmd:. clear}{p_end}
+{phang2}{cmd:. set seed 1}{p_end}
+{phang2}{cmd:. mata: rseed(1)}{p_end}
+{phang2}{cmd:. mata: A = (runiform(20, 20) :< 0.2) :* blockdiag(J(10, 10, 1), J(10, 10, 1))}{p_end}
+{phang2}{cmd:. mata: _diag(A, 0)}{p_end}
+{phang2}{cmd:. nwset, mat(A) directed name(net1)}{p_end}
+{phang2}{cmd:. mata: U = J(20, 20, 0)}{p_end}
+{phang2}{cmd:. mata: U[1, .] = J(1, 20, 1)}{p_end}
+{phang2}{cmd:. mata: U[1, 1] = 0}{p_end}
+{phang2}{cmd:. nwset, mat(U) directed name(unobserved)}{p_end}
+{phang2}{cmd:. set obs 20}{p_end}
+{phang2}{cmd:. generate g = 1 + (_n > 10)}{p_end}
+
+{phang2}{cmd:. nwergm net1, edges mutual constraints(edges)}{p_end}
+{phang2}{cmd:. nwergm net1, edges triangle constraints(odegrees)}{p_end}
+{phang2}{cmd:. nwergm net1, edges mutual constraints(blockdiag(g) + bd(maxout=5))}{p_end}
+{phang2}{cmd:. nwergm net1, edges mutual obsconstraints(fixallbut(unobserved))}{p_end}
+{phang2}{cmd:. nwergm simulate 20, edges mutual theta(-1 0.2) basis(net1) directed constraints(degrees) nsim(5) generate(sim)}{p_end}
+
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwergm##plugin:compiled plugin and Mata library}, {help nwergm##manual:manual} and {help nwergm##version:version} in {help nwergm}.
+
 
 {title:Author}
 
 {pstd}Thomas Grund, RWTH Aachen University{p_end}
 
+
+{title:Also see}
+
+{pstd}
+{help nwergm}
+
 {hline}
-{pstd}{it:nwergm version 1.17.0, 30 November 2026}{p_end}{* nwversion}
+{pstd}{it:nwergm version 1.17.1, 1 December 2026}{p_end}{* nwversion}

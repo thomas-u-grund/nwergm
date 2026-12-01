@@ -1,5 +1,6 @@
 {smcl}
-{* *! version 1.17.0  30nov2026 author: Thomas Grund}{...}
+{* *! version 1.17.1  01dec2026 author: Thomas Grund}{...}
+
 
 {title:Title}
 
@@ -203,9 +204,15 @@ observed value, minimum, mean, maximum and Monte Carlo p-value{p_end}
 {synopt:{bf:r(S)}}1 x 6 matrix with N, ll(null), ll(model), df, AIC and BIC{p_end}
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwergm##plugin:compiled plugin and Mata library}, {help nwergm##manual:manual} and {help nwergm##version:version} in {help nwergm}.
+
+
+{title:Also see}
 
 	{help nwergm}
 
 {hline}
-{pstd}{it:nwergm version 1.17.0, 30 November 2026}{p_end}{* nwversion}
+{pstd}{it:nwergm version 1.17.1, 1 December 2026}{p_end}{* nwversion}

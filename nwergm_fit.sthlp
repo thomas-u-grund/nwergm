@@ -1,13 +1,16 @@
 {smcl}
-{* *! version 1.17.0  30nov2026 nwergm_fit.sthlp}{...}
+{* *! version 1.17.1  01dec2026 nwergm_fit.sthlp}{...}
 {vieweralsosee "nwergm" "help nwergm"}{...}
 {viewerjumpto "Missing" "nwergm_fit##missing"}{...}
 {viewerjumpto "Fit" "nwergm_fit##fit"}{...}
 {viewerjumpto "predict" "nwergm_fit##predict"}{...}
+
+
 {title:Title}
 
 {pstd}
 {bf:nwergm} - missing data, fit statistics and prediction
+
 
 {marker missing}{...}
 {title:Missing data}
@@ -31,6 +34,7 @@ Missing dyads cannot be combined with {opt freedyads()}, {opt blockdiag()} or {o
 {bf:Missing covariates.} As in R, a nodal attribute with a missing value in a term ({opt nodecov()}, {opt nodematch()}, {opt nodefactor()} ...)
 and a dyadic covariate ({opt edgecov()}, {opt hamming()}) with missing dyads are refused with an error (rc 416): R's {cmd:ergm} does not support
 them. Drop or impute the missing values first. For two-mode terms only the attribute of the term's own mode is checked.
+
 
 {marker fit}{...}
 {title:Fit statistics}
@@ -59,6 +63,7 @@ term is {opt mutual} (the two arcs of a pair have four joint states and pairs ar
 {cmd:estat ic} displays them (and returns them in the matrix {cmd:r(S)}) and {cmd:lrtest} works between nested fits (same network and the same {it:N}). The likelihood is not evaluated
 for a model with a curved (free-decay) term fitted by MCMLE; the option {opt nologlik} skips the bridge sampling. In both cases the results above are not stored.
 
+
 {marker predict}{...}
 {title:predict}
 
@@ -68,9 +73,22 @@ probability ({opt pr}, the default) or the conditional log-odds ({opt xb}) of ea
 network (R: {cmd:predict.ergm}). The frame holds one row per dyad ({it:tail}, {it:head}, {it:p}); the matrix is {it:n} x {it:n} with missing dyads
 set to missing. The prediction is available for the most recent {cmd:nwergm} fit only, and not for a model with a curved (free-decay) term.
 
+
 {title:References}
 
 {phang}Handcock, M. S. and Gile, K. J. 2010. Modeling social networks from sampled data. {it:Annals of Applied Statistics} 4: 5-25.{p_end}
 
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwergm##plugin:compiled plugin and Mata library}, {help nwergm##manual:manual} and {help nwergm##version:version} in {help nwergm}.
+
+
+{title:Also see}
+
+{pstd}
+{help nwergm}
+
 {hline}
-{pstd}{it:nwergm version 1.17.0, 30 November 2026}{p_end}{* nwversion}
+{pstd}{it:nwergm version 1.17.1, 1 December 2026}{p_end}{* nwversion}

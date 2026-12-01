@@ -1,7 +1,8 @@
 {smcl}
-{* *! version 1.17.0  30nov2026 author: Thomas Grund}{...}
+{* *! version 1.17.1  01dec2026 author: Thomas Grund}{...}
 {marker topic}
 {helpb nwtopical##analysis_statmodels:[NW-2.6.6] Statistical Estimation of Networks}
+
 
 {title:Title}
 
@@ -357,25 +358,20 @@ coefficients may be fixed in one model: {bf:offset(mutual 2 gwesp_weight 0.5)}.
 With a curved (free-decay) term, {opt offset()} names the parameters of the coefficient table, as R's
 {cmd:offset()} does for the term's parameters:
 
+{phang2}{cmd:. nwwebuse lazega, nwclear}{p_end}
 {phang2}{cmd:. nwergm lazega_fr, edges mutual gwespfree(0.5) offset(gwesp_weight 0.8 gwesp_decay 0.5)}{p_end}
 {phang2}{cmd:. nwergm lazega_fr, edges mutual gwespfree(0.5) offset(gwesp_decay 0.5)}{p_end}
-{phang2}{cmd:. nwergm lazega_fr, edges mutual gwespfree(0.5) offset(mutual 2 gwesp_weight 0.8)}{p_end}
+{phang2}{cmd:. nwergm lazega_fr, edges mutual gwespfree(0.5) offset(mutual 2 gwesp_decay 0.5)}{p_end}
 
 {pstd}
 The first fixes the whole term (R: {cmd:offset(gwesp(fixed=FALSE))} with {cmd:offset.coef=c(0.8, 0.5)}); the
 second fixes the decay and estimates the weight (R: {cmd:offset(gwesp(fixed=FALSE), which=2)}), which gives
-the same fit as {opt gwesp(0.5)}; the third fixes {opt mutual} and the weight and estimates the decay (R:
-{cmd:which=1}). The pseudolikelihood fit and the Monte Carlo steps work on the estimated parameters only;
+the same fit as {opt gwesp(0.5)}; the third fixes {opt mutual} and the decay. Fixing {cmd:gwesp_weight} alone estimates the decay (R:
+{cmd:which=1}); such fits often fail to converge. The pseudolikelihood fit and the Monte Carlo steps work on the estimated parameters only;
 the offsets keep their values throughout, and the degrees of freedom of the log-likelihood count the
 estimated parameters only. A decay must be 0 or positive (as for {opt gwesp()}; error 198 otherwise).
 
 {marker limitations}{...}
-
-{pstd}
-If the Mata library of nwergm (lnwergm.mlib) does not load in your Stata (for example r(3499) because it was built by a newer Stata than yours), build it with your own Stata:
-{cmd:nwinstall, buildmata(nwergm)} fetches the Mata source, compiles it and installs the library; restart Stata afterwards. The library of nwergm is compiled against the core library, so if the core
-library does not load either, use {cmd:nwinstall, buildmata(all)}, which rebuilds the core first and then the installed model packages.
-The build clears the data and the Mata objects in memory. See {help nwinstall##buildmata:nwinstall}.
 
 
 {marker native}{...}
@@ -619,16 +615,6 @@ The draws are made by the native plugin whenever it supports the model (the Mata
 distribution). {opt nonative} forces the Mata sampler, for testing and comparison; it is much slower. Networks drawn with a given
 {opt seed()} differ between the two samplers.
 
-{pstd}
-The C source of the plugin comes with the package: {cmd:net get nwergm, from(https://raw.githubusercontent.com/thomas-u-grund/nwergm/main)}
-copies it into the current directory, together with a file that explains how to build the plugin; it is also in the folder
-{cmd:native/} of the repository at {browse "https://github.com/thomas-u-grund/nwergm"}. {cmd:net install} installs the compiled plugins only.
-
-{pstd}
-If the plugin of your platform is missing, older than the {cmd:.ado} files or does not work on your computer, compile it there:
-{cmd:nwinstall, buildplugin(nwergm)} fetches the source, compiles it with the compiler of your computer (macOS and Linux; a C compiler and
-{cmd:make} are needed) and installs the plugin; restart Stata afterwards. See {help nwinstall##buildplugin:nwinstall}.
-
 
 {title:Network types}
 
@@ -792,13 +778,6 @@ see {help nwergm##native:Performance} below{p_end}
 {synopt:{bf:e(obs_stats)}}observed values of the model statistics (method(mple) only){p_end}
 
 
-{title:Manual}
-
-{pstd}
-A user manual (PDF in the {cmd:manual} folder of the package source) is archived at Zenodo, {browse "https://doi.org/10.5281/zenodo.23661331":doi:10.5281/zenodo.23661331}, all versions. Please cite it by that address and report the package version printed by {cmd:nwergm version}.
-{p_end}
-
-
 {marker provenance}{...}
 {title:References}
 
@@ -838,6 +817,35 @@ Data. {it:Journal of the Royal Statistical Society, Series B}, 54(3), 657-683. (
 License, version 3. It is not affiliated with or endorsed by the Statnet project.
 
 
+{marker plugin}{...}
+{title:Compiled plugin and Mata library}
+
+{pstd}
+{cmd:net install} installs the compiled plugins (macOS, Linux and Windows) and the compiled Mata library of {cmd:nwergm}.
+
+{pstd}
+{bf:Plugin.} If the plugin of your platform is missing, older than the {cmd:.ado} files or does not work on your computer, compile it there with
+{cmd:nwinstall, buildplugin(nwergm)}. It fetches the C source, compiles it with the C compiler of your computer (macOS, Linux and Windows) and installs the
+plugin. Restart Stata afterwards. {help nwinstall##buildplugin:nwinstall} says which compiler is needed. The C source also comes with
+{cmd:net get nwergm, from(https://raw.githubusercontent.com/thomas-u-grund/nwergm/main)}, which copies it into the current directory, and is in the folder
+{cmd:native/} of the repository at {browse "https://github.com/thomas-u-grund/nwergm"}.
+
+{pstd}
+{bf:Mata library.} If the Mata library of {cmd:nwergm} (lnwergm.mlib) does not load in your Stata, for example with r(3499) because a newer Stata built it,
+build it with your own Stata: {cmd:nwinstall, buildmata(nwergm)}. Restart Stata afterwards. The library is compiled against the core library, so if the core
+library does not load either, use {cmd:nwinstall, buildmata(all)}. The build clears the data and the Mata objects in memory. See {help nwinstall##buildmata:nwinstall}.
+
+
+{marker manual}{...}
+{title:Manual}
+
+{pstd}
+A user manual (PDF in the {cmd:manual} folder of the package source) is archived at Zenodo, {browse "https://doi.org/10.5281/zenodo.23661331":doi:10.5281/zenodo.23661331}, all versions. Please cite it by that address and report the package version printed by {cmd:nwergm version}.
+{p_end}
+
+
+{marker version}{...}
+{marker provenance}{...}
 {title:Version}
 
 {p 8 17 2}
@@ -852,7 +860,14 @@ the results is in {cmd:e(version)}; quote it when reporting an analysis. {cmd:nw
 {p_end}
 
 
-{title:See also}
+{title:Author}
+
+{pstd}
+Thomas U. Grund, RWTH Aachen University{break}
+{browse "https://github.com/thomas-u-grund/nwergm"}
+
+
+{title:Also see}
 
 	{help nwqap}, {help nwrandom}, {help nwcug}, {help nwintro##limits:feasible network sizes}
 
@@ -861,4 +876,4 @@ For a yes/no outcome on the actors of one network (smoking, adoption, taking a s
 {p_end}
 
 {hline}
-{pstd}{it:nwergm version 1.17.0, 30 November 2026}{p_end}{* nwversion}
+{pstd}{it:nwergm version 1.17.1, 1 December 2026}{p_end}{* nwversion}

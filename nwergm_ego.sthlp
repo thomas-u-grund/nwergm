@@ -1,13 +1,16 @@
 {smcl}
-{* *! version 1.17.0  30nov2026 author: Thomas Grund}{...}
+{* *! version 1.17.1  01dec2026 author: Thomas Grund}{...}
 {vieweralsosee "nwergm" "help nwergm"}{...}
 {vieweralsosee "nwergm estimation" "help nwergm_estimation"}{...}
 {vieweralsosee "nwergm postestimation" "help nwergm_estat"}{...}
+
+
 {title:Title}
 
 {p2colset 9 27 28 2}{...}
 {p2col :nwergm ego {hline 2}}ERGM for egocentrically sampled data{p_end}
 {p2colreset}{...}
+
 
 {title:Syntax}
 
@@ -50,6 +53,7 @@
 {synoptline}
 {p2colreset}{...}
 
+
 {title:Description}
 
 {pstd}
@@ -84,6 +88,7 @@ Not available (R's ergm.ego has them): terms that need the ties among the alters
 alters that are not attributes (valued networks), curved terms, constraints and {cmd:offset()}. Egos with missing attribute values are an error:
 drop them with {cmd:if}.
 
+
 {title:Postestimation}
 
 {pstd}
@@ -92,13 +97,29 @@ drop them with {cmd:if}.
 available. {cmd:nwergm simulate} (without a number of nodes) draws networks of the size of the pseudopopulation from the fit; the networks have no
 node attributes. {cmd:estat mcmcdiag} works as after other Monte Carlo fits.
 
-{title:Example}
 
-{phang2}{cmd:. frame create alters}{p_end}
-{phang2}{cmd:. frame alters: import delimited alters.csv, clear}{p_end}
-{phang2}{cmd:. import delimited egos.csv, clear}{p_end}
+{title:Examples}
+
+{pstd}Made-up data on 205 egos, each of whom names up to four friends. The frame {it:alters} has one row per named friend. With your own data you would read both files, for example with {cmd:import delimited}.{p_end}
+{phang2}{cmd:. clear}{p_end}
+{phang2}{cmd:. capture frame drop alters}{p_end}
+{phang2}{cmd:. set seed 1}{p_end}
+{phang2}{cmd:. set obs 205}{p_end}
+{phang2}{cmd:. generate id = _n}{p_end}
+{phang2}{cmd:. generate race = 1 + (runiform() < 0.3)}{p_end}
+{phang2}{cmd:. generate sex = 1 + (runiform() < 0.5)}{p_end}
+{phang2}{cmd:. generate grade = 7 + floor(6 * runiform())}{p_end}
+{phang2}{cmd:. generate friends = floor(5 * runiform())}{p_end}
+{phang2}{cmd:. frame copy default alters}{p_end}
+{phang2}{cmd:. frame alters: drop if friends == 0}{p_end}
+{phang2}{cmd:. frame alters: expand friends}{p_end}
+{phang2}{cmd:. frame alters: replace race = 3 - race if runiform() < 0.2}{p_end}
+{phang2}{cmd:. frame alters: replace sex = 3 - sex if runiform() < 0.3}{p_end}
+{phang2}{cmd:. frame alters: replace grade = grade + floor(3 * runiform()) - 1}{p_end}
+{phang2}{cmd:. drop friends}{p_end}
 {phang2}{cmd:. nwergm ego, edges degree(1/3) nodefactor(race sex) nodematch(race sex) absdist(grade) egoid(id) alters(alters) popsize(205)}{p_end}
 {phang2}{cmd:. estat gof, nsim(100)}{p_end}
+
 
 {title:Stored results}
 
@@ -118,6 +139,7 @@ node attributes. {cmd:estat mcmcdiag} works as after other Monte Carlo fits.
 {synopt:{cmd:e(degdist)}, {cmd:e(maxdeg)}}degree distribution of the egos (shares of degree 0, 1, ..., maxdeg-1, maxdeg or more), for {cmd:estat gof}{p_end}
 {p2colreset}{...}
 
+
 {title:References}
 
 {phang}
@@ -125,5 +147,17 @@ Krivitsky, P. N. and M. Morris. 2017. Inference for social network models from e
 {phang}
 Krivitsky, P. N., M. S. Handcock and M. Morris. 2011. Adjusting for network size and composition effects in exponential-family random graph models. {it:Statistical Methodology} 8: 319-339.{p_end}
 
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwergm##plugin:compiled plugin and Mata library}, {help nwergm##manual:manual} and {help nwergm##version:version} in {help nwergm}.
+
+
+{title:Also see}
+
+{pstd}
+{help nwergm}
+
 {hline}
-{pstd}{it:nwergm version 1.17.0, 30 November 2026}{p_end}{* nwversion}
+{pstd}{it:nwergm version 1.17.1, 1 December 2026}{p_end}{* nwversion}
