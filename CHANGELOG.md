@@ -5,10 +5,14 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [1.17.1] - 2026-12-01
 
-Help files only. No command and no result changes.
+A bug fix and the help files. No result of a model that ran before changes.
 
 ### Fixed
 
+- Constraints that fix dyads (`blockdiag`, `fixallbut`, and others, also in `obsconstraints()`) work with the
+  `structural()` terms and with `triangle` on a directed network. These fits stopped with r(198) and a message that the
+  plugin was missing. The pseudolikelihood estimates agree with R's `ergm` 4.12.0 on the test networks, and the Monte
+  Carlo estimates are close to R's. Test `cscripts/test_nwergm_constrterms.do`.
 - The examples in the help files run on their own: each help file's examples work from top to bottom in a new session,
   loading or creating the data they use.
 - `nwergm_bayes`: a free decay is written `gwespfree(#)`; `gwesp(#, free)`, as the help showed it, is not accepted.

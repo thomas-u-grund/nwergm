@@ -2300,7 +2300,7 @@ program _nwergm_fit, eclass
 		mata: `__nw_D' = ErgmNativeBuildMPLEData(__nwergm_last_M, __nwergm_last_G)
 	}
 	else {
-		mata: `__nw_D' = __nwergm_last_M.build_mple_data(__nwergm_last_G)
+		mata: `__nw_D' = ergm_mple_design_mata(__nwergm_last_M, __nwergm_last_G)
 	}
 	// the missing-dyad row filter must see the same dyad mask the design matrix was built with (the informative
 	// dyads), so it runs before the mask is restored below

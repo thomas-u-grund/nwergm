@@ -8035,7 +8035,7 @@ real rowvector stat_ns(class ErgmGraph scalar G, class ErgmTermData scalar td){
 	return(td.levelpairs[., 4]' + ErgmNativeTermStat(G, td))
 }
 real rowvector change_ns(class ErgmGraph scalar G, real scalar i, real scalar j, class ErgmTermData scalar td){
-	errprintf("{p 0 2 2}this term runs only in the native plugin (ergm_mcmc): the plugin must be installed (if it does not work on your system, compile it on this computer with: nwinstall, buildplugin(nwergm)) and the model may have at most 64 coefficients{p_end}\n")
+	errprintf("{p 0 2 2}this term runs only in the native plugin (ergm_mcmc): it is not available with nonative; the plugin must be installed (if it does not work on your system, compile it on this computer with: nwinstall, buildplugin(nwergm)) and the model may have at most 64 coefficients{p_end}\n")
 	_error(198)
 	return(J(1, rows(td.levelpairs), 0))
 }
@@ -12285,7 +12285,7 @@ real matrix ergm_mple_cov(class ErgmModel scalar M, class ErgmGraph scalar G, re
 	cur = J(1, 0, .)
 	for (r=1; r<=R; r++) {
 		cur = ErgmMCMCSample(M, G, theta, (r == 1 ? burnin : 0), interval, 1, proposalfn, cur)
-		D = (M.native_enabled ? ErgmNativeBuildMPLEData(M, G) : M.build_mple_data(G))
+		D = (M.native_enabled ? ErgmNativeBuildMPLEData(M, G) : ergm_mple_design_mata(M, G))
 		X = D[., fidx]
 		y = D[., p+1]
 		if (kind == 1) {
@@ -14623,6 +14623,37 @@ void ergm_impute_missing(class ErgmGraph scalar G, real matrix Mm)
 	if (nimp == 0) return
 	ord = order(runiform(nae, 1), 1)
 	for (k=1; k<=nimp; k++) G.toggle(idx[ord[k], 1], idx[ord[k], 2])
+}
+
+// The pseudolikelihood design when the plugin's own MPLE build is switched off because some dyads are fixed
+// (constraints, missing ties). Terms that exist only in the plugin (ns:, the structural() terms and the directed
+// triangle) have no Mata change statistic: the plugin builds the rows of all dyads and the fixed ones are dropped.
+// Every other model is built in Mata as before.
+real matrix ergm_mple_design_mata(class ErgmModel scalar M, class ErgmGraph scalar G){
+	real matrix D, free
+	real colvector keep, ii, jj
+	real scalar n, a, b, pos
+	if (!(G.has_dyadmask & M.native_enabled_sample & !M.native_enabled & ns_has_struct(M) & M.nparam() <= 256)) {
+		return(M.build_mple_data(G))
+	}
+	D = ErgmNativeBuildMPLEData(M, G)
+	free = G.freedyadmat
+	n = G.n
+	if (G.bipartite) {
+		keep = J(rows(G.mode1nodes) * rows(G.mode2nodes), 1, 0)
+		pos = 1
+		for (a=1; a<=rows(G.mode1nodes); a++) {
+			for (b=1; b<=rows(G.mode2nodes); b++) keep[pos++] = free[G.mode1nodes[a], G.mode2nodes[b]]
+		}
+	}
+	else {
+		// i outer and j inner, as in build_mple_data()
+		ii = (1::n) # J(n, 1, 1)
+		jj = J(n, 1, 1) # (1::n)
+		if (G.directed) keep = select(colshape(free, 1), ii :!= jj)
+		else keep = select(colshape(free, 1), ii :< jj)
+	}
+	return(select(D, keep :!= 0))
 }
 
 // rows of the MPLE design matrix (same canonical dyad walk as build_mple_data) that are NOT missing
