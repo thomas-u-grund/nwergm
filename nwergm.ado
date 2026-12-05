@@ -155,7 +155,7 @@ program _nwergm_fit, eclass
 		KSTAR(string) ISTAR(string) OSTAR(string) ///
 		DEGRANGE(string) DEGRANGETO(string) ODEGRANGE(string) ODEGRANGETO(string) ///
 		IDEGRANGE(string) IDEGRANGETO(string) ESP(string) DSP(string) ///
-		TRANSITIVETIES CYCLICALTIES HAMMING(string) SENDER RECEIVER ///
+		TRANSITIVETIES CYCLICALTIES HAMMING(string) HAMWEIGHT(string) SENDER RECEIVER ///
 		BCOV1(string) BCOV2(string) BFACTOR1(string) BFACTOR2(string) ///
 		BDEGREE1(string) BDEGREE2(string) BSTAR1(string) BSTAR2(string) ///
 		BNODEMATCH1(string) BNODEMATCH2(string) BGWDEGREE1(string) BGWDEGREE2(string) ///
@@ -1665,7 +1665,20 @@ program _nwergm_fit, eclass
 			di "{p 0 0 2}{err}In term {bf:edgecov/hamming}: network {bf:`__ergm_v'} has missing dyads, which is not supported for a dyadic covariate.{p_end}"
 			error 416
 		}
-		mata: __nwergm_last_M.addterm("hamming", 1, &stat_hamming(), &change_hamming(), `__td_hm`__ergm_termidx'', ("hamming_`__ergm_v'"))
+		if "`hamweight'" != "" {
+			// weighted Hamming distance (R: hamming(x, cov=)): sum over dyads of w_ij * |y_ij - x_ij|
+			// = constant + sum y_ij * w_ij * (1 - 2 x_ij); the coefficient is that of an edge covariate
+			_nwsyntax `hamweight', max(1) other(hw`__ergm_termidx')
+			if `hw`__ergm_termidx'nodes' != `nodes' {
+				di "{err}hamweight() network {bf:`hamweight'} has a different number of nodes than {bf:`netname'}."
+				error 198
+			}
+			mata: `__td_hm`__ergm_termidx''.edgecovmat = (*(`hw`__ergm_termidx'netobj'->get_matrix_mod(1,("`directed'"=="true")))) :* (1 :- 2 :* `__td_hm`__ergm_termidx''.edgecovmat)
+			mata: __nwergm_last_M.addterm("edgecov", 1, &stat_edgecov(), &change_edgecov(), `__td_hm`__ergm_termidx'', ("hamming_`__ergm_v'"))
+		}
+		else {
+			mata: __nwergm_last_M.addterm("hamming", 1, &stat_hamming(), &change_hamming(), `__td_hm`__ergm_termidx'', ("hamming_`__ergm_v'"))
+		}
 		local __ergm_matatemps "`__ergm_matatemps' `__td_hm`__ergm_termidx''"
 	}
 

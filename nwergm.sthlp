@@ -190,6 +190,7 @@ networks only{p_end}
 {marker nodelevel_effects}{...}
 {syntab:Dyadic covariate and node-level effects}
 {synopt:{opth hamming(netname)}}Hamming distance to a reference network: count of dyads whose tie state differs from that dyad's tie state in {it:netname}{p_end}
+{synopt:{opth hamweight(netname)}}Weights for {opt hamming()} (R's {cmd:cov=} and {cmd:attrname=}): the term becomes the sum over dyads of w_ij |y_ij - x_ij|, where w_ij is the value of the dyad in {it:netname}; dyads without a tie in {it:netname} weigh 0, as R's default weight. The coefficient is that of the weighted distance; the statistic reported by {cmd:estat} and the goodness of fit is the weighted distance minus the sum of the weights of the ties of the reference network{p_end}
 {synopt:{opt sender}}One coefficient per node (except a base node) equal to that node's own out-degree; directed networks only{p_end}
 {synopt:{opt receiver}}One coefficient per node (except a base node) equal to that node's own in-degree; directed networks only{p_end}
 
