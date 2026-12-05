@@ -128,3 +128,6 @@ Desmarais, B. A. and S. J. Cranmer. 2012. Statistical mechanics of networks: est
 {title:Also see}
 
 {psee}{help nwergm}, {help nwergm_estimation}, {help nwergm_estat}{p_end}
+
+{hline}
+{pstd}{it:nwergm version 1.17.1, 1 December 2026}{p_end}{* nwversion}
