@@ -185,10 +185,10 @@ assert "`e(estimate)'" == "SA"
 assert abs(_b[edges] - (-1.2039728043259361)) < 1.0 * _se[edges]
 di "PASS CD and SA"
 
-* curved term by MCMLE: runs, e(curved) = 1, no log-likelihood, predict refused (help: not for curved models)
+* curved term by MCMLE: runs, e(curved) = 1, log-likelihood by bridge sampling, predict refused (help: not for curved models)
 nwergm U14, edges gwespfree(0.5) seed(12) mcmcinterval(256)
 assert e(curved) == 1
-assert missing(e(ll))
+assert !missing(e(ll))
 capture noisily predict, matrix(Pc)
 assert _rc != 0
 di "PASS curved MCMLE"

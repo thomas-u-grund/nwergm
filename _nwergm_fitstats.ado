@@ -37,7 +37,7 @@ program _nwergm_fitstats, eclass
 		else mata: st_numscalar("`ll'", ergm_mple_ll(`dmat', __ergm_fs_b))
 		if `dind' local how "exact"
 	}
-	else if "`nologlik'" == "" & !`curved' {
+	else if "`nologlik'" == "" {
 		if `bridgesamplesize' <= 0 local bridgesamplesize = `mcmcsamplesize'
 		if `bridgeinterval' <= 0 {
 			local bi = `mcmcinterval'

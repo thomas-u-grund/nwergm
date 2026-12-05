@@ -60,8 +60,9 @@ term is {opt mutual} (the two arcs of a pair have four joint states and pairs ar
 {p2colreset}{...}
 
 {pstd}
-{cmd:estat ic} displays them (and returns them in the matrix {cmd:r(S)}) and {cmd:lrtest} works between nested fits (same network and the same {it:N}). The likelihood is not evaluated
-for a model with a curved (free-decay) term fitted by MCMLE; the option {opt nologlik} skips the bridge sampling. In both cases the results above are not stored.
+{cmd:estat ic} displays them (and returns them in the matrix {cmd:r(S)}) and {cmd:lrtest} works between nested fits (same network and the same {it:N}). For a model fitted by MCMLE the log-likelihood is
+evaluated by bridge sampling, also when the model has a curved (free-decay) term; {cmd:e(ll_se)} is its Monte Carlo standard error. The option {opt nologlik}
+skips the bridge sampling, and the results above are then not stored.
 
 
 {marker predict}{...}

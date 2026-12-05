@@ -3,6 +3,11 @@
 All notable changes to nwergm are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Log-likelihood after MCMLE with a curved (free-decay) term.** `e(ll)`, `e(aic)`, `e(bic)`, `estat ic` and `lrtest` now work for fits with `gwespfree()` and the other curved terms; the likelihood is evaluated by bridge sampling like for other MCMLE fits (equal to R's `logLik()` within Monte Carlo error). `nologlik` still skips it.
+
 ## [1.17.1] - 2026-12-01
 
 A bug fix and the help files. No result of a model that ran before changes.

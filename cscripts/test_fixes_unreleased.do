@@ -72,21 +72,17 @@ _fx_has `"`lg3'"' "dashed"
 assert r(has) == 0
 di "PASS estat gof plot note"
 
-* --- curved MCMLE fit: estat ic names the curved term, not nologlik
+* --- curved MCMLE fit: the log-likelihood is evaluated by bridge sampling; estat ic works; nologlik skips it
 qui nwergm un, edges gwespfree(.5) seed(1)
 assert e(curved) == 1
 assert "`e(method)'" == "mcmle"
+assert !missing(e(ll))
+assert e(ll_se) > 0
+qui estat ic
+qui nwergm un, edges gwespfree(.5) seed(1) nologlik
 assert missing(e(ll))
-tempfile lg4
-log using `"`lg4'"', text replace name(fx4)
 capture noisily estat ic
-local rc = _rc
-log close fx4
-assert `rc' == 498
-_fx_has `"`lg4'"' "curved (estimated decay) term fitted by MCMLE"
-assert r(has) == 1
-_fx_has `"`lg4'"' "nologlik"
-assert r(has) == 0
+assert _rc == 498
 di "PASS estat ic curved"
 
 * --- curved MPLE fit: the note points to the gw_effects section, estat ic works

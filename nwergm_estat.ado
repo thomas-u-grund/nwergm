@@ -443,10 +443,7 @@ program define nwergm_estat_ic, rclass
 		exit 498
 	}
 	if missing(e(ll)) {
-		if "`e(method)'" == "mcmle" & e(curved) == 1 {
-			di as err "{p 0 0 2}no log-likelihood was stored for this fit: the log-likelihood of a model with a curved (estimated decay) term fitted by MCMLE is not computed, so AIC and BIC are not available{p_end}"
-		}
-		else if "`e(method)'" == "mcmle" {
+		if "`e(method)'" == "mcmle" {
 			di as err "{p 0 0 2}no log-likelihood was stored for this fit: it was fitted with the option {bf:nologlik}, which skips the bridge sampling of the log-likelihood{p_end}"
 		}
 		else {

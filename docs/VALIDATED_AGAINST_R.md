@@ -12,7 +12,7 @@ Each line: feature | status | syntax | validation (taken from the development lo
 * estat ic | done | estat ic | shows N, ll(null), ll(model), df, AIC, BIC; refuses when e(ll) missing
 * lrtest | verified | lrtest m0 m1 | chi2 3.12 p .2101 = R anova
 * predict | done | predict, matrix(m)|frame(f) [pr|xb] | equals R predict.ergm (conditional probs, link) to 1e-7. Note: R uses the last MCMC network (newnetwork) as basis for dyad-dependent MCMLE fits; nwergm always uses the observed network.
-* curved MCMLE logLik | not done | | e(ll) missing (curved model: no bridge implemented); curved MPLE ll works
+* curved MCMLE logLik | done (1.18.0) | gwespfree on a simulated 40-node network; cscripts/test_nwergm_curvedll.do | bridge sampling in eta space (same path-independent integral as R's theta-space path); e(ll) -347.43 (se .19) vs R -347.82 (se .21), coefficients within 1 se
 * # INVENTORY_UPDATES (agent E3, structural non-bipartite terms).  Format: term | status | nwergm syntax | validation
 * # Branch ergmE3.  All terms are entered through the NEW option structural(termlist) of nwergm (and nwergm simulate); arguments have R names/defaults, node attributes are numeric variables.
 * # Validation: R ergm 4.12.0.  Statistic = summary(); MPLE = ergm(estimate="MPLE") coefficients/SE on 4-8 networks (random n=16..100 + florentine marriage, sampson samplk1);
