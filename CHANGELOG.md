@@ -6,6 +6,7 @@ project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **`san()`: simulated annealing to target statistics (R `san()`).** `nwergm y, edges mutual nodematch(g) san(ynew) targetstats(150 14 40)` creates the network `ynew` whose statistics are close to the targets (151 14 40 in the test). Runs in the native plugin (new annealing branch of the burn-in loop).
 - **Terms by attribute class in `structural()`** (R ergm): `transitiveties(attr=)` and `cyclicalties(attr=)`; `gwdegree(decay= fixed attr=)`, `gwodegree(...)` and `gwidegree(...)`; `levels=` and `keep=` for the terms that give one statistic per class (`mutual(by=)`, `mutual(same= diff)`, `triangle`, `ttriple`, `ctriple`, `asymmetric` with `attr= diff`, and the new gwdegree terms). Observed statistics equal R's exactly and the native change statistics equal the differences of the statistic on every dyad. The native plugin has two new term families (codes 1041 to 1045); the Linux and Windows plugins have to be rebuilt from `native/` before a release.
 - **`hamweight()`: weighted Hamming distance (R `hamming(x, cov=, attrname=)`).** `nwergm y, edges hamming(x) hamweight(w)`. Coefficients and standard errors equal R's (MPLE, test network).
 - **`targetstats()`: fit to given statistics (R `ergm(..., target.stats=)`).** `nwergm y, edges gwesp(0.5) targetstats(148.72 208.789)` finds the coefficients for which the expected statistics equal the targets. The coefficients equal R's to the Monte Carlo error (-4.171 and 1.453 against -4.173 and 1.451 for the test network).

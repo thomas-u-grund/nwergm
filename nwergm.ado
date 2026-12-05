@@ -174,7 +174,7 @@ program _nwergm_fit, eclass
 		MCMLETERMination(string) MCMLECONFidence(real 0.99) MCMLESTEPLength(real 1) MCMLESTEPMargin(real 0.05) ///
 		MCMLEEFFectivesize(real -1) CDNSteps(integer 8) CDSAMPLEsize(integer 0) SABURNin(integer 16384) SAINTERval(integer 1024) SAPHASE3(integer 1000) SAGAIN(real 0.1) SANSUB(integer 4) ///
 		CONSTRAINTS(string asis) OBSCONSTRAINTS(string asis) MCMCMAXEDGES(integer 0) MCMCPROP(string asis) ///
-		EGOTARGET(string) EGONAMES(string) EGOVT(string) EGOSHIFT(real 0) BTDESIGN(string) TARGETstats(string) * ]
+		EGOTARGET(string) EGONAMES(string) EGOVT(string) EGOSHIFT(real 0) BTDESIGN(string) TARGETstats(string) SAN(string) SANSTEPS(integer 200000) SANTAU(real 1) * ]
 	// the target statistics of an egocentric fit (nwergm ego) must not outlive a refused call
 	capture mata: mata drop ergm_target
 	local __ego = ("`egotarget'" != "")
@@ -187,7 +187,7 @@ program _nwergm_fit, eclass
 		}
 		local nologlik "nologlik"
 		if "`method'" == "" local method "mcmle"
-		if "`method'" != "mcmle" {
+		if "`method'" != "mcmle" & "`san'" == "" {
 			di as err "option targetstats() needs method(mcmle)"
 			exit 198
 		}
@@ -2364,6 +2364,34 @@ program _nwergm_fit, eclass
 	if "`btdesign'" != "" {
 		mata: `btdesign' = `__nw_D'
 		global NWERGM_BT_NAMES `"`__ergm_coefnames'"'
+		mata: mata drop `__ergm_matatemps'
+		exit
+	}
+
+	// nwergm ..., san(name) targetstats(...): simulated annealing of the network toward the target statistics (R san());
+	// the resulting network is stored under the name; nothing is estimated
+	if "`san'" != "" {
+		if `"`targetstats'"' == "" {
+			di as err "option san() needs targetstats()"
+			exit 198
+		}
+		if `__ergm_curved' {
+			di as err "san() does not cover curved terms"
+			exit 198
+		}
+		tempname __san_net
+		mata: __nwergm_san_tmp = ergm_san_run(__nwergm_last_M, __nwergm_last_G, strtoreal(tokens(subinstr(`"`targetstats'"', ",", " ", .))), `sansteps', `santau', `=cond("`seed'" == "", ".", "`seed'")')
+		mata: st_matrix("`__san_net'", __nwergm_san_tmp)
+		mata: mata drop __nwergm_san_tmp
+		capture nwdrop `san'
+		nwset, mat(`__san_net') `=cond("`directed'" == "true", "directed", "undirected")' name(`san') nooutput
+		mata: st_local("__san_stat", invtokens(strofreal(__nwergm_last_M.full_statistic(__nwergm_last_G))))
+		di as txt "Network {bf:`san'} created by simulated annealing (`sansteps' steps); coefficients and statistics:"
+		di as txt "  `__ergm_coefnames'"
+		di as txt "  target:   `targetstats'"
+		di as txt "  reached:  `__san_stat'"
+		return clear
+		ereturn clear
 		mata: mata drop `__ergm_matatemps'
 		exit
 	}

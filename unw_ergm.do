@@ -16571,3 +16571,34 @@ void ergm_tgt_set(class ErgmModel scalar M, string scalar nums)
 }
 
 end
+
+mata:
+mata set matastrict off
+
+// nwergm san(): simulated annealing of the network G toward the target statistics (R: san()). The plugin runs the
+// annealing as its burn-in loop; the network after the run is returned as a dense matrix.
+real matrix ergm_san_run(class ErgmModel scalar M, class ErgmGraph scalar G, real rowvector target, real scalar nsteps, real scalar tau, real scalar seed)
+{
+	real rowvector cur, th
+	real matrix tout, s
+	if (cols(target) != M.nparam()) {
+		errprintf("san needs one target for each of the %g statistics of the model (%s), not %g\n", M.nparam(), invtokens(M.coefnames), cols(target))
+		exit(198)
+	}
+	if (!ErgmNativeAvailable() | !ErgmNativeSetup(M, 2, G)) {
+		errprintf("san needs the native plugin and a model it can run\n")
+		exit(198)
+	}
+	cur = M.full_statistic(G)
+	st_matrix("__ergm_san_t", target - cur)
+	st_numscalar("__ergm_san_tau", tau)
+	st_numscalar("__ergm_san_on", 1)
+	th = J(1, M.nparam(), 0)
+	if (seed < .) rseed(seed)
+	s = ErgmNativeSampleCore(M, G, th, nsteps, 1, 1, J(1, M.nparam(), 0), G.all_ties(), tout)
+	st_numscalar("__ergm_san_on", 0)
+	ergm_graph_load_ties(G, tout)
+	return(G.to_dense())
+}
+
+end

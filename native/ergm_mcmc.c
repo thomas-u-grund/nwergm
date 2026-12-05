@@ -3332,6 +3332,8 @@ static void ops_free(void) {
 typedef struct { long s, len; int code; long *map; } fblock_t;
 static fblock_t *g_fb = NULL;
 static long g_nfb = 0;
+static int g_san_on = 0;
+static double g_san_tau = 1.0, g_san_t[256], g_san_w[256];
 static long *g_nbidx = NULL;	/* slots outside the blocks */
 static long g_nnb = 0;
 static long *g_tk1 = NULL, *g_tk2 = NULL;	/* touched block slots of a proposal (two lists: the swap proposal) */
@@ -4179,7 +4181,27 @@ STDLL stata_call(int argc, char *argv[]) {
 	}
 
 	/* factor blocks: ordinary single-dyad and swap proposals; constrained (e6) proposals keep the slot loops */
-	if (e6c.code == 0) fb_build(nterms, termcodes, attridx, p1, attrs, n);
+	/* simulated annealing to target statistics (R's san()): driven by the Stata scalar __ergm_san_on, the temperature
+	   __ergm_san_tau and the matrix __ergm_san_t (target minus current statistics); only the burn-in loop is used and its
+	   plain single-toggle branch (no constraints, no fixed density) */
+	{
+		ST_double sv;
+		g_san_on = 0;
+		if (mode == 0 && SF_scal_use("__ergm_san_on", &sv) == 0 && !SF_is_missing(sv) && sv == 1.0) {
+			long q;
+			g_san_on = 1;
+			g_san_tau = 1.0;
+			if (SF_scal_use("__ergm_san_tau", &sv) == 0 && !SF_is_missing(sv)) g_san_tau = (double)sv;
+			for (q = 0; q < nterms && q < 256; q++) {
+				ST_double tv = 0.0;
+				SF_mat_el("__ergm_san_t", 1, (ST_int)(q + 1), &tv);
+				g_san_t[q] = (double)tv;
+				g_san_w[q] = 1.0 / ((fabs((double)tv) > 1.0) ? fabs((double)tv) : 1.0);
+			}
+			if (e6c.code != 0 || fixed_density || nterms > 256) { SF_error("ergm_mcmc: san() does not cover constraints, fixed density or more than 256 statistics\n"); free(cur); return(198); }
+		}
+	}
+	if (e6c.code == 0 && !g_san_on) fb_build(nterms, termcodes, attridx, p1, attrs, n);
 	else fb_free();
 
 	/* mode 7 (Bayesian ERGM, exchange algorithm): the burn-in loop below draws the auxiliary network at each proposed parameter
@@ -4297,6 +4319,15 @@ STDLL stata_call(int argc, char *argv[]) {
 			cutoff += theta[k] * chg[k];
 		}
 		cutoff += logratio;
+		if (g_san_on) {
+			/* annealing: weighted squared distance to the target statistics, temperature falling linearly to 0 */
+			double dd = 0.0, temp = g_san_tau * (1.0 - (double)(step + 1) / (double)burnin);
+			for (k = 0; k < nterms; k++) {
+				double d0 = cur[k] - g_san_t[k], d1 = d0 + chg[k];
+				dd += g_san_w[k] * (d1 * d1 - d0 * d0);
+			}
+			cutoff = (temp > 1e-12) ? -dd / temp : ((dd <= 0.0) ? 0.0 : -1e300);
+		}
 		if (cutoff >= 0.0 || log(rng_unif(&rng)) < cutoff) {
 			toggle(&g, pi, pj);
 			for (k = 0; k < nterms; k++) { cur[k] += chg[k]; g_raw[k] += g_rawchg[k]; }
