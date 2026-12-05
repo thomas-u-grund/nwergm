@@ -216,7 +216,8 @@ result as the new network {it:netname}. The model terms give the statistics; the
 move that increases the weighted squared distance to the targets with probability exp(-increase/temperature). Statistics that are integer counts are usually reached exactly. Not available with curved terms or constraints; needs
 the native plugin{p_end}
 {synopt:{opt sansteps(#)}}Number of annealing moves of {opt san()}; default 200000{p_end}
-{synopt:{opt godfather(matname)}}Statistics after a list of changes (R's {cmd:ergm.godfather()}): {it:matname} is a Stata matrix with the columns time, tail and head; the dyads are toggled in the order of the times and the statistics of the model terms are
+{synopt:{opt godfather(matname)}}Statistics after a list of changes (R's {cmd:ergm.godfather()}): {it:matname} is a Stata matrix with the columns time, tail and head; the dyads are toggled in the order of the times and the
+statistics of the model terms are
 stored after each distinct time in {cmd:e(godfather)} (one row for each time, columns as the coefficients; the times are in {cmd:e(godfather_time)}). Nothing is estimated{p_end}
 {synopt:{opt santau(#)}}Starting temperature of {opt san()}; default 1{p_end}
 {synopt:{opt nologlik}}Do not evaluate the log-likelihood of an MCMLE fit by bridge sampling (R: {cmd:eval.loglik=FALSE}); {cmd:e(ll)}, AIC and BIC are then missing{p_end}
