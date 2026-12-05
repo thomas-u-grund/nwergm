@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.18.0  05dec2026 author: Thomas Grund}{...}
+{* *! version 1.17.1  01dec2026 author: Thomas Grund}{...}
 {vieweralsosee "nwergm" "help nwergm"}{...}
 {vieweralsosee "nwergm estimation" "help nwergm_estimation"}{...}
 
