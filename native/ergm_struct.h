@@ -55,6 +55,11 @@
 #define STC_KSTAR_ATTR      1037  /* kstar/ostar/istar with attr: p1 = k */
 #define STC_OSTAR_ATTR      1038
 #define STC_ISTAR_ATTR      1039
+#define STC_TTIES_ATTR      1041  /* transitiveties(attr=): only ties and 2-paths whose three nodes share the attribute */
+#define STC_CTIES_ATTR      1042  /* cyclicalties(attr=) */
+#define STC_GWDEG_ATTR      1043  /* gwdegree(decay, fixed, attr=): p1 = level, p2 = decay; sum over the nodes of the level */
+#define STC_GWODEG_ATTR     1044
+#define STC_GWIDEG_ATTR     1045
 #define STC_BALANCE         1040  /* balance: triads of type 102 or 300 (directed), with 1 or 3 ties (undirected) */
 
 #define S_OUT(g, v) ((g)->directed ? &(g)->outadj[(v)] : &(g)->adj[(v)])
@@ -284,6 +289,47 @@ static double s_tripercent(graph_t *g, long tail, long head, int tied, double *a
 	return (double)(ratiowith - ratiowithout) * (tied ? -100.0 : 100.0);
 }
 
+
+/* transitiveties(attr=)/cyclicalties(attr=) (R ergm 4.12.0, diff = FALSE): the statistic of the plain term evaluated on the
+   graph that keeps only the ties between nodes of the same attribute value; so a toggle across groups changes nothing and the
+   two-path counts only use intermediates of the tie's own group. Same two adjustment loops as change_transitiveties(). */
+static long s_otp_grp(graph_t *g, long a, long b, double *attr) {
+	adjlist_t *nb = &g->outadj[a];
+	long m, k, cnt = 0;
+	for (m = 0; m < nb->len; m++) {
+		k = nb->nb[m];
+		if (k == b || attr[k] != attr[a]) continue;
+		if (has_edge(g, k, b)) cnt++;
+	}
+	return cnt;
+}
+static double s_ties_attr(graph_t *g, long i, long j, double *attr, int cyc) {
+	double delta = has_edge(g, i, j) ? -1.0 : 1.0;
+	double chg;
+	adjlist_t *na = &g->inadj[i];
+	adjlist_t *nb = &g->outadj[j];
+	long m;
+	if (attr[i] != attr[j]) return 0.0;
+	chg = delta * ((cyc ? s_otp_grp(g, j, i, attr) : s_otp_grp(g, i, j, attr)) >= 1 ? 1.0 : 0.0);
+	for (m = 0; m < na->len; m++) {
+		long a = na->nb[m];
+		double olda;
+		if (a == j || attr[a] != attr[i]) continue;
+		if (!(cyc ? has_edge(g, j, a) : has_edge(g, a, j))) continue;
+		olda = (double)s_otp_grp(g, a, j, attr);
+		chg += ((olda + delta >= 1.0) ? 1.0 : 0.0) - ((olda >= 1.0) ? 1.0 : 0.0);
+	}
+	for (m = 0; m < nb->len; m++) {
+		long b = nb->nb[m];
+		double oldb;
+		if (b == i || attr[b] != attr[i]) continue;
+		if (!(cyc ? has_edge(g, b, i) : has_edge(g, i, b))) continue;
+		oldb = (double)s_otp_grp(g, i, b, attr);
+		chg += ((oldb + delta >= 1.0) ? 1.0 : 0.0) - ((oldb >= 1.0) ? 1.0 : 0.0);
+	}
+	return chg;
+}
+
 static double change_struct(graph_t *g, int code, double p1, double p2, double *attr, double *cm, long n, double delta, long i, long j) {
 	int tied = (delta < 0.0);
 	double chg = 0.0;
@@ -432,6 +478,27 @@ static double change_struct(graph_t *g, int code, double p1, double p2, double *
 			S_NB_END
 			return delta * c;
 		}
+		case STC_GWDEG_ATTR: case STC_GWODEG_ATTR: case STC_GWIDEG_ATTR: {
+			double chg = 0.0;
+			if (!attr) return 0.0;
+			if (code == STC_GWDEG_ATTR && !g->directed) {
+				if (attr[i] == p1) { double d0 = (double)g->adj[i].len; chg += gw_kernel(d0 + delta, p2) - gw_kernel(d0, p2); }
+				if (attr[j] == p1) { double d0 = (double)g->adj[j].len; chg += gw_kernel(d0 + delta, p2) - gw_kernel(d0, p2); }
+			}
+			else if (code == STC_GWDEG_ATTR) {   /* directed gwdegree: total degree (in + out) */
+				if (attr[i] == p1) { double d0 = (double)(g->outadj[i].len + g->inadj[i].len); chg += gw_kernel(d0 + delta, p2) - gw_kernel(d0, p2); }
+				if (attr[j] == p1) { double d0 = (double)(g->outadj[j].len + g->inadj[j].len); chg += gw_kernel(d0 + delta, p2) - gw_kernel(d0, p2); }
+			}
+			else if (code == STC_GWODEG_ATTR) {
+				if (attr[i] == p1) { double d0 = (double)g->outadj[i].len; chg += gw_kernel(d0 + delta, p2) - gw_kernel(d0, p2); }
+			}
+			else {
+				if (attr[j] == p1) { double d0 = (double)g->inadj[j].len; chg += gw_kernel(d0 + delta, p2) - gw_kernel(d0, p2); }
+			}
+			return chg;
+		}
+		case STC_TTIES_ATTR: return attr ? s_ties_attr(g, i, j, attr, 0) : 0.0;
+		case STC_CTIES_ATTR: return attr ? s_ties_attr(g, i, j, attr, 1) : 0.0;
 		case STC_TRIPERCENT:
 			return s_tripercent(g, i, j, tied, attr, p1, p2);
 		case STC_BALANCE: {

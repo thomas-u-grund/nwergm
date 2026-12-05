@@ -62,6 +62,15 @@ ties in an undirected one), {cmd:triadcensus}[{cmd:(levels=}{it:numlist or label
 {cmd:localtriangle(x=}{it:netname}{cmd:)} (a binary network with the same nodes), {cmd:nsp(d=}{it:numlist}[{cmd: type=}{it:OTP|ITP|OSP|ISP|RTP}]{cmd:)}.
 
 
+{pstd}
+Terms by attribute class. {cmd:transitiveties(attr=}{it:attr}{cmd:)} and {cmd:cyclicalties(attr=}{it:attr}{cmd:)} (directed networks) count the ties with a transitive
+(cyclical) two-path of which all three nodes have the same value of {it:attr}; without {cmd:attr=} give the options {opt transitiveties} and {opt cyclicalties} outside {cmd:structural()}.
+{cmd:gwdegree(decay=}{it:#}{cmd: fixed attr=}{it:attr}{cmd:)} (undirected networks), {cmd:gwodegree(...)} and {cmd:gwidegree(...)} (directed networks) give one
+geometrically weighted degree statistic for each class of {it:attr}, summed over the nodes of the class; the coefficients are named {cmd:gwdeg}{it:decay}{cmd:_}{it:attr}{cmd:_}{it:level}
+(the {cmd:gwodeg} and {cmd:gwideg} prefixes for out- and in-degrees). Without {cmd:attr=} use the options {opt gwdegree()}, {opt gwodegree()} and {opt gwidegree()} of {help nwergm}.
+Terms that give one statistic for each class of an attribute ({cmd:mutual(by=)}, {cmd:mutual(same= diff)}, {cmd:triangle(attr= diff)}, {cmd:ttriple(attr= diff)}, {cmd:ctriple(attr= diff)},
+{cmd:asymmetric(attr= diff)}, {cmd:gwdegree(attr=)}) take {cmd:levels=}{it:values} to keep the classes with these values, or {cmd:keep=}{it:positions} to keep classes by their position in the sorted values.
+
 {title:Remarks}
 
 {pstd}

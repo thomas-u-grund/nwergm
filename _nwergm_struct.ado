@@ -32,7 +32,7 @@ program _nwergm_struct, rclass
 		local ++nterm
 		// a model term of nwergm's own (gwesp(), nodematch(), ...) given inside
 		// structural(): say that it is an option of its own
-		local __optonly "edges gwesp gwdsp gwnsp gwdegree gwodegree gwidegree gwespfree gwdegreefree gwdspfree gwodegreefree gwidegreefree gwnspfree esp dsp nodematch nodematchdiff nodecov nodeicov nodeocov nodecovrange edgecov absdist nodefactor nodeifactor nodeofactor nodemix absdiffcat smalldiff sociality attrcov dyadcov degrangeto odegrangeto idegrangeto transitiveties cyclicalties hamming sender receiver"
+		local __optonly "edges gwesp gwdsp gwnsp gwespfree gwdegreefree gwdspfree gwodegreefree gwidegreefree gwnspfree esp dsp nodematch nodematchdiff nodecov nodeicov nodeocov nodecovrange edgecov absdist nodefactor nodeifactor nodeofactor nodemix absdiffcat smalldiff sociality attrcov dyadcov degrangeto odegrangeto idegrangeto hamming sender receiver"
 		if `: list tname in __optonly' {
 			local __shown = cond(`"`args'"' == "", "`tname'", `"`tname'(`args')"')
 			di as err `"{p 0 0 2}structural(): {bf:`tname'} is not a structural() term but an option of nwergm itself. Give it outside structural(), for example: nwergm `netname', edges `__shown'{p_end}"'
@@ -56,7 +56,7 @@ program _nwergm_struct, rclass
 		local HOMO = r(homophily)
 		local POSV "`r(pos)'"
 		local KEEP "`r(keep)'"
-		if inlist("`tname'", "triangle", "tripercent", "ttriple", "ctriple", "asymmetric") & "`ATTR'" == "" {
+		if inlist("`tname'", "triangle", "tripercent", "ttriple", "ctriple", "asymmetric", "transitiveties", "cyclicalties") & "`ATTR'" == "" {
 			local ATTR "`POSV'"
 			local POSV ""
 		}
@@ -73,6 +73,9 @@ program _nwergm_struct, rclass
 		}
 		if "`tname'" == "nsp" & "`DV'" == "" {
 			local DV "`POSV'"
+		}
+		if inlist("`tname'", "gwdegree", "gwodegree", "gwidegree") & "`LAM'" == "" {
+			local LAM "`POSV'"
 		}
 		if "`tname'" == "altkstar" & "`LAM'" == "" {
 			local LAM "`POSV'"
@@ -269,6 +272,36 @@ program _nwergm_struct, rclass
 				local slots "`slots'1016,`kk',`semi',0,0,0;"
 				local cn "`cn' `bn'`kk'"
 			}
+		}
+		else if inlist("`tname'", "gwdegree", "gwodegree", "gwidegree") {
+			if "`ATTR'" == "" | !`FIXED' {
+				di "{p 0 0 2}{err}structural(): {bf:`tname'} is an option of nwergm itself; inside structural() only {bf:`tname'(decay=# fixed attr=var)} is available.{p_end}"
+				exit 198
+			}
+			if "`tname'" != "gwdegree" {
+				_nwergm_struct_need dir `dir' `tname' `netname'
+			}
+			if "`LAM'" == "" {
+				di "{err}structural(): {bf:`tname'} needs decay=."
+				error 198
+			}
+			local attrvar "`ATTR'"
+			local attrmode 2
+			local useattr 1
+		}
+		else if inlist("`tname'", "transitiveties", "cyclicalties") {
+			_nwergm_struct_need dir `dir' `tname' `netname'
+			if "`ATTR'" == "" {
+				di "{p 0 0 2}{err}structural(): {bf:`tname'} without {bf:attr=} is the option {bf:`tname'} of nwergm itself; give it outside structural().{p_end}"
+				exit 198
+			}
+			if `DIFF' | "`LEVS'" != "" {
+				di "{p 0 0 2}{err}structural(): {bf:`tname'(attr=)} does not take {bf:diff} or {bf:levels=}.{p_end}"
+				exit 198
+			}
+			local attrvar "`ATTR'"
+			local attrmode 2
+			local useattr 1
 		}
 		else if inlist("`tname'", "ttriple", "ctriple") {
 			_nwergm_struct_need dir `dir' `tname' `netname'
@@ -609,6 +642,20 @@ program _nwergm_struct, rclass
 					}
 				}
 			}
+			else if inlist("`tname'", "gwdegree", "gwodegree", "gwidegree") {
+				local code = cond("`tname'" == "gwdegree", 1043, cond("`tname'" == "gwodegree", 1044, 1045))
+				local pfx = cond("`tname'" == "gwdegree", "gwdeg", cond("`tname'" == "gwodegree", "gwodeg", "gwideg"))
+				local q 0
+				foreach lv of local __ns_levs {
+					local ++q
+					local __keepit 1
+					if "`LEVS'" != "" local __keepit : list lv in LEVS
+					if "`KEEP'" != "" local __keepit : list q in KEEP
+					if !`__keepit' continue
+					local slots "`slots'`code',`q',`LAM',0,1,0;"
+					local cn "`cn' `pfx'`LAM'_`attrvar'_`lv'"
+				}
+			}
 			else if "`special'" == "kstarattr" {
 				local c3 = cond("`tname'" == "kstar", 1037, cond("`tname'" == "ostar", 1038, 1039))
 				foreach kq of numlist `KV' {
@@ -620,17 +667,25 @@ program _nwergm_struct, rclass
 				local q 0
 				foreach lv of local __ns_levs {
 					local ++q
+					local __keepit 1
+					if "`LEVS'" != "" local __keepit : list lv in LEVS
+					if "`KEEP'" != "" local __keepit : list q in KEEP
+					if !`__keepit' continue
 					local slots "`slots'1029,`q',0,0,1,0;"
 					local cn "`cn' mutual_by_`attrvar'_`lv'"
 				}
 			}
 			else {
-				local code = cond("`tname'" == "asymmetric", 1013, cond("`tname'" == "mutual", 1028, cond("`tname'" == "ttriple", 1017, cond("`tname'" == "ctriple", 1018, cond("`tname'" == "triangle", 1019, 1020)))))
+				local code = cond("`tname'" == "asymmetric", 1013, cond("`tname'" == "mutual", 1028, cond("`tname'" == "ttriple", 1017, cond("`tname'" == "ctriple", 1018, cond("`tname'" == "triangle", 1019, cond("`tname'" == "transitiveties", 1041, cond("`tname'" == "cyclicalties", 1042, 1020)))))))
 				local dflag = `DIFF'
 				if `dflag' {
 					local q 0
 					foreach lv of local __ns_levs {
 						local ++q
+						local __keepit 1
+						if "`LEVS'" != "" local __keepit : list lv in LEVS
+						if "`KEEP'" != "" local __keepit : list q in KEEP
+						if !`__keepit' continue
 						local slots "`slots'`code',`q',1,0,1,0;"
 						local cn "`cn' `tname'_`=cond("`tname'" == "mutual", "same_", "")'`attrvar'_`lv'"
 					}
@@ -708,6 +763,7 @@ program _nwergm_struct_args, rclass
 			local key = substr("`tok'", 1, `eq' - 1)
 			local val = substr("`tok'", `eq' + 1, .)
 			if "`key'" == "attrname" local key "attr"
+			if "`key'" == "decay" local key "lambda"
 			if "`key'" == "diff" | "`key'" == "fixed" | "`key'" == "semi" | "`key'" == "homophily" {
 				local `key' = inlist(lower("`val'"), "true", "t", "1")
 				local cur "pos"
