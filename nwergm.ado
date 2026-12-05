@@ -174,11 +174,24 @@ program _nwergm_fit, eclass
 		MCMLETERMination(string) MCMLECONFidence(real 0.99) MCMLESTEPLength(real 1) MCMLESTEPMargin(real 0.05) ///
 		MCMLEEFFectivesize(real -1) CDNSteps(integer 8) CDSAMPLEsize(integer 0) SABURNin(integer 16384) SAINTERval(integer 1024) SAPHASE3(integer 1000) SAGAIN(real 0.1) SANSUB(integer 4) ///
 		CONSTRAINTS(string asis) OBSCONSTRAINTS(string asis) MCMCMAXEDGES(integer 0) MCMCPROP(string asis) ///
-		EGOTARGET(string) EGONAMES(string) EGOVT(string) EGOSHIFT(real 0) BTDESIGN(string) * ]
+		EGOTARGET(string) EGONAMES(string) EGOVT(string) EGOSHIFT(real 0) BTDESIGN(string) TARGETstats(string) * ]
 	// the target statistics of an egocentric fit (nwergm ego) must not outlive a refused call
 	capture mata: mata drop ergm_target
 	local __ego = ("`egotarget'" != "")
 	if `__ego' local nologlik "nologlik"
+	// target.stats (R ergm): fit the model to given statistics instead of those of the network
+	if `"`targetstats'"' != "" {
+		if `__ego' {
+			di as err "option targetstats() cannot be used with nwergm ego"
+			exit 198
+		}
+		local nologlik "nologlik"
+		if "`method'" == "" local method "mcmle"
+		if "`method'" != "mcmle" {
+			di as err "option targetstats() needs method(mcmle)"
+			exit 198
+		}
+	}
 	// the options of estimate(bayes) (chains(), burnin(), iterations(), thin(), priormean(), ...) are split off here
 	local __bopts
 	if `"`options'"' != "" _nwergm_bayes_split __bopts options `"`options'"'
@@ -2823,6 +2836,9 @@ program _nwergm_fit, eclass
 			}
 			mata: ergm_ego_settarget(__nwergm_last_M, tokens("`egonames'"), "`egotarget'")
 		}
+		if `"`targetstats'"' != "" {
+			mata: ergm_tgt_set(__nwergm_last_M, `"`targetstats'"')
+		}
 		tempname __fit
 		if `__obs_active' {
 			mata: `__fit' = ErgmMCMLEObs(__nwergm_last_M, __nwergm_last_G, __nwergm_obs_G, __nwergm_obs_par, __nwergm_obs_cols, `__theta0', `mcmleiterations', `mcmcburnin', `mcmcinterval', `mcmcsamplesize', ("`verbose'"!=""))
@@ -2866,6 +2882,9 @@ program _nwergm_fit, eclass
 			}
 		}
 		local __ergm_matatemps "`__ergm_matatemps' `__fit'"
+		if `"`targetstats'"' != "" {
+			capture mata: mata drop ergm_target
+		}
 		if `__ego' {
 			capture mata: mata drop ergm_target
 			mata: `__fit'.vcov = ergm_ego_sandwich(`__fit'.finalsample, __nwergm_last_M, tokens("`egonames'"), "`egovt'", "__ego_A")
@@ -3012,6 +3031,7 @@ program _nwergm_fit, eclass
 		ereturn local depvar "`netname'"
 		ereturn local method "mcmle"
 		ereturn local estimate "`=cond("`method'"=="cd","CD",cond("`mainmethod'"=="sa","SA","MLE"))'"
+		if `"`targetstats'"' != "" ereturn local targetstats `"`targetstats'"'
 		if `__ego' {
 			ereturn local estimate "Ego"
 			ereturn local title "Egocentric exponential-family random graph model"

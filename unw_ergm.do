@@ -16541,3 +16541,33 @@ void ergm_bt_summary(real rowvector b, real matrix B, real scalar level, string 
 }
 
 end
+
+mata:
+mata set matastrict off
+
+// nwergm targetstats(): fit the model to the given statistics (R: ergm(..., target.stats = )); one value per coefficient of the model
+void ergm_tgt_set(class ErgmModel scalar M, string scalar nums)
+{
+	external real rowvector ergm_target
+	external real rowvector __ergm_obsstat
+	real rowvector tv
+	string rowvector tk
+	real scalar j
+	tk = tokens(subinstr(nums, ",", " "))
+	tv = J(1, cols(tk), .)
+	for (j=1; j<=cols(tk); j++) {
+		tv[j] = strtoreal(tk[j])
+		if (tv[j] >= .) {
+			errprintf("targetstats(): %s is not a number\n", tk[j])
+			exit(198)
+		}
+	}
+	if (cols(tv) != cols(M.coefnames)) {
+		errprintf("targetstats() needs one value for each of the %g statistics of the model (%s), not %g\n", cols(M.coefnames), invtokens(M.coefnames), cols(tv))
+		exit(198)
+	}
+	ergm_target = tv
+	__ergm_obsstat = tv
+}
+
+end
