@@ -6,6 +6,7 @@ project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **`nwergm temporal`: temporal ERGM for a sequence of networks (R `btergm`).** `nwergm temporal y1 y2 ... yT, edges mutual ... memory(stability) delrecip bootstrap(500)` fits one model to all time steps by pooled pseudolikelihood, with lagged networks as dyadic covariates (`memory()`: autoregression, stability, innovation, loss; `memlag()`; `delrecip`) and a bootstrap over the time steps for standard errors and percentile intervals. A `@` in a variable or network name stands for the number of the time step. Coefficients equal `btergm()`'s to six digits. See `help nwergm_temporal`.
 - **Log-likelihood after MCMLE with a curved (free-decay) term.** `e(ll)`, `e(aic)`, `e(bic)`, `estat ic` and `lrtest` now work for fits with `gwespfree()` and the other curved terms; the likelihood is evaluated by bridge sampling like for other MCMLE fits (equal to R's `logLik()` within Monte Carlo error). `nologlik` still skips it.
 
 ## [1.17.1] - 2026-12-01

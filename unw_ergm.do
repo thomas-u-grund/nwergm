@@ -16439,3 +16439,105 @@ real matrix ergm_ego_gofrow(real matrix S, real rowvector O, real scalar j, real
 }
 
 end
+
+// ---- nwergm temporal (pooled MPLE over time steps with a time-step bootstrap; R btergm) ----
+mata:
+mata set matastrict off
+
+// covariate network of a memory or delayed-reciprocity term from the (lagged) adjacency matrix Y (R: btergm tergmprepare)
+real matrix ergm_bt_cov(real matrix Y, string scalar type, real scalar mutuality)
+{
+	real matrix Z
+	Z = Y
+	if (type == "autoregression") return(Z)
+	if (type == "stability") {
+		Z = Y :+ (Y :== 0) :* (-1)
+		return(Z)
+	}
+	if (type == "innovation") return(1 :- Y)
+	if (type == "loss") return(-Y)
+	if (type == "delrecip") {
+		Z = Y'
+		if (mutuality) Z = Z :+ (Z :== 0) :* (-1)
+		return(Z)
+	}
+	_error(198)
+}
+
+// distinct rows of the design (statistics | response) with their counts and the time step: (statistics | response | count | step)
+real matrix ergm_bt_compress(real matrix D, real scalar step)
+{
+	real matrix U
+	U = uniqrows(D, 1)
+	return((U, J(rows(U), 1, step)))
+}
+
+// coefficients of the pooled logistic regression and of the bootstrap over the time steps (R: boot() over the unique time steps):
+// every replicate draws nsteps steps with replacement and weights the rows of a step by the number of times it was drawn
+void ergm_bt_run(real matrix P, real scalar nsteps, real scalar R, string scalar bname, string scalar Bname)
+{
+	real scalar p, r, i
+	real matrix B
+	real rowvector b
+	real colvector draw, cnt, w, keep, off
+	p = cols(P) - 3
+	off = J(rows(P), 1, 0)
+	b = ergm_irls(P[., 1..p], P[., p+1], off, P[., p+2])
+	st_matrix(bname, b)
+	B = J(R, p, .)
+	for (r=1; r<=R; r++) {
+		draw = ceil(runiform(nsteps, 1) :* nsteps)
+		cnt = J(nsteps, 1, 0)
+		for (i=1; i<=nsteps; i++) cnt[draw[i]] = cnt[draw[i]] + 1
+		w = P[., p+2] :* cnt[P[., p+3]]
+		keep = selectindex(w :> 0)
+		B[r, .] = ergm_irls(P[keep, 1..p], P[keep, p+1], J(rows(keep), 1, 0), w[keep])
+	}
+	st_matrix(Bname, B)
+}
+
+// percentile interval end point as boot::boot.ci(type = "perc") computes it (boot::norm.inter): order statistics at (R+1)*alpha,
+// interpolated on the normal quantile scale
+real scalar ergm_bt_perc(real colvector x, real scalar alpha)
+{
+	real colvector t
+	real scalar R, rk, k, q1, q2, q3
+	t = sort(select(x, x :< .), 1)
+	R = rows(t)
+	if (R < 2) return(.)
+	rk = (R + 1) * alpha
+	k = trunc(rk)
+	if (k == rk & k >= 1 & k <= R) return(t[k])
+	if (k <= 0) return(t[1])
+	if (k >= R) return(t[R])
+	q1 = invnormal(alpha)
+	q2 = invnormal(k / (R + 1))
+	q3 = invnormal((k + 1) / (R + 1))
+	return(t[k] + (q1 - q2) / (q3 - q2) * (t[k+1] - t[k]))
+}
+
+// bootstrap summary: the standard errors of R's btergm.se (root mean square deviation from the estimate), the covariance matrix about
+// the estimate, and the percentile intervals; written to Stata matrices
+void ergm_bt_summary(real rowvector b, real matrix B, real scalar level, string scalar sename, string scalar Vname, string scalar lname, string scalar uname)
+{
+	real scalar j, p, nok
+	real matrix C, Bc
+	real rowvector lo, hi
+	p = cols(b)
+	Bc = select(B, rowmissing(B) :== 0)
+	nok = rows(Bc)
+	C = (Bc :- b)' * (Bc :- b) / nok
+	st_matrix(sename, sqrt(diagonal(C))')
+	st_matrix(Vname, C)
+	lo = J(1, p, .)
+	hi = J(1, p, .)
+	for (j=1; j<=p; j++) {
+		lo[j] = ergm_bt_perc(Bc[., j], (1 - level / 100) / 2)
+		hi[j] = ergm_bt_perc(Bc[., j], 1 - (1 - level / 100) / 2)
+	}
+	st_matrix(lname, lo)
+	st_matrix(uname, hi)
+	st_numscalar("__bt_nok", nok)
+}
+
+end

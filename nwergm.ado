@@ -102,6 +102,12 @@ program _nwergm_run, eclass
 		_nwergm_hold drop
 		exit
 	}
+	// nwergm temporal net1 net2 ... [, terms ...]: pooled temporal ERGM (two or more networks before the comma)
+	if `"`__ergm_t1'"' == "temporal" & regexm(`"`0'"', "^temporal[ ]+[^, ]+[ ]+[^, ]+") {
+		gettoken __ergm_sub 0 : 0, parse(" ,")
+		capture noisily _nwergm_temporal `0'
+		exit _rc
+	}
 	if `"`__ergm_t1'"' == "simulate" {
 		gettoken __ergm_sub 0 : 0, parse(" ,")
 		gettoken __ergm_first : 0, parse(" ,")
@@ -168,7 +174,7 @@ program _nwergm_fit, eclass
 		MCMLETERMination(string) MCMLECONFidence(real 0.99) MCMLESTEPLength(real 1) MCMLESTEPMargin(real 0.05) ///
 		MCMLEEFFectivesize(real -1) CDNSteps(integer 8) CDSAMPLEsize(integer 0) SABURNin(integer 16384) SAINTERval(integer 1024) SAPHASE3(integer 1000) SAGAIN(real 0.1) SANSUB(integer 4) ///
 		CONSTRAINTS(string asis) OBSCONSTRAINTS(string asis) MCMCMAXEDGES(integer 0) MCMCPROP(string asis) ///
-		EGOTARGET(string) EGONAMES(string) EGOVT(string) EGOSHIFT(real 0) * ]
+		EGOTARGET(string) EGONAMES(string) EGOVT(string) EGOSHIFT(real 0) BTDESIGN(string) * ]
 	// the target statistics of an egocentric fit (nwergm ego) must not outlive a refused call
 	capture mata: mata drop ergm_target
 	local __ego = ("`egotarget'" != "")
@@ -2280,7 +2286,7 @@ program _nwergm_fit, eclass
 	// dense one when the dense one would be large (ergm_sp_use()); same estimates, far less memory and time
 	local __ergm_sparse 0
 	// MPLE fits (whose covariance is the inverse Hessian) and the starting values of MCMLE fits
-	if !`__ergm_curved' & `__ergm_nmiss' == 0 & "`mpletype'" == "glm" & `"`init'"' == "" & ("`method'" == "mcmle" | ///
+	if !`__ergm_curved' & `__ergm_nmiss' == 0 & "`btdesign'" == "" & "`mpletype'" == "glm" & `"`init'"' == "" & ("`method'" == "mcmle" | ///
 		("`method'" == "mple" & (("`__ergm_dind'" == "1" & "`mplecovariance'" != "bootstrap") | "`mplecovariance'" == "invhess"))) {
 		mata: st_local("__ergm_has_offset", strofreal(sum(__nwergm_last_M.isfixed)>0))
 		// global NWERGM_NOSPARSE (certification scripts only): keep the dense design, to compare the two
@@ -2327,6 +2333,14 @@ program _nwergm_fit, eclass
 
 	tempname __ergm_coefnames
 	mata: st_local("__ergm_coefnames", invtokens(__nwergm_last_M.coefnames))
+	// nwergm temporal (_nwergm_temporal): hand the design matrix (statistics and response, one row per dyad) of this period
+	// to the caller and stop; nothing is estimated
+	if "`btdesign'" != "" {
+		mata: `btdesign' = `__nw_D'
+		global NWERGM_BT_NAMES `"`__ergm_coefnames'"'
+		mata: mata drop `__ergm_matatemps'
+		exit
+	}
 
 	tempname __b_mple __V_mple
 	// Curved gwesp (harmonisation unit 136): fit directly in THETA-space
@@ -4734,6 +4748,10 @@ program _nwergm_replay
 		_nwergm_egodisplay, tabopts(`"`options'"')
 		exit
 	}
+	if "`e(estimate)'" == "Temporal" {
+		_nwergm_tdisplay, `options'
+		exit
+	}
 	local m = cond("`e(method)'" == "mple", "MPLE", cond("`e(estimate)'" == "CD", "CD", cond("`e(estimate)'" == "SA", "SA", "MCMLE")))
 	nwergm_display "`e(depvar)'" "`=e(nodes)'" "`e(directed)'" "`m'" "`=e(converged)'" "`=e(mcmle_iterations)'" "`=e(mcmc_samplesize)'" "`options'"
 	if "`e(ll)'" != "" & "`e(ll_method)'" != "" {
@@ -5270,4 +5288,214 @@ program _nwergm_egodisplay
 	if e(converged) == 1 di as txt "MCMLE converged after " e(mcmle_iterations) " iteration(s)."
 	else di as err "MCMLE did not converge after " e(mcmle_iterations) " iteration(s)."
 	di as txt "{p 0 0 2}Standard errors: design-based covariance of the statistics estimated from the egos, passed through the information of the model at the size of the pseudopopulation (as in R's ergm.ego).{p_end}"
+end
+
+// ---- nwergm temporal: pooled temporal ERGM by pseudolikelihood with a time-step bootstrap (R: btergm); the subprograms must live in this file (they call _nwergm_fit) ----
+capture program drop _nwergm_temporal
+program _nwergm_temporal, eclass
+	version 14
+	syntax anything(name=nets) [, MEMory(string) MEMLag(integer 1) DELRecip DELRLag(integer 1) DELRMUTuality ///
+		BOOTstrap(integer 500) SEED(string) Level(cilevel) NOLOG * ]
+	nwunab __nets : `nets', min(2)
+	local T : word count `__nets'
+	if "`bootstrap'" != "" & `bootstrap' < 2 {
+		di as err "{p 0 0 2}bootstrap() needs at least 2 replications{p_end}"
+		exit 198
+	}
+	local __mt ""
+	local L 0
+	if `"`memory'"' != "" {
+		local __mt = lower(word(`"`memory'"', 1))
+		if !inlist("`__mt'", "autoregression", "stability", "innovation", "loss") {
+			di as err "{p 0 0 2}memory() takes autoregression, stability, innovation or loss{p_end}"
+			exit 198
+		}
+		if `memlag' < 1 {
+			di as err "option memlag() must be 1 or larger"
+			exit 198
+		}
+		local L = `memlag'
+	}
+	if "`delrecip'" != "" {
+		if `delrlag' < 1 {
+			di as err "option delrlag() must be 1 or larger"
+			exit 198
+		}
+		local L = max(`L', `delrlag')
+	}
+	if "`delrmutuality'" != "" & "`delrecip'" == "" {
+		di as err "option delrmutuality applies to delrecip"
+		exit 198
+	}
+	if `L' >= `T' {
+		di as err "{p 0 0 2}the lag of memory() or delrecip is as large as the number of networks (`T'): no time step is left{p_end}"
+		exit 198
+	}
+	local TT = `T' - `L'
+	if `TT' < 2 di as txt "{p 0 0 2}Note: only one time step is left; the bootstrap standard errors and intervals are meaningless.{p_end}"
+	// the networks must have the same nodes and the same direction
+	local __n1 : word 1 of `__nets'
+	_nwsyntax `__n1', max(1)
+	local __nn `nodes'
+	local __dir `directed'
+	if "`is2mode'" == "true" {
+		di as err "{p 0 0 2}nwergm temporal is for one-mode networks{p_end}"
+		exit 198
+	}
+	foreach __x of local __nets {
+		_nwsyntax `__x', max(1)
+		if `nodes' != `__nn' | "`directed'" != "`__dir'" {
+			di as err "{p 0 0 2}the networks of a temporal fit must have the same nodes and the same direction; {bf:`__x'} does not{p_end}"
+			exit 198
+		}
+	}
+	if "`__dir'" == "true" local __dirword directed
+	else local __dirword undirected
+	// the user's dyadic covariates (one network per time step, written with @ for the step) and the other options
+	local __opts `"`options'"'
+	local __uec ""
+	if regexm(`"`__opts'"', "edgecov[ ]*\(([^)]*)\)") {
+		local __uec = regexs(1)
+		local __opts = regexr(`"`__opts'"', "edgecov[ ]*\([^)]*\)", " ")
+	}
+	foreach __bad in method mcmcburnin mcmcinterval mcmcsamplesize offset init constraints obsconstraints {
+		if regexm(`"`__opts'"', "(^|[ ,])`__bad'[ ]*\(") {
+			di as err "{p 0 0 2}option {bf:`__bad'()} cannot be used with nwergm temporal (the fit is a pseudolikelihood over the time steps){p_end}"
+			exit 198
+		}
+	}
+	if "`seed'" != "" set seed `seed'
+	local __first = `L' + 1
+	local __toks = ustrregexra(`"`__uec' `__opts'"', "[^A-Za-z0-9_@]", " ")
+	local __phtoks ""
+	foreach __t of local __toks {
+		if strpos("`__t'", "@") local __phtoks `__phtoks' `__t'
+	}
+	_nwergm_hold save
+	local __tmpnets ""
+	local __rc 0
+	capture noisily {
+		forvalues __k = 1/`TT' {
+			local __r = `L' + `__k'
+			local __net : word `__r' of `__nets'
+			local __ec = subinstr(`"`__uec'"', "@", "`__r'", .)
+			if "`__mt'" != "" {
+				local __src : word `=`__r' - `memlag'' of `__nets'
+				quietly nwtomata `__src', mat(__nwergm_bt_Y)
+				mata: st_matrix("__nwergm_bt_S", ergm_bt_cov(__nwergm_bt_Y, "`__mt'", 0))
+				quietly nwset, mat(__nwergm_bt_S) `__dirword' name(__btmem`__k') nooutput
+				local __tmpnets `__tmpnets' __btmem`__k'
+				local __ec `__ec' __btmem`__k'
+			}
+			if "`delrecip'" != "" {
+				local __src : word `=`__r' - `delrlag'' of `__nets'
+				quietly nwtomata `__src', mat(__nwergm_bt_Y)
+				mata: st_matrix("__nwergm_bt_S", ergm_bt_cov(__nwergm_bt_Y, "delrecip", `=("`delrmutuality'" != "")'))
+				quietly nwset, mat(__nwergm_bt_S) `__dirword' name(__btdel`__k') nooutput
+				local __tmpnets `__tmpnets' __btdel`__k'
+				local __ec `__ec' __btdel`__k'
+			}
+			local __ecopt ""
+			if "`__ec'" != "" local __ecopt "edgecov(`__ec')"
+			local __o = subinstr(`"`__opts'"', "@", "`__r'", .)
+			if "`nolog'" == "" di as txt "  time step `__k' of `TT': network `__net'"
+			global NWERGM_BT_NAMES ""
+			quietly _nwergm_fit `__net', `__o' `__ecopt' method(mple) btdesign(__nwergm_bt_D)
+			local __cur `"$NWERGM_BT_NAMES"'
+			local __cur = subinstr(`"`__cur'"', "edgecov___btmem`__k'", "edgecov___btmem1", .)
+			local __cur = subinstr(`"`__cur'"', "edgecov___btdel`__k'", "edgecov___btdel1", .)
+			foreach __t of local __phtoks {
+				local __inst = subinstr("`__t'", "@", "`__r'", .)
+				local __norm = subinstr("`__t'", "@", "", .)
+				local __cur = subinstr(`"`__cur'"', "`__inst'", "`__norm'", .)
+			}
+			if `__k' == 1 {
+				local __names `"`__cur'"'
+				mata: __nwergm_bt_pool = ergm_bt_compress(__nwergm_bt_D, `__k')
+			}
+			else {
+				if `"`__cur'"' != `"`__names'"' {
+					di as err "{p 0 0 2}the terms of time step `__k' differ from those of time step 1{p_end}"
+					exit 198
+				}
+				mata: __nwergm_bt_pool = __nwergm_bt_pool \ ergm_bt_compress(__nwergm_bt_D, `__k')
+			}
+		}
+	}
+	local __rc = _rc
+	if `__rc' {
+		foreach __x of local __tmpnets {
+			capture nwdrop `__x'
+		}
+		_nwergm_hold restore
+		capture mata: mata drop __nwergm_bt_pool __nwergm_bt_D __nwergm_bt_Y
+		exit `__rc'
+	}
+	_nwergm_hold drop
+	foreach __x of local __tmpnets {
+		capture nwdrop `__x'
+	}
+	local R = `bootstrap'
+	if "`bootstrap'" == "" local R 500
+	if "`nolog'" == "" di as txt "  bootstrap over the time steps (`R' replications) ..."
+	tempname b B V se lo hi
+	mata: ergm_bt_run(__nwergm_bt_pool, `TT', `R', "`b'", "`B'")
+	mata: ergm_bt_summary(st_matrix("`b'"), st_matrix("`B'"), `level', "`se'", "`V'", "`lo'", "`hi'")
+	local nok = scalar(__bt_nok)
+	scalar drop __bt_nok
+	mata: st_local("__N", strofreal(sum(__nwergm_bt_pool[., cols(__nwergm_bt_pool)-1]), "%18.0g"))
+	capture mata: mata drop __nwergm_bt_pool __nwergm_bt_D __nwergm_bt_Y
+	// coefficient names: the covariate networks of a step are named by their term
+	local __names = subinstr(`"`__names'"', "edgecov___btmem1", "memory", .)
+	local __names = subinstr(`"`__names'"', "edgecov___btdel1", "delrecip", .)
+	local p : word count `__names'
+	if `p' != colsof(`b') {
+		di as err "internal error: the number of coefficient names (`p') differs from the number of coefficients"
+		exit 498
+	}
+	matrix colnames `b' = `__names'
+	matrix colnames `V' = `__names'
+	matrix rownames `V' = `__names'
+	matrix colnames `B' = `__names'
+	matrix colnames `lo' = `__names'
+	matrix colnames `hi' = `__names'
+	ereturn post `b' `V', obs(`=real("`__N'")') properties("b V")
+	ereturn matrix boot = `B'
+	ereturn matrix ci_lo = `lo'
+	ereturn matrix ci_hi = `hi'
+	ereturn scalar T = `TT'
+	ereturn scalar R = `R'
+	ereturn scalar R_ok = `nok'
+	ereturn scalar level = `level'
+	ereturn scalar nodes = `__nn'
+	ereturn scalar converged = 1
+	ereturn local cmd "nwergm"
+	ereturn local estimate "Temporal"
+	ereturn local method "mple"
+	ereturn local depvar "`__nets'"
+	ereturn local directed "`__dir'"
+	ereturn local title "Temporal ERGM (pooled pseudolikelihood, time-step bootstrap)"
+	ereturn local memory "`__mt'"
+	_nwergm_tdisplay
+end
+
+capture program drop _nwergm_tdisplay
+program _nwergm_tdisplay
+	version 14
+	syntax [, level(cilevel) *]
+	if "`level'" == "" local level = e(level)
+	di
+	di as txt "Temporal ERGM: pooled pseudolikelihood over " as res e(T) as txt " time steps"
+	di as txt "Bootstrap over the time steps:  " as res e(R) as txt " replications (" as res e(R_ok) as txt " usable)"
+	di as txt "Dyads:                          " as res e(N)
+	if "`e(memory)'" != "" di as txt "Memory:                         " as res "`e(memory)'"
+	di
+	_coef_table, level(`level') `options'
+	di
+	di as txt "Percentile intervals of the bootstrap (`=e(level)'%):"
+	tempname M
+	matrix `M' = e(b)', e(ci_lo)', e(ci_hi)'
+	matrix colnames `M' = Estimate lower upper
+	matlist `M', format(%10.4f) names(rows) noblank
+	di as txt "(Standard errors are the root mean squared deviation of the bootstrap estimates from the estimate.)"
 end

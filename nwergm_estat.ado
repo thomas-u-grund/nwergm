@@ -11,6 +11,10 @@ program define nwergm_estat, rclass
 	_nwergm_libcheck
 	gettoken subcmd rest : 0, parse(" ,")
 	local subcmd = lower(trim("`subcmd'"))
+	if "`e(estimate)'" == "Temporal" {
+		di as err "{p 0 0 2}{bf:estat} is not available after {bf:nwergm temporal}: the fit is a pooled pseudolikelihood with a bootstrap over the time steps and has no simulated sample, likelihood or goodness-of-fit target{p_end}"
+		exit 498
+	}
 	if "`subcmd'" == "mcmcdiag" & "`e(method)'" == "bayes" {
 		nwergm_estat_bayesdiag `rest'
 		return add
