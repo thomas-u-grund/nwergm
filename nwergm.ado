@@ -174,7 +174,7 @@ program _nwergm_fit, eclass
 		MCMLETERMination(string) MCMLECONFidence(real 0.99) MCMLESTEPLength(real 1) MCMLESTEPMargin(real 0.05) ///
 		MCMLEEFFectivesize(real -1) CDNSteps(integer 8) CDSAMPLEsize(integer 0) SABURNin(integer 16384) SAINTERval(integer 1024) SAPHASE3(integer 1000) SAGAIN(real 0.1) SANSUB(integer 4) ///
 		CONSTRAINTS(string asis) OBSCONSTRAINTS(string asis) MCMCMAXEDGES(integer 0) MCMCPROP(string asis) ///
-		EGOTARGET(string) EGONAMES(string) EGOVT(string) EGOSHIFT(real 0) BTDESIGN(string) TARGETstats(string) SAN(string) SANSTEPS(integer 200000) SANTAU(real 1) * ]
+		EGOTARGET(string) EGONAMES(string) EGOVT(string) EGOSHIFT(real 0) BTDESIGN(string) TARGETstats(string) SAN(string) SANSTEPS(integer 200000) SANTAU(real 1) GODfather(string) * ]
 	// the target statistics of an egocentric fit (nwergm ego) must not outlive a refused call
 	capture mata: mata drop ergm_target
 	local __ego = ("`egotarget'" != "")
@@ -2368,6 +2368,18 @@ program _nwergm_fit, eclass
 		exit
 	}
 
+	// nwergm ..., godfather(matname): statistics of the model after toggling the dyads of a change list (R ergm.godfather);
+	// matname has the columns time, tail, head; one row of statistics for each distinct time, e(godfather) (times in e(godfather_time))
+	if "`godfather'" != "" {
+		tempname __gf
+		mata: ergm_godfather_run(__nwergm_last_M, __nwergm_last_G, "`godfather'", "`__gf'")
+		matrix colnames `__gf' = `__ergm_coefnames'
+		mata: mata drop `__ergm_matatemps'
+		ereturn clear
+		ereturn matrix godfather_time = `__gf't
+		ereturn matrix godfather = `__gf'
+		exit
+	}
 	// nwergm ..., san(name) targetstats(...): simulated annealing of the network toward the target statistics (R san());
 	// the resulting network is stored under the name; nothing is estimated
 	if "`san'" != "" {

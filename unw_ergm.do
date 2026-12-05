@@ -16602,3 +16602,39 @@ real matrix ergm_san_run(class ErgmModel scalar M, class ErgmGraph scalar G, rea
 }
 
 end
+
+mata:
+mata set matastrict off
+
+// nwergm godfather(): the statistics of the model after the toggles of each distinct time of a change list (time, tail, head)
+void ergm_godfather_run(class ErgmModel scalar M, class ErgmGraph scalar G, string scalar chname, string scalar outname)
+{
+	real matrix C, S
+	real colvector tm
+	real scalar r, k, i
+	C = st_matrix(chname)
+	if (cols(C) != 3 | rows(C) == 0) {
+		errprintf("godfather() needs a matrix with the columns time, tail and head\n")
+		exit(198)
+	}
+	C = sort(C, 1)
+	tm = uniqrows(C[., 1])
+	S = J(rows(tm), M.nparam(), .)
+	i = 1
+	for (r=1; r<=rows(tm); r++) {
+		while (i <= rows(C)) {
+			if (C[i,1] != tm[r]) break
+			if (C[i,2] < 1 | C[i,3] < 1 | C[i,2] > G.n | C[i,3] > G.n | C[i,2] == C[i,3]) {
+				errprintf("godfather(): a change involves a dyad outside the network\n")
+				exit(198)
+			}
+			G.toggle(C[i,2], C[i,3])
+			i++
+		}
+		S[r, .] = M.full_statistic(G)
+	}
+	st_matrix(outname, S)
+	st_matrix(outname + "t", tm)
+}
+
+end
