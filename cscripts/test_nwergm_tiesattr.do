@@ -16,6 +16,7 @@ capture adopath ++ "lib/plugins/windows"
 
 * structural(transitiveties(attr=) cyclicalties(attr=)): ties whose two-path (all three nodes) lies within one attribute class.
 * Reference: R ergm 4.12.0, cscripts/ref/tta_ref.R: observed statistics 5 and 6 (plain terms 69 and 79),
+* with levels=: transitiveties 15, 5, 30 and cyclicalties 22 (cscripts/ref/tta_ref.R, tl.R lines)
 * MCMLE edges -1.7909 (se .1234), mutual .5430 (.3393), transitiveties.g -.3299 (.3666), cyclicalties.g -.0252 (.2545).
 mata:
 mata set matastrict off
@@ -82,6 +83,23 @@ assert abs(b[1,1] - (-1.7909)) < 0.4
 assert abs(b[1,2] - .5430) < 0.7
 assert abs(b[1,3] - (-.3299)) < 0.8
 assert abs(b[1,4] - (-.0252)) < 0.6
+
+* levels=: the nodes whose value is not listed form one class of their own (R: 15, 5, 30 and 22)
+capture program drop tt_lev
+program tt_lev
+	args terms want
+	mata: __nwergm_last_M = ErgmModel()
+	mata: __nwergm_last_M.init()
+	mata: __nwergm_last_G = ErgmGraph()
+	mata: tt_fill(__nwergm_last_G, st_matrix("MA"), 1)
+	qui _nwergm_struct y, terms(`terms') nodes(30) directed(true)
+	mata: st_matrix("S", __nwergm_last_M.full_statistic(__nwergm_last_G))
+	assert S[1,1] == `want'
+end
+tt_lev "transitiveties(attr=g levels=1)" 15
+tt_lev "transitiveties(attr=g levels=1 2)" 5
+tt_lev "transitiveties(attr=g levels=3)" 30
+tt_lev "cyclicalties(attr=g levels=2)" 22
 * without attr= the term belongs to the options of nwergm
 capture nwergm y, edges structural(transitiveties)
 assert _rc == 198

@@ -295,11 +295,20 @@ program _nwergm_struct, rclass
 				di "{p 0 0 2}{err}structural(): {bf:`tname'} without {bf:attr=} is the option {bf:`tname'} of nwergm itself; give it outside structural().{p_end}"
 				exit 198
 			}
-			if `DIFF' | "`LEVS'" != "" {
-				di "{p 0 0 2}{err}structural(): {bf:`tname'(attr=)} does not take {bf:diff} or {bf:levels=}.{p_end}"
+			if `DIFF' {
+				di "{p 0 0 2}{err}structural(): {bf:`tname'(attr=)} does not take {bf:diff}.{p_end}"
 				exit 198
 			}
 			local attrvar "`ATTR'"
+			if "`LEVS'" != "" {
+				// R: the nodes whose value is not in levels= form one class of their own
+				tempvar __lv
+				quietly generate double `__lv' = 1e9 if `ATTR' < .
+				foreach lv of numlist `LEVS' {
+					quietly replace `__lv' = `ATTR' if `ATTR' == `lv'
+				}
+				local attrvar "`__lv'"
+			}
 			local attrmode 2
 			local useattr 1
 		}
@@ -692,7 +701,7 @@ program _nwergm_struct, rclass
 				}
 				else {
 					local slots "`code',0,0,0,1,0"
-					local cn "`tname'_`attrvar'"
+					local cn "`tname'_`=cond("`ATTR'" != "", "`ATTR'", "`attrvar'")'"
 				}
 			}
 		}

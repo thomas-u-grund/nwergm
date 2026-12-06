@@ -64,7 +64,7 @@ ties in an undirected one), {cmd:triadcensus}[{cmd:(levels=}{it:numlist or label
 
 {pstd}
 Terms by attribute class. {cmd:transitiveties(attr=}{it:attr}{cmd:)} and {cmd:cyclicalties(attr=}{it:attr}{cmd:)} (directed networks) count the ties with a transitive
-(cyclical) two-path of which all three nodes have the same value of {it:attr}; without {cmd:attr=} give the options {opt transitiveties} and {opt cyclicalties} outside {cmd:structural()}.
+(cyclical) two-path of which all three nodes have the same value of {it:attr} (with {cmd:levels=}{it:values}, the nodes whose value is not listed form one class); without {cmd:attr=} give the options {opt transitiveties} and {opt cyclicalties} outside {cmd:structural()}.
 {cmd:gwdegree(decay=}{it:#}{cmd: fixed attr=}{it:attr}{cmd:)} (undirected networks), {cmd:gwodegree(...)} and {cmd:gwidegree(...)} (directed networks) give one
 geometrically weighted degree statistic for each class of {it:attr}, summed over the nodes of the class; the coefficients are named {cmd:gwdeg}{it:decay}{cmd:_}{it:attr}{cmd:_}{it:level}
 (the {cmd:gwodeg} and {cmd:gwideg} prefixes for out- and in-degrees). Without {cmd:attr=} use the options {opt gwdegree()}, {opt gwodegree()} and {opt gwidegree()} of {help nwergm}.
