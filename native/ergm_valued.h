@@ -227,7 +227,7 @@ static void vd_tw_init(const vd_t *V, vd_term_t *t) {
 		if (i == j) continue;
 		t->comb[i * n + j] = vd_comb_ov(V, t, i, j, -1, -1, 0.0, &t->cc[i * n + j]);
 		f = (t->kind == 105) ? VY(V, i, j) : VY(V, j, i);
-		t->cur += vd_affx(AF, f, t->comb[i * n + j]);
+		if (V->dir || i < j) t->cur += vd_affx(AF, f, t->comb[i * n + j]);
 	}
 }
 /* new aggregate (and, for combine max, the number of maxima nc) of dyad (i,j) when one of its two-paths goes from pold to pnew (pold != pnew) */
@@ -274,8 +274,47 @@ static inline __attribute__((always_inline)) double vd_tw_deltax(vd_t *V, vd_ter
 	t->ta_a = a; t->ta_b = b;
 	return d;
 }
+/* undirected network (Y symmetric): the statistic sums over the unordered pairs {i,j}; toggling {a,b} changes the aggregates of the pairs {a,j}
+   (two-path a-b-j) and {b,j} (b-a-j) and the focus of {a,b}; same counters as the directed case */
+static inline __attribute__((always_inline)) double vd_tw_deltau(vd_t *V, vd_term_t *t, int PF, int CM, int AF, long a, long b, double o, double v) {
+	long n = V->n, j;
+	double d = 0.0, pold, pnew, c, f, tj;
+	const double *ya = V->Y + a * n, *yb = V->Y + b * n;
+	for (j = 0; j < n; j++) {
+		if (j == a || j == b) { t->ta[j] = 0.0; t->tb[j] = 0.0; continue; }
+		pold = vd_pfx(PF, o, yb[j]);
+		pnew = vd_pfx(PF, v, yb[j]);
+		c = t->comb[a * n + j];
+		if (pold == pnew && (CM || pold == 0.0)) { t->ta[j] = c; if (CM) t->tac[j] = t->cc[a * n + j]; }
+		else {
+			tj = vd_comb_updx(V, PF, CM, c, CM ? t->cc[a * n + j] : 0, pold, pnew, a, j, a, b, v, &t->tac[j]);
+			t->ta[j] = tj;
+			f = ya[j];
+			d += vd_affx(AF, f, tj) - vd_affx(AF, f, c);
+		}
+		pold = vd_pfx(PF, o, ya[j]);
+		pnew = vd_pfx(PF, v, ya[j]);
+		c = t->comb[b * n + j];
+		if (pold == pnew && (CM || pold == 0.0)) { t->tb[j] = c; if (CM) t->tbc[j] = t->cc[b * n + j]; }
+		else {
+			tj = vd_comb_updx(V, PF, CM, c, CM ? t->cc[b * n + j] : 0, pold, pnew, b, j, b, a, v, &t->tbc[j]);
+			t->tb[j] = tj;
+			f = yb[j];
+			d += vd_affx(AF, f, tj) - vd_affx(AF, f, c);
+		}
+	}
+	c = t->comb[a * n + b];
+	d += vd_affx(AF, v, c) - vd_affx(AF, o, c);
+	return d;
+}
 static double vd_tw_delta(vd_t *V, vd_term_t *t, long a, long b, double o, double v) {
 	int k5 = (t->kind == 105);
+	if (!V->dir) {
+		int PF = t->p[0] == 1.0, CM = t->p[1] == 1.0, AF = t->p[2] == 1.0;
+		if (PF) { if (CM) return AF ? vd_tw_deltau(V, t, 1, 1, 1, a, b, o, v) : vd_tw_deltau(V, t, 1, 1, 0, a, b, o, v); return AF ? vd_tw_deltau(V, t, 1, 0, 1, a, b, o, v) : vd_tw_deltau(V, t, 1, 0, 0, a, b, o, v); }
+		if (CM) return AF ? vd_tw_deltau(V, t, 0, 1, 1, a, b, o, v) : vd_tw_deltau(V, t, 0, 1, 0, a, b, o, v);
+		return AF ? vd_tw_deltau(V, t, 0, 0, 1, a, b, o, v) : vd_tw_deltau(V, t, 0, 0, 0, a, b, o, v);
+	}
 #define VD_TW_CASE(PF, CM, AF) return k5 ? vd_tw_deltax(V, t, PF, CM, AF, 1, a, b, o, v) : vd_tw_deltax(V, t, PF, CM, AF, 0, a, b, o, v)
 	if (t->p[0] == 1.0) {
 		if (t->p[1] == 1.0) { if (t->p[2] == 1.0) { VD_TW_CASE(1, 1, 1); } else { VD_TW_CASE(1, 1, 0); } }
@@ -289,6 +328,16 @@ static double vd_tw_delta(vd_t *V, vd_term_t *t, long a, long b, double o, doubl
 }
 static void vd_tw_commit(vd_t *V, vd_term_t *t, long a, long b, double dval) {
 	long n = V->n, j, i;
+	if (!V->dir) {
+		for (j = 0; j < n; j++) if (j != a && j != b) {
+			t->comb[a * n + j] = t->comb[j * n + a] = t->ta[j];
+			t->cc[a * n + j] = t->cc[j * n + a] = t->tac[j];
+			t->comb[b * n + j] = t->comb[j * n + b] = t->tb[j];
+			t->cc[b * n + j] = t->cc[j * n + b] = t->tbc[j];
+		}
+		t->cur += dval;
+		return;
+	}
 	for (j = 0; j < n; j++) if (j != a && j != b) { t->comb[a * n + j] = t->ta[j]; t->cc[a * n + j] = t->tac[j]; }
 	for (i = 0; i < n; i++) if (i != a && i != b) { t->comb[i * n + b] = t->tb[i]; t->cc[i * n + b] = t->tbc[i]; }
 	t->cur += dval;
@@ -573,7 +622,6 @@ static int vd_stata_call(long mode, char *argbuf) {
 			t->cc = (long *)calloc((size_t)(n * n), sizeof(long));
 			t->tac = (long *)calloc((size_t)n, sizeof(long));
 			t->tbc = (long *)calloc((size_t)n, sizeof(long));
-			if (!V.dir) { SF_error("ergm_mcmc (valued): weights terms are for directed networks\n"); rc = 198; goto done; }
 		}
 		if (((t->kind >= 102 && t->kind <= 104) && (!t->S || !t->Q)) || ((t->kind == 105 || t->kind == 106) && (!t->comb || !t->ta || !t->tb || !t->cc || !t->tac || !t->tbc))) { rc = 920; goto done; }
 	}
