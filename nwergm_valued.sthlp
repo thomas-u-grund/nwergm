@@ -14,9 +14,10 @@
 {p 8 16 2}
 {cmd:nwergm valued} {it:net} {cmd:,} {opt terms(string)} [{opt ref:erence(string)} {opt summary} {opt samples:ize(#)} {opt int:erval(#)} {opt burnin(#)}
 {opt maxit(#)} {opt seed(#)} {opt init(numlist)} {opt level(#)} {opt nolog}
-{opt fixallbut(net)} {opt fixed(net)} {opt blockd:iag(var)} {opt coef(numlist)} {opt sim:ulate(#)} {opt sav:ing(name)} {opt gof} {opt gofsims(#)}]
+{opt fixallbut(net)} {opt fixed(net)} {opt blockd:iag(var)} {opt off:set(coefname # ...)} {opt coef(numlist)} {opt sim:ulate(#)} {opt sav:ing(name)} {opt gof} {opt gofsims(#)}]
 
-{pstd}{it:net} is a one-mode network, directed or undirected, whose tie values are the counts (or bounded integers) to be modelled; a missing tie is a value of 0.
+{pstd}{it:net} is a one-mode network, directed or undirected, or a two-mode network, whose tie values are the counts (or bounded integers) to be modelled. A missing tie is not observed (see {it:Missing ties});
+the dyads of a one-mode network without a tie have the value 0.
 
 {title:Description}
 
@@ -44,12 +45,32 @@ starts the {cmd:sum} coefficient at the value that fits the mean tie value of th
 which the network {it:net} has a non-zero tie are sampled, with {cmd:fixed()} the dyads in which {it:net} has a non-zero tie are held at their observed values, with {cmd:blockdiag()} only the dyads between
 nodes with the same value of the node variable are sampled. Held dyads keep their observed values and still count in the statistics.
 
+{phang}{opt offset(coefname # ...)} holds coefficients fixed at the given values, as the offset terms of R ({cmd:offset()} in the formula with {cmd:offset.coef=}): name and value pairs, the name being the
+name of the coefficient, for example {cmd:offset(nonzero -0.3)}. The offset coefficients appear in {cmd:e(b)} with a zero variance, the other coefficients are estimated given them. Simulation and goodness of
+fit use the offset values.
+
 {phang}{opt coef(numlist)} gives the coefficients of the model, one per statistic, and skips the estimation: use it with {opt simulate()} or {opt gof} to simulate from a given model.
 
 {phang}{opt simulate(#)} draws {it:#} networks from the model at the estimate (or at {opt coef()}) and stores the statistics of the draws in {cmd:e(simstats)} ({it:#} times the number of statistics);
 {opt saving(name)} also saves the networks as {it:name}1, ..., {it:name}{it:#}. {opt burnin()} and {opt interval()} apply. {opt gof} compares the observed network with {opt gofsims(#)} (default 100) simulated networks,
 for the statistics of the model and for the cumulative distribution of the tie values (the number of dyads with a value up to each point of a grid, term {cmd:cdf}); the tables are stored in {cmd:e(gof_model)} and
 {cmd:e(gof_cdf)} (observed, minimum, mean, maximum, Monte Carlo p-value).
+
+{title:Missing ties}
+
+{pstd}A tie that is missing in {it:net} is not observed (R: {cmd:NA} in the response). The estimation uses the observed-data constraint as {cmd:ergm} does for networks with missing dyads: the sampler also draws
+networks in which only the missing dyads vary and the observed dyads are held, the statistics of the data are replaced by the mean of those draws, and the information matrix is the difference of the covariance
+matrices of the unconstrained and the constrained draws. The number of missing dyads is stored in {cmd:e(nmissing)}. {cmd:summary}, {cmd:simulate()} and {cmd:gof} treat a missing tie as 0.
+
+{title:Two-mode networks}
+
+{pstd}A two-mode network (declared with {cmd:nwset ..., bipartite} or {cmd:twomode}) is modelled on the dyads between the two modes only; the statistics of the terms and the sampler follow R's bipartite networks.
+Terms: {cmd:sum}, {cmd:nonzero}, {cmd:atleast}, {cmd:atmost}, {cmd:greaterthan}, {cmd:smallerthan}, {cmd:equalto}, {cmd:ininterval}, {cmd:cmp}, {cmd:cmb}, {cmd:nodecov}, {cmd:nodefactor}, {cmd:nodematch}, {cmd:absdiff},
+{cmd:edgecov}, and the two-mode terms {cmd:b1cov(}{it:var}{cmd:)}, {cmd:b2cov(}{it:var}{cmd:)}, {cmd:b1factor(}{it:var}{cmd:)}, {cmd:b2factor(}{it:var}{cmd:)} (one statistic for each level of the mode except the
+first), {cmd:nodemix(}{it:var}{cmd:)} (one statistic for each pair of levels, the first pair left out; coefficient {cmd:mix_}{it:var}{cmd:_}{it:l1}{cmd:_}{it:l2} with the level {it:l1} of the first and {it:l2} of the second mode),
+{cmd:sociality}, {cmd:b1sociality} and {cmd:b2sociality} (one statistic for each node except the first), each with the word {cmd:nonzero} for the count of non-zero ties, and
+{cmd:B(b1degree(}{it:d ...}{cmd:), nonzero)}, {cmd:B(b2degree()...)}, {cmd:B(b1star(}{it:k}{cmd:), nonzero)}, {cmd:B(b2star()...)}, {cmd:B(kstar()...)}, {cmd:B(edges, nonzero)}. The node variables hold the nodes of the first
+mode first. {cmd:simulate()} with {cmd:saving()} creates two-mode networks. The terms for the dyads within a mode ({cmd:mutual}, {cmd:nodecovar}, {cmd:transitiveweights}, ...) are not available.
 
 {title:Terms}
 
@@ -62,7 +83,8 @@ tie value over the dyads; add the word {cmd:nonzero} to count the ties that are 
 
 {pstd}Dyad-dependent terms: {cmd:mutual}[{cmd:(}{it:form}{cmd:)}] with form {cmd:min} (default), {cmd:nabsdiff}, {cmd:product} or {cmd:geometric} (directed);
 {cmd:nodecovar} (undirected), {cmd:nodeicovar} and {cmd:nodeocovar} (directed), optionally with the words {cmd:center} and {cmd:sqrt} (R: {cmd:center=TRUE}, {cmd:transform="sqrt"});
-{cmd:transitiveweights(}{it:twopath combine affect}{cmd:)} and {cmd:cyclicalweights(}{it:twopath combine affect}{cmd:)} (directed), with {it:twopath} {cmd:min} or {cmd:geomean},
+{cmd:transitiveweights(}{it:twopath combine affect}{cmd:)} and {cmd:cyclicalweights(}{it:twopath combine affect}{cmd:)} (directed or undirected; in an undirected network the statistic sums over the pairs of nodes, and the two terms are equal, as in R),
+with {it:twopath} {cmd:min} or {cmd:geomean},
 {it:combine} {cmd:max} or {cmd:sum}, {it:affect} {cmd:min} or {cmd:geomean}.
 
 {pstd}Binary terms of the network of the non-zero ties and operators (R: the operator terms of ergm):
@@ -85,7 +107,7 @@ statistics pass through under the new label. Several sets of terms separated by 
 
 {title:Stored results}
 
-{pstd}{cmd:e(b)}, {cmd:e(V)}, {cmd:e(obsstats)} (observed statistics), {cmd:e(converged)}, {cmd:e(iterations)}, {cmd:e(maxz)}
+{pstd}{cmd:e(b)}, {cmd:e(V)}, {cmd:e(obsstats)} (observed statistics), {cmd:e(nmissing)} (number of missing dyads, when there are any), {cmd:e(converged)}, {cmd:e(iterations)}, {cmd:e(maxz)}
 (largest difference between the observed and the simulated mean statistics at the estimate, in standard deviations of the statistic).
 
 {title:Examples}
@@ -99,6 +121,9 @@ statistics pass through under the new label. Several sets of terms separated by 
 {phang2}{cmd:. nwergm valued trade, terms(sum nonzero) coef(0.2 -0.3) simulate(100) saving(sim)}{p_end}
 {phang2}{cmd:. nwergm valued scores, terms(sum mutual(product)) reference(stdnormal)}{p_end}
 {phang2}{cmd:. nwergm valued trade, terms(sum nonzero) blockdiag(region)}{p_end}
+{phang2}{cmd:. nwergm valued trade, terms(sum nonzero nodeocov(gdp)) offset(nonzero -0.3)}{p_end}
+{phang2}{cmd:. nwergm valued membership, terms(sum nonzero b1cov(age) b2cov(size) nodemix(type)) reference(poisson)}{p_end}
+{phang2}{cmd:. nwergm valued friends, terms(sum nonzero transitiveweights) reference(geometric)}{p_end}
 
 {hline}
 {pstd}{it:nwergm version 1.17.1, 1 December 2026}{p_end}{* nwversion}

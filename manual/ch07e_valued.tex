@@ -2,7 +2,7 @@
 
 \begin{lstlisting}
 nwergm valued net, terms(terms) [reference(poisson|geometric|binomial #|discunif # #) summary
-    samplesize(#) interval(#) burnin(#) maxit(#) seed(#) init(numlist) fixallbut(net) fixed(net) blockdiag(var)
+    samplesize(#) interval(#) burnin(#) maxit(#) seed(#) init(numlist) fixallbut(net) fixed(net) blockdiag(var) offset(name # ...)
     simulate(#) saving(stub) coef(numlist) gof gofsims(#) level(#) nolog]
 \end{lstlisting}
 \texttt{nwergm valued} fits an ERGM to the values of the ties of a network (counts or bounded integers), as \texttt{ergm(..., response=, reference=)} of R with the package \texttt{ergm.count} (version 4.1.3; \cite{krivitsky2012}) does. The density is proportional to $\prod_{ij} h(y_{ij})\exp\{\theta^\top s(y)\}$, where $h$ is the reference measure (Poisson, geometric, binomial with a given number of trials, discrete uniform on an interval, or the continuous standard normal and uniform). Estimation is by Monte Carlo maximum likelihood with a Metropolis sampler that changes one tie value at a time; the standard errors come from the covariance of the sampled statistics at the estimate.
@@ -13,4 +13,12 @@ nwergm valued net, terms(terms) [reference(poisson|geometric|binomial #|discunif
 
 \paragraph{Constraints, simulation and fit.} \opt{fixed()}, \opt{fixallbut()} and \opt{blockdiag()} restrict the dyads that vary; fixed dyads keep their values and still count in the statistics. \opt{simulate()} draws networks from the fit (or from the coefficients of \opt{coef()} without fitting), and \opt{gof} compares the observed model statistics and the distribution of the tie values with simulated ones (Monte Carlo p-values in \texttt{e(gof\_model)} and \texttt{e(gof\_cdf)}). The sampler and the statistics run in the native plugin, so networks of 100 nodes are fitted in under a minute for models without the weights terms.
 
-\paragraph{Not available.} Missing ties, offsets, two-mode networks, undirected \texttt{transitiveweights} and \texttt{cyclicalweights}, and the terms \texttt{attrcov}, \texttt{nodemix}, \texttt{mm}, \texttt{sociality} and the \texttt{S()}, \texttt{Label()}, \texttt{For()} and \texttt{Curve()} operators.
+\paragraph{Missing ties.} A tie that is missing in the network is not observed. As \texttt{ergm} does for a network with missing dyads, the estimation uses a second sample in which only the missing dyads vary and the observed dyads are held: the statistics of the data are replaced by the mean of that sample, and the information matrix is the difference of the covariance matrices of the unconstrained and the constrained sample. The number of missing dyads is returned in \texttt{e(nmissing)}.
+
+\paragraph{Offsets.} \opt{offset(\emph{name value} ...)} holds coefficients at given values (R: \texttt{offset()} in the formula with \texttt{offset.coef=}), for example \texttt{offset(nonzero -0.3)}. The other coefficients are estimated given the offsets; an offset appears in \texttt{e(b)} with a zero variance.
+
+\paragraph{Two-mode networks.} A two-mode network is modelled on the dyads between the two modes. The terms \texttt{sum}, \texttt{nonzero}, the threshold terms, \texttt{nodecov}, \texttt{nodefactor}, \texttt{nodematch}, \texttt{absdiff}, \texttt{edgecov} and \texttt{cmp} work as in R, with the two-mode terms \texttt{b1cov}, \texttt{b2cov}, \texttt{b1factor}, \texttt{b2factor}, \texttt{nodemix}, \texttt{sociality}, \texttt{b1sociality} and \texttt{b2sociality}, and in \texttt{B()} the terms \texttt{b1degree}, \texttt{b2degree}, \texttt{b1star} and \texttt{b2star}. The node variables list the nodes of the first mode first. With \opt{saving()} the simulated networks are two-mode networks. The terms for ties within a mode (\texttt{mutual}, \texttt{nodecovar}, \texttt{transitiveweights}, \ldots) are not available.
+
+\paragraph{Undirected weights terms.} \texttt{transitiveweights} and \texttt{cyclicalweights} are also available for undirected networks, where the statistic sums over the pairs of nodes and the two terms are equal, as in R.
+
+\paragraph{Not available.} The terms \texttt{attrcov} and \texttt{mm} and the \texttt{S()}, \texttt{Label()}, \texttt{For()} and \texttt{Curve()} operators.

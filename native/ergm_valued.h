@@ -26,6 +26,7 @@ typedef struct {
 
 typedef struct {
 	long n, dir, refk, L, nops, nout, nattr, nec, nix, nsw;
+	long bip;                /* two-mode (bipartite) network: number of first-mode nodes (nodes 0..bip-1), else 0 */
 	double r1, r2;
 	double *Y;               /* n*n, row-major, full symmetric matrix for undirected networks */
 	double *free;            /* n*n, 1 = dyad is sampled */
@@ -40,6 +41,8 @@ typedef struct {
 } vd_t;
 
 #define VY(V, i, j) ((V)->Y[(i) * (V)->n + (j)])
+/* a dyad of the network: all dyads, or only the dyads between the two modes of a bipartite network */
+#define VVALID(V, i, j) (!(V)->bip || (((i) < (V)->bip) != ((j) < (V)->bip)))
 
 static double vd_logh(const vd_t *V, double y) {
 	switch ((int)V->refk) {
@@ -92,6 +95,10 @@ static double vd_wval(const vd_t *V, const vd_term_t *t, long i, long j) {
 	case 9: return (double)(xi == t->wp1) + (double)(xj == t->wp1);
 	case 10: return (double)(i + 1 == (long)t->wp1);
 	case 11: return (double)(j + 1 == (long)t->wp1);
+	case 12: return (double)(xi == t->wp1);                          /* b1factor */
+	case 13: return (double)(xj == t->wp1);                          /* b2factor */
+	case 14: return (double)(xi == t->wp1 && xj == t->wp2);          /* bipartite nodemix */
+	case 15: return (double)(i + 1 == (long)t->wp1) + (double)(j + 1 == (long)t->wp1);   /* sociality (undirected) */
 	}
 	return 1.0;
 }
@@ -184,7 +191,7 @@ static void vd_tw_init(const vd_t *V, vd_term_t *t) {
 	for (i = 0; i < n; i++) for (j = 0; j < n; j++) {
 		if (i == j) continue;
 		t->comb[i * n + j] = vd_comb_ov(V, t, i, j, -1, -1, 0.0);
-		t->cur += vd_wdyad(V, t, i, j, t->comb[i * n + j]);
+		if (V->dir || i < j) t->cur += vd_wdyad(V, t, i, j, t->comb[i * n + j]);
 	}
 }
 static double vd_comb_upd(const vd_t *V, const vd_term_t *t, double c, double pold, double pnew, long i, long j, long a, long b, double v) {
@@ -193,9 +200,34 @@ static double vd_comb_upd(const vd_t *V, const vd_term_t *t, double c, double po
 	if (pold < c) return c;
 	return vd_comb_ov(V, t, i, j, a, b, v);
 }
+/* undirected network: the statistic sums over the unordered pairs {i,j}; toggling {a,b} changes the aggregates of the pairs {a,j} (the
+   two-path a-b-j) and {b,j} (b-a-j) and the focal value of {a,b} itself */
+static double vd_tw_delta_u(vd_t *V, vd_term_t *t, long a, long b, double o, double v) {
+	long n = V->n, j;
+	double d = 0.0, pold, pnew, c, f;
+	for (j = 0; j < n; j++) {
+		if (j == a || j == b) { t->ta[j] = 0.0; t->tb[j] = 0.0; continue; }
+		pold = vd_pf(t, o, VY(V, b, j));
+		pnew = vd_pf(t, v, VY(V, b, j));
+		c = t->comb[a * n + j];
+		t->ta[j] = vd_comb_upd(V, t, c, pold, pnew, a, j, a, b, v);
+		f = VY(V, a, j);
+		d += vd_aff(t, f, t->ta[j]) - vd_aff(t, f, c);
+		pold = vd_pf(t, o, VY(V, a, j));
+		pnew = vd_pf(t, v, VY(V, a, j));
+		c = t->comb[b * n + j];
+		t->tb[j] = vd_comb_upd(V, t, c, pold, pnew, b, j, b, a, v);
+		f = VY(V, b, j);
+		d += vd_aff(t, f, t->tb[j]) - vd_aff(t, f, c);
+	}
+	c = t->comb[a * n + b];
+	d += vd_aff(t, v, c) - vd_aff(t, o, c);
+	return d;
+}
 static double vd_tw_delta(vd_t *V, vd_term_t *t, long a, long b, double o, double v) {
 	long n = V->n, j, i;
 	double d = 0.0, pold, pnew, c, w0, w1, f;
+	if (!V->dir) return vd_tw_delta_u(V, t, a, b, o, v);
 	/* dyads (a,j), j != a,b: first leg y[a][b] */
 	for (j = 0; j < n; j++) {
 		if (j == a || j == b) { t->ta[j] = 0.0; continue; }
@@ -225,6 +257,14 @@ static double vd_tw_delta(vd_t *V, vd_term_t *t, long a, long b, double o, doubl
 }
 static void vd_tw_commit(vd_t *V, vd_term_t *t, long a, long b, double dval) {
 	long n = V->n, j, i;
+	if (!V->dir) {
+		for (j = 0; j < n; j++) if (j != a && j != b) {
+			t->comb[a * n + j] = t->comb[j * n + a] = t->ta[j];
+			t->comb[b * n + j] = t->comb[j * n + b] = t->tb[j];
+		}
+		t->cur += dval;
+		return;
+	}
 	for (j = 0; j < n; j++) if (j != a && j != b) t->comb[a * n + j] = t->ta[j];
 	for (i = 0; i < n; i++) if (i != a && i != b) t->comb[i * n + b] = t->tb[i];
 	t->cur += dval;
@@ -263,6 +303,10 @@ static double vd_bin_full(const vd_t *V, const vd_term_t *t) {
 	case 211: for (i = 0; i < n; i++) s += ((long)V->outd[i] == k); return s;
 	case 212: for (i = 0; i < n; i++) s += (V->outd[i] + (V->dir ? V->ind[i] : 0) == 0); return s;
 	case 213: for (i = 0; i < n; i++) s += (V->outd[i] >= 2); return s;
+	case 214: for (i = 0; i < V->bip; i++) s += ((long)V->outd[i] == k); return s;            /* b1degree(d) */
+	case 215: for (i = V->bip; i < n; i++) s += ((long)V->outd[i] == k); return s;           /* b2degree(d) */
+	case 216: for (i = 0; i < V->bip; i++) s += vd_choose((double)V->outd[i], (double)k); return s;   /* b1star(k) */
+	case 217: for (i = V->bip; i < n; i++) s += vd_choose((double)V->outd[i], (double)k); return s;   /* b2star(k) */
 	}
 	c = 0.0;
 	return c;
@@ -304,6 +348,10 @@ static double vd_bin_delta(const vd_t *V, const vd_term_t *t, long a, long b, in
 	case 213:
 		da = oa; db = (double)V->outd[b] - (os ? 1.0 : 0.0);
 		return s * ((da == 1) + (db == 1));
+	case 214: return s * ((oa + 1 == k) - (oa == k));
+	case 215: db = (double)V->outd[b] - (os ? 1.0 : 0.0); return s * ((db + 1 == k) - (db == k));
+	case 216: return s * vd_choose(oa, (double)k - 1.0);
+	case 217: return s * vd_choose((double)V->outd[b] - (os ? 1.0 : 0.0), (double)k - 1.0);
 	}
 	return 0.0;
 }
@@ -314,7 +362,7 @@ static double vd_leaf_full(const vd_t *V, const vd_term_t *t) {
 	double s = 0.0, w;
 	if (t->kind <= 10) {
 		for (i = 0; i < n; i++) for (j = V->dir ? 0 : i + 1; j < n; j++) {
-			if (i == j) continue;
+			if (i == j || !VVALID(V, i, j)) continue;
 			w = vd_wval(V, t, i, j);
 			if (w != 0.0) s += w * vd_sepg(t, VY(V, i, j));
 		}
@@ -444,6 +492,7 @@ static int vd_stata_call(long mode, char *argbuf) {
 	burn = next_long();
 	interval = next_long();
 	seed = (unsigned long long)next_double();
+	V.bip = next_long();
 	if (n < 3 || V.L < 1 || V.nout < 1 || V.nattr > VD_MAXATTR || V.nec > VD_MAXEC) { SF_error("ergm_mcmc (valued): invalid model dimensions\n"); return 198; }
 	contin = (V.refk >= 5);
 	nobs = (long)SF_nobs();
@@ -490,7 +539,6 @@ static int vd_stata_call(long mode, char *argbuf) {
 			t->comb = (double *)calloc((size_t)(n * n), sizeof(double));
 			t->ta = (double *)calloc((size_t)n, sizeof(double));
 			t->tb = (double *)calloc((size_t)n, sizeof(double));
-			if (!V.dir) { SF_error("ergm_mcmc (valued): weights terms are for directed networks\n"); rc = 198; goto done; }
 		}
 		if (((t->kind >= 102 && t->kind <= 104) && (!t->S || !t->Q)) || ((t->kind == 105 || t->kind == 106) && (!t->comb || !t->ta || !t->tb))) { rc = 920; goto done; }
 	}

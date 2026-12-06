@@ -6147,11 +6147,17 @@ program _nwergm_valued, eclass
 	version 14
 	syntax anything(name=net) , TERMs(string) [REFerence(string) SUMmary SAMPLESize(integer 1000) INTerval(integer 0) BURNin(integer 0) ///
 		MAXit(integer 25) SEED(string) INIT(numlist) Level(cilevel) NOLOG FIXALLbut(string) FIXed(string) BLOCKDiag(string) ///
-		SIMulate(integer 0) SAVing(string) COEF(numlist) GOF GOFSIMs(integer 100)]
+		SIMulate(integer 0) SAVing(string) COEF(numlist) GOF GOFSIMs(integer 100) OFFset(string)]
 	_nwsyntax `net', max(1)
+	// a two-mode network is held as one undirected network on the nodes of both modes (the first mode first)
+	local __bip 0
 	if "`is2mode'" == "true" {
-		di as err "{p 0 0 2}nwergm valued is for one-mode networks{p_end}"
-		exit 198
+		mata: st_local("__bip", strofreal(sum(`netobj'->get_modes() :== `netobj'->get_modes()[1])))
+		mata: st_local("__bipok", strofreal(all(`netobj'->get_modes()[1..`__bip'] :== `netobj'->get_modes()[1])))
+		if !`__bipok' {
+			di as err "{p 0 0 2}the nodes of the first mode of {bf:`net'} must come first{p_end}"
+			exit 198
+		}
 	}
 	local __dir = ("`directed'" == "true")
 	local __n = `nodes'
@@ -6209,15 +6215,20 @@ program _nwergm_valued, eclass
 		}
 		mata: st_matrix("__vd_ec`__k'", editmissing(*(`vdec`__k'netobj'->get_matrix_mod(1, `__dir')), 0))
 	}
-	mata: __vd_Y = editmissing(*(`netobj'->get_matrix_mod(1, `__dir')), 0)
+	mata: __vd_Yr = *(`netobj'->get_matrix_mod(1, `__dir'))
+	mata: __vd_Y = editmissing(__vd_Yr, 0)
 	mata: __vd_M = ErgmVd()
+	local __nmiss 0
 	capture noisily {
 		mata: __vd_M.setup(__vd_Y, `__dir', `__rk', `__r1', `__r2')
+		if `__bip' > 0 mata: ergm_vd_bipsetup(__vd_M, `__bip')
+		mata: st_local("__nmiss", strofreal(ergm_vd_setmiss(__vd_M, __vd_Yr)))
 		mata: ergm_vd_build(__vd_M, st_local("terms"), tokens(st_local("__ecn")))
 		// the observed network must lie in the support of the reference measure
 		mata: st_local("__bad", strofreal(ergm_vd_badcount(__vd_M)))
 	}
 	local __rc = _rc
+	capture mata: mata drop __vd_Yr
 	if `__rc' {
 		capture mata: mata drop __vd_Y __vd_M
 		forvalues __i = 1/`__k' {
@@ -6225,6 +6236,7 @@ program _nwergm_valued, eclass
 		}
 		exit `__rc'
 	}
+	if `__nmiss' > 0 di as txt "{p 0 6 2}Note: network {bf:`net'} has " as res `__nmiss' as txt " missing dyad(s); they are not observed: the sampler and the likelihood use the observed-data constraint, as ergm does.{p_end}"
 	if `__bad' > 0 {
 		capture mata: mata drop __vd_Y __vd_M
 		di as err "{p 0 0 2}the tie values of {bf:`net'} are not in the support of the reference measure (`reference'); values must be integers, and for binomial and discunif within the range{p_end}"
@@ -6265,6 +6277,37 @@ program _nwergm_valued, eclass
 	}
 	mata: st_local("__nd", strofreal(__vd_M.nd))
 	mata: st_local("__names", invtokens(ergm_vd_cleannames(__vd_M.names)))
+	// offset(name value ...): coefficients held fixed at the given values (R: offset terms with offset.coef)
+	local __hasoff 0
+	if `"`offset'"' != "" {
+		if mod(`: word count `offset'', 2) != 0 {
+			di as err "{p 0 0 2}offset() needs coefficient name and value pairs, for example offset(nonzero -1){p_end}"
+			capture mata: mata drop __vd_Y __vd_M
+			exit 198
+		}
+		mata: __vd_M.offm = J(1, cols(__vd_M.outs), 0)
+		local __no = `: word count `offset'' / 2
+		local __offv ""
+		forvalues __j = 1/`__no' {
+			local __on : word `=2*`__j'-1' of `offset'
+			local __ov : word `=2*`__j'' of `offset'
+			local __oi = 0
+			local __i = 0
+			foreach __x of local __names {
+				local ++__i
+				if "`__x'" == "`__on'" local __oi = `__i'
+			}
+			capture confirm number `__ov'
+			if `__oi' == 0 | _rc {
+				di as err "{p 0 0 2}offset(): {bf:`__on'} is not a coefficient name of this model, or {bf:`__ov'} is not a number{p_end}"
+				capture mata: mata drop __vd_Y __vd_M
+				exit 198
+			}
+			mata: __vd_M.offm[`__oi'] = 1
+			local __offv "`__offv' `__oi':`__ov'"
+		}
+		local __hasoff 1
+	}
 	if `interval' <= 0 local interval = 2 * `__nd'
 	if `burnin' <= 0 local burnin = 10 * `__nd'
 	capture noisily mata: st_matrix("__vd_obs", ergm_vd_obs(__vd_M))
@@ -6314,6 +6357,13 @@ program _nwergm_valued, eclass
 			}
 		}
 	}
+	if `__hasoff' {
+		foreach __x of local __offv {
+			gettoken __oi __ov : __x, parse(":")
+			local __ov = substr("`__ov'", 2, .)
+			matrix `th0'[1, `__oi'] = `__ov'
+		}
+	}
 	if "`coef'" != "" {
 		if `: word count `coef'' != `p' {
 			di as err "{p 0 0 2}coef() needs `p' numbers, one for each statistic of the model{p_end}"
@@ -6351,7 +6401,7 @@ program _nwergm_valued, eclass
 		ereturn local reference "`reference'"
 		ereturn local depvar "`net'"
 		ereturn local directed = cond(`__dir', "true", "false")
-		capture noisily _nwergm_vdextra, net(`net') terms(`terms') dir(`__dir') rk(`__rk') r1(`__r1') r2(`__r2') ecn(`__ecn') simulate(`simulate') saving(`saving') `gof' gofsims(`gofsims') burnin(`burnin') interval(`interval') names(`__names')
+		capture noisily _nwergm_vdextra, net(`net') terms(`terms') dir(`__dir') rk(`__rk') r1(`__r1') r2(`__r2') ecn(`__ecn') simulate(`simulate') saving(`saving') `gof' gofsims(`gofsims') burnin(`burnin') interval(`interval') names(`__names') bip(`__bip')
 		local __rc = _rc
 		capture mata: mata drop __vd_Y __vd_M __vd_M2
 		forvalues __i = 1/`__k' {
@@ -6360,7 +6410,8 @@ program _nwergm_valued, eclass
 		exit `__rc'
 	}
 	if "`nolog'" == "" di as txt "Monte Carlo maximum likelihood: " `p' " statistics, " `__nd' " dyads, sample size " `samplesize' ", interval " `interval'
-	capture noisily mata: ergm_vd_fit(__vd_M, st_matrix("`th0'"), `burnin', `interval', `samplesize', `maxit', ("`nolog'" != ""), "`b'", "`V'")
+	if `__hasoff' | `__nmiss' > 0 capture noisily mata: ergm_vd_fit2(__vd_M, st_matrix("`th0'"), `burnin', `interval', `samplesize', `maxit', ("`nolog'" != ""), "`b'", "`V'")
+	else capture noisily mata: ergm_vd_fit(__vd_M, st_matrix("`th0'"), `burnin', `interval', `samplesize', `maxit', ("`nolog'" != ""), "`b'", "`V'")
 	local __rc = _rc
 	if `__rc' {
 		capture mata: mata drop __vd_Y __vd_M
@@ -6392,13 +6443,16 @@ program _nwergm_valued, eclass
 	ereturn local reference "`reference'"
 	ereturn local depvar "`net'"
 	ereturn local directed = cond(`__dir', "true", "false")
+	if `__bip' > 0 ereturn local twomode "true"
+	if `__nmiss' > 0 ereturn scalar nmissing = `__nmiss'
+	if `__hasoff' ereturn local offsetcoefs "`offset'"
 	ereturn local title "ERGM for a network with valued ties"
 	di
 	di as txt "Valued ERGM, reference measure " as res "`reference'" as txt ", " as res `__nd' as txt " dyads"
 	_coef_table, level(`level')
 	if `conv' != 1 di as err "The estimation did not converge within " `maxit' " iterations; increase samplesize() or maxit()."
 	if `simulate' > 0 | "`gof'" != "" {
-		capture noisily _nwergm_vdextra, net(`net') terms(`terms') dir(`__dir') rk(`__rk') r1(`__r1') r2(`__r2') ecn(`__ecn') simulate(`simulate') saving(`saving') `gof' gofsims(`gofsims') burnin(`burnin') interval(`interval') names(`__names')
+		capture noisily _nwergm_vdextra, net(`net') terms(`terms') dir(`__dir') rk(`__rk') r1(`__r1') r2(`__r2') ecn(`__ecn') simulate(`simulate') saving(`saving') `gof' gofsims(`gofsims') burnin(`burnin') interval(`interval') names(`__names') bip(`__bip')
 		local __rc = _rc
 	}
 	else local __rc 0
@@ -7199,7 +7253,7 @@ end
 capture program drop _nwergm_vdextra
 program _nwergm_vdextra, eclass
 	version 14
-	syntax , net(string) terms(string) dir(integer) rk(integer) r1(string) r2(string) [ecn(string) simulate(integer 0) saving(string) GOF gofsims(integer 100) burnin(integer 0) interval(integer 0) names(string)]
+	syntax , net(string) terms(string) dir(integer) rk(integer) r1(string) r2(string) [ecn(string) simulate(integer 0) saving(string) GOF gofsims(integer 100) burnin(integer 0) interval(integer 0) names(string) bip(integer 0)]
 	tempname th
 	matrix `th' = e(b)
 	local p = colsof(`th')
@@ -7215,6 +7269,7 @@ program _nwergm_vdextra, eclass
 	if "`gof'" != "" {
 		mata: __vd_M2 = ErgmVd()
 		mata: __vd_M2.setup(__vd_Y, `dir', `rk', `r1', `r2')
+		mata: __vd_M2.bip = `bip'
 		mata: ergm_vd_build(__vd_M2, st_local("terms") + " cdf", tokens(st_local("ecn")))
 		mata: __vd_M2.freem = __vd_M.freem
 		mata: __vd_M2.usenat = 1

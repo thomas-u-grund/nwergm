@@ -17173,6 +17173,9 @@ class ErgmVd {
 	real rowvector outs
 	real colvector ixs, sws
 	real scalar nopout, usenat, needsnat, nec
+	real scalar bip, hasmiss
+	real matrix missm
+	real rowvector offm
 	void new()
 	void addterm()
 	void setw()
@@ -17211,6 +17214,10 @@ void ErgmVd::new()
 	needsnat = 0
 	nec = 0
 	freem = J(0, 0, .)
+	bip = 0
+	hasmiss = 0
+	missm = J(0, 0, .)
+	offm = J(1, 0, .)
 }
 
 // records the weight specification of the last leaf term for the native evaluator (wtype: 1 edgecov matrix, 2 x_i+x_j, 3 x_j, 4 x_i, 5 |x_i-x_j|^p,
@@ -17675,7 +17682,7 @@ void ergm_vd_build_body(class ErgmVd scalar M, string scalar txt, string rowvect
 	real scalar i, k, j, l, nn, pow, nz, isdir, ne
 	real colvector x
 	real matrix W, E, G, X
-	real rowvector lev
+	real rowvector lev, ng
 	nn = M.n
 	isdir = M.dir
 	tl = ergm_vd_split(txt)
@@ -17746,7 +17753,62 @@ void ergm_vd_build_body(class ErgmVd scalar M, string scalar txt, string rowvect
 			}
 			M.addterm(101, k, "mutual." + (form == "geometric" ? "geom.mean" : form), J(0, 0, .))
 		}
+		else if ((nm == "b1cov" | nm == "b2cov" | nm == "b1factor" | nm == "b2factor" | nm == "nodemix" | nm == "b1sociality" | nm == "b2sociality" | nm == "sociality") & !(nm == "sociality" & M.bip == 0 & isdir)) {
+			if (isdir | (M.bip == 0 & nm != "sociality")) {
+				errprintf("%s is for two-mode networks\n", nm)
+				exit(198)
+			}
+			nz = any(strlower(a) :== "nonzero")
+			form = (nz ? "nonzero" : "sum")
+			if (nm == "sociality" | nm == "b1sociality" | nm == "b2sociality") {
+				k = (nm == "b2sociality" ? M.bip + 2 : 2)
+				l = (nm == "b1sociality" ? M.bip : nn)
+				for (j=k; j<=l; j++) {
+					M.addterm((nz ? 2 : 1), 1, nm + "." + form + strofreal(j), J(0, 0, .))
+					M.setw(15, 0, j, 0)
+				}
+				continue
+			}
+			if (cols(a) == 0) {
+				errprintf("%s() needs a variable\n", nm)
+				exit(198)
+			}
+			x = ergm_vd_nodevar(a[1], nn)
+			if (nm == "b1cov" | nm == "b2cov") {
+				M.addterm((nz ? 2 : 1), 1, nm + "." + form + "." + a[1], J(0, 0, .))
+				M.setw((nm == "b1cov" ? 4 : 3), M.attrid(x), 0, 0)
+			}
+			else if (nm == "b1factor") {
+				lev = uniqrows(x[1..M.bip])'
+				for (j=2; j<=cols(lev); j++) {
+					M.addterm((nz ? 2 : 1), 1, nm + "." + form + "." + a[1] + "." + ergm_vd_num(lev[j]), J(0, 0, .))
+					M.setw(12, M.attrid(x), lev[j], 0)
+				}
+			}
+			else if (nm == "b2factor") {
+				lev = uniqrows(x[(M.bip+1)..nn])'
+				for (j=2; j<=cols(lev); j++) {
+					M.addterm((nz ? 2 : 1), 1, nm + "." + form + "." + a[1] + "." + ergm_vd_num(lev[j]), J(0, 0, .))
+					M.setw(13, M.attrid(x), lev[j], 0)
+				}
+			}
+			else {
+				lev = uniqrows(x[1..M.bip])'
+				ng = uniqrows(x[(M.bip+1)..nn])'
+				k = 0
+				for (l=1; l<=cols(ng); l++) for (j=1; j<=cols(lev); j++) {
+					k++
+					if (k == 1) continue
+					M.addterm((nz ? 2 : 1), 1, "mix." + a[1] + "." + ergm_vd_num(lev[j]) + "." + ergm_vd_num(ng[l]), J(0, 0, .))
+					M.setw(14, M.attrid(x), lev[j], ng[l])
+				}
+			}
+		}
 		else if (nm == "nodecovar" | nm == "nodeicovar" | nm == "nodeocovar") {
+			if (M.bip > 0) {
+				errprintf("%s is not available for two-mode networks\n", nm)
+				exit(198)
+			}
 			if ((nm == "nodecovar") == isdir) {
 				errprintf("%s is for %s networks\n", nm, (isdir ? "undirected" : "directed"))
 				exit(198)
@@ -17754,10 +17816,11 @@ void ergm_vd_build_body(class ErgmVd scalar M, string scalar txt, string rowvect
 			M.addterm((nm == "nodecovar" ? 102 : (nm == "nodeicovar" ? 103 : 104)), (any(strlower(a) :== "center"), any(strlower(a) :== "sqrt")), nm, J(0, 0, .))
 		}
 		else if (nm == "transitiveweights" | nm == "cyclicalweights") {
-			if (!isdir) {
-				errprintf("%s is for directed networks\n", nm)
+			if (M.bip > 0) {
+				errprintf("%s is not available for two-mode networks\n", nm)
 				exit(198)
 			}
+			if (!isdir) M.needsnat = M.needsnat + 1
 			a = strlower(a), J(1, max((0, 3 - cols(a))), "")
 			if (a[1] == "") a[1] = "min"
 			if (a[2] == "") a[2] = "max"
@@ -18085,7 +18148,7 @@ void ergm_vd_oper(class ErgmVd scalar M, string scalar nmo, string scalar arg0, 
 				M.addterm((form == "sum" ? 1 : 2), 1, "edges", J(0, 0, .))
 				M.names[cols(M.names)] = "B(" + form + ")~edges"
 			}
-			else if (anyof(("nodecov", "nodeicov", "nodeocov", "nodematch", "match", "nodefactor", "absdiff", "diff", "edgecov", "sender", "receiver"), nm2)) {
+			else if (anyof(("nodecov", "nodeicov", "nodeocov", "nodematch", "match", "nodefactor", "absdiff", "diff", "edgecov", "sender", "receiver", "b1cov", "b2cov", "b1factor", "b2factor", "nodemix", "sociality", "b1sociality", "b2sociality"), nm2)) {
 				ergm_vd_build_body(M, nm2 + "(" + ar2 + (form == "nonzero" ? " nonzero" : "") + ")", ecnames)
 				for (k=n0+1; k<=cols(M.names); k++) {
 					base = subinstr(subinstr(M.names[k], ".nonzero", "", 1), ".sum", "", 1)
@@ -18111,6 +18174,14 @@ void ergm_vd_oper(class ErgmVd scalar M, string scalar nmo, string scalar arg0, 
 				else if (nm2 == "odegree") kk = 211
 				else if (nm2 == "isolates") kk = 212
 				else if (nm2 == "concurrent") kk = 213
+				else if (nm2 == "b1degree") kk = 214
+				else if (nm2 == "b2degree") kk = 215
+				else if (nm2 == "b1star") kk = 216
+				else if (nm2 == "b2star") kk = 217
+				if (kk >= 214 & M.bip == 0) {
+					errprintf("B(%s) is for two-mode networks\n", nm2)
+					exit(198)
+				}
 				if (kk == 0) {
 					errprintf("B(): term %s is not available\n", nm2)
 					exit(198)
@@ -18123,7 +18194,7 @@ void ergm_vd_oper(class ErgmVd scalar M, string scalar nmo, string scalar arg0, 
 					errprintf("B(%s) is for undirected networks\n", nm2)
 					exit(198)
 				}
-				if (kk == 206 | kk == 207 | kk == 208 | kk == 209 | kk == 210 | kk == 211) {
+				if (kk == 206 | kk == 207 | kk == 208 | kk == 209 | kk == 210 | kk == 211 | kk >= 214) {
 					if (cols(a) == 0) {
 						errprintf("B(%s()) needs a number\n", nm2)
 						exit(198)
@@ -18276,7 +18347,7 @@ real matrix ergm_vd_nat(class ErgmVd scalar M, real scalar mode, real rowvector 
 	}
 	vl = invtokens(nm)
 	seed = floor(runiform(1, 1) * 9e15) + 1
-	args = strofreal(mode) + " " + strofreal(n) + " " + strofreal(M.dir) + " " + strofreal(M.refk) + " " + strofreal(M.r1, "%20.15g") + " " + strofreal(M.r2, "%20.15g") + " " + strofreal(L) + " " + strofreal(rows(OP)) + " " + strofreal(nout) + " " + strofreal(nattr) + " " + strofreal(nec) + " " + strofreal(rows(IX)) + " " + strofreal(rows(SW)) + " " + strofreal(ns) + " " + strofreal(burn) + " " + strofreal(interval) + " " + strofreal(seed, "%20.0f")
+	args = strofreal(mode) + " " + strofreal(n) + " " + strofreal(M.dir) + " " + strofreal(M.refk) + " " + strofreal(M.r1, "%20.15g") + " " + strofreal(M.r2, "%20.15g") + " " + strofreal(L) + " " + strofreal(rows(OP)) + " " + strofreal(nout) + " " + strofreal(nattr) + " " + strofreal(nec) + " " + strofreal(rows(IX)) + " " + strofreal(rows(SW)) + " " + strofreal(ns) + " " + strofreal(burn) + " " + strofreal(interval) + " " + strofreal(seed, "%20.0f") + " " + strofreal(M.bip)
 	stata("capture program ergmnativemcmc, plugin using(" + char(34) + ErgmNativePluginPath() + char(34) + ")")
 	rc = _stata("plugin call ergmnativemcmc " + vl + ", " + char(34) + args + char(34))
 	if (rc) {
@@ -18333,8 +18404,14 @@ void ergm_vd_simulate(class ErgmVd scalar M, real rowvector th, real scalar nsim
 		S = J(nsim, cols(M.outs), .)
 		for (r=1; r<=nsim; r++) {
 			S[r, .] = ergm_vd_nat(M, 41, th, 1, (r == 1 ? burn : 0), interval, sf)
-			st_matrix("__vd_simY", M.Y)
-			stata("quietly nwset, mat(__vd_simY) " + (M.dir ? "directed" : "undirected") + " name(" + stub + strofreal(r) + ") nooutput")
+			if (M.bip > 0) {
+				st_matrix("__vd_simY", M.Y[1..M.bip, (M.bip+1)..M.n]')
+				stata("quietly nwset, mat(__vd_simY) bipartite name(" + stub + strofreal(r) + ") nooutput")
+			}
+			else {
+				st_matrix("__vd_simY", M.Y)
+				stata("quietly nwset, mat(__vd_simY) " + (M.dir ? "directed" : "undirected") + " name(" + stub + strofreal(r) + ") nooutput")
+			}
 		}
 		stata("capture matrix drop __vd_simY")
 	}
@@ -18485,6 +18562,186 @@ real scalar ergm_lsp_flatten(class ErgmModel scalar M, real scalar t, class Ergm
 		conrows = conrows \ (pos + m - 1, 0, code, ids[1], ids[2], 0, pk, td.opW[1,m], 1, 0, t, 1, m)
 	}
 	return(1)
+}
+
+end
+
+// ---- nwergm valued: missing ties, offsets and two-mode networks ----
+mata:
+mata set matastrict off
+
+// two-mode network held as one undirected network on n1 + n2 nodes (the first n1 nodes are the first mode): only the dyads between the
+// modes are sampled and counted
+void ergm_vd_bipsetup(class ErgmVd scalar M, real scalar n1)
+{
+	real matrix F
+	real scalar i, j, d
+	M.bip = n1
+	F = J(M.n, M.n, 0)
+	F[1..n1, (n1+1)..M.n] = J(n1, M.n - n1, 1)
+	F = F + F'
+	M.freem = (rows(M.freem) == 0 ? F : M.freem :* F)
+	M.needsnat = M.needsnat + 1
+	M.nd = n1 * (M.n - n1)
+	M.D = J(M.nd, 2, .)
+	d = 0
+	for (i=1; i<=n1; i++) for (j=n1+1; j<=M.n; j++) {
+		d++
+		M.D[d, .] = (i, j)
+	}
+}
+
+// missing dyads (the entries of the raw matrix that are missing): they are not observed; returns their number
+real scalar ergm_vd_setmiss(class ErgmVd scalar M, real matrix Yraw)
+{
+	real matrix Mm, V
+	Mm = (Yraw :>= .)
+	_diag(Mm, 0)
+	if (!M.dir) Mm = (Mm :| Mm')
+	V = J(M.n, M.n, 1)
+	_diag(V, 0)
+	if (M.bip > 0) {
+		V = J(M.n, M.n, 0)
+		V[1..M.bip, (M.bip+1)..M.n] = J(M.bip, M.n - M.bip, 1)
+		V = V + V'
+	}
+	Mm = Mm :* V
+	if (sum(Mm) == 0) return(0)
+	M.missm = Mm
+	M.hasmiss = 1
+	M.needsnat = M.needsnat + 1
+	return(sum(Mm) / (M.dir ? 1 : 2))
+}
+
+// Monte Carlo maximum likelihood with missing dyads and/or offset coefficients (M.offm: 1 for an offset coefficient, held at its value in theta0).
+// With missing dyads the observed statistics are replaced by the mean over a sample in which only the missing dyads vary (R: obs.constraints),
+// the information matrix is the difference of the covariance matrices of the unconstrained and the constrained sample.
+void ergm_vd_fit2(class ErgmVd scalar M, real rowvector theta0, real scalar burn, real scalar interval, real scalar ns, real scalar maxit, real scalar quiet, string scalar bname, string scalar Vname)
+{
+	real rowvector obs, th, s, so, z, sd, mu, thavg, thprev, thgood, obm
+	real matrix S, So, V, Vo, Y0, Yo, Fo, F0, Fu, Yu, Vf, Vfull, Forig
+	real colvector step
+	real scalar it, p, conv, mx, nfin, ns2, mxs, cap, hasm, k, nf, ok
+	real rowvector fi
+	p = cols(M.outs)
+	if (cols(M.offm) != p) M.offm = J(1, p, 0)
+	fi = selectindex(M.offm :== 0)
+	nf = cols(fi)
+	if (nf == 0) {
+		errprintf("every coefficient is an offset; there is nothing to estimate\n")
+		exit(198)
+	}
+	s = J(1, p, 0)
+	obs = (M.usenat ? ergm_vd_nat(M, 40, J(1, p, 0), 0, 0, 0, s) : M.stat())
+	Y0 = M.Y
+	th = theta0
+	s = obs
+	hasm = 0
+	Forig = M.freem
+	if (M.hasmiss) {
+		F0 = M.freem
+		if (rows(F0) == 0) {
+			F0 = J(M.n, M.n, 1)
+			_diag(F0, 0)
+		}
+		Fo = F0 :* M.missm
+		hasm = (sum(Fo) > 0)
+		Yo = Y0
+		so = obs
+	}
+	conv = 0
+	nfin = 0
+	thavg = J(1, p, 0)
+	for (it=1; it<=maxit; it++) {
+		ns2 = (nfin > 0 ? 2 * ns : ns)
+		thprev = th
+		S = ergm_vd_sample(M, th, (it == 1 ? 5 * burn : burn), interval, ns2, s)
+		Vo = J(p, p, 0)
+		obm = obs
+		if (hasm) {
+			Yu = M.Y
+			Fu = M.freem
+			M.Y = Yo
+			M.freem = Fo
+			So = ergm_vd_sample(M, th, (it == 1 ? 5 * burn : burn), interval, ns2, so)
+			Yo = M.Y
+			M.Y = Yu
+			M.freem = Fu
+			obm = mean(So)
+			Vo = variance(So)
+		}
+		if (M.refk >= 5 & (hasmissing(S) | max(abs(S)) > 1e10)) {
+			th = (th + (it == 1 ? J(1, p, 0) : thgood)) / 2
+			if (any(M.offm)) th[., selectindex(M.offm)] = theta0[., selectindex(M.offm)]
+			M.Y = Y0
+			s = obs
+			continue
+		}
+		thgood = th
+		mu = mean(S)
+		V = variance(S)
+		sd = sqrt(diagonal(V))'
+		if (any(sd[fi] :< 1e-10)) {
+			errprintf("a statistic of the model does not vary in the sampled networks (term %s); check the model\n", M.names[fi[selectindex(sd[fi] :< 1e-10)[1]]])
+			exit(498)
+		}
+		z = obm - mu
+		mx = max(abs(z[fi]) :/ sd[fi])
+		if (!quiet) printf("  iteration %g: largest |observed - simulated| in SD units = %6.3f\n", it, mx)
+		Vf = (V - Vo)[fi, fi]
+		if (hasm) {
+			// the difference of two covariance matrices may fail to be positive definite in a short sample; use the unconstrained one then
+			if (min(symeigenvalues(Vf)) <= 0) Vf = V[fi, fi]
+		}
+		step = invsym(Vf) * z[fi]'
+		mxs = max(abs(step))
+		cap = (M.refk >= 5 ? .25 : 1)
+		if (mxs > cap) step = step * (cap / mxs)
+		if (nfin == 0 & mx < .25) nfin = 1
+		if (nfin > 0) {
+			th[fi] = th[fi] + step'
+			thavg = thavg + th
+			nfin++
+			if (nfin > 5) {
+				conv = 1
+				break
+			}
+		}
+		else th[fi] = th[fi] + step'
+		if (any(th :>= .)) {
+			errprintf("the estimation diverged (the model may be degenerate for this reference measure)\n")
+			exit(430)
+		}
+	}
+	if (nfin > 1) th = thavg / (nfin - 1)
+	S = ergm_vd_sample(M, th, burn, interval, 4 * ns, s)
+	V = variance(S)
+	obm = obs
+	Vo = J(p, p, 0)
+	if (hasm) {
+		Yu = M.Y
+		Fu = M.freem
+		M.Y = Yo
+		M.freem = Fo
+		So = ergm_vd_sample(M, th, burn, interval, 4 * ns, so)
+		M.Y = Yu
+		M.freem = Fu
+		obm = mean(So)
+		Vo = variance(So)
+	}
+	z = obm - mean(S)
+	Vf = (V - Vo)[fi, fi]
+	if (hasm) if (min(symeigenvalues(Vf)) <= 0) Vf = V[fi, fi]
+	Vfull = J(p, p, 0)
+	Vfull[fi, fi] = invsym(Vf)
+	st_matrix(bname, th)
+	st_matrix(Vname, Vfull)
+	st_numscalar("__vd_conv", conv)
+	st_numscalar("__vd_iter", it)
+	st_numscalar("__vd_maxz", max(abs(z[fi]) :/ sqrt(diagonal(V))[fi]'))
+	st_matrix("__vd_obs", obs)
+	M.Y = Y0
+	M.freem = Forig
 }
 
 end

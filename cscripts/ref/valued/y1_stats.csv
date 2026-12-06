@@ -1,0 +1,101 @@
+"model","term","rname","value"
+"und","transitiveweights(min max min)","transitiveweights.min.max.min",21
+"und","cyclicalweights(min max min)","cyclicalweights.min.max.min",21
+"und","transitiveweights(min max geomean)","transitiveweights.min.max.geomean",23.8383947998444
+"und","cyclicalweights(min max geomean)","cyclicalweights.min.max.geomean",23.8383947998444
+"und","transitiveweights(min sum min)","transitiveweights.min.sum.min",25
+"und","cyclicalweights(min sum min)","cyclicalweights.min.sum.min",25
+"und","transitiveweights(min sum geomean)","transitiveweights.min.sum.geomean",32.8325061936838
+"und","cyclicalweights(min sum geomean)","cyclicalweights.min.sum.geomean",32.8325061936838
+"und","transitiveweights(geomean max min)","transitiveweights.geomean.max.min",22.146264369942
+"und","cyclicalweights(geomean max min)","cyclicalweights.geomean.max.min",22.146264369942
+"und","transitiveweights(geomean max geomean)","transitiveweights.geomean.max.geomean",26.3521392621259
+"und","cyclicalweights(geomean max geomean)","cyclicalweights.geomean.max.geomean",26.3521392621259
+"und","transitiveweights(geomean sum min)","transitiveweights.geomean.sum.min",25
+"und","cyclicalweights(geomean sum min)","cyclicalweights.geomean.sum.min",25
+"und","transitiveweights(geomean sum geomean)","transitiveweights.geomean.sum.geomean",36.5593998654215
+"und","cyclicalweights(geomean sum geomean)","cyclicalweights.geomean.sum.geomean",36.5593998654215
+"und","transitiveweights","transitiveweights.min.max.min",21
+"und","cyclicalweights","cyclicalweights.min.max.min",21
+"und","sum transitiveweights","sum",25
+"und","sum transitiveweights","transitiveweights.min.max.min",21
+"und","sociality","sociality.sum2",7
+"und","sociality","sociality.sum3",9
+"und","sociality","sociality.sum4",4
+"und","sociality","sociality.sum5",7
+"und","sociality","sociality.sum6",8
+"und","sociality","sociality.sum7",5
+"und","sociality(nonzero)","sociality.nonzero2",4
+"und","sociality(nonzero)","sociality.nonzero3",5
+"und","sociality(nonzero)","sociality.nonzero4",4
+"und","sociality(nonzero)","sociality.nonzero5",4
+"und","sociality(nonzero)","sociality.nonzero6",4
+"und","sociality(nonzero)","sociality.nonzero7",3
+"bip","sum","sum",43
+"bip","nonzero","nonzero",26
+"bip","atmost(0)","atmost.0",22
+"bip","atleast(2)","atleast.2",11
+"bip","equalto(0)","equalto.0.pm.0",22
+"bip","smallerthan(2)","smallerthan.2",37
+"bip","greaterthan(1 3)","greaterthan.1",11
+"bip","greaterthan(1 3)","greaterthan.3",1
+"bip","nodecov(x)","nodecov.sum.x",173
+"bip","nodecov(x nonzero)","nodecov.nonzero.x",115
+"bip","b1cov(x)","b1cov.sum.x",83
+"bip","b2cov(x)","b2cov.sum.x",90
+"bip","b1cov(x nonzero)","b1cov.nonzero.x",55
+"bip","b2cov(x nonzero)","b2cov.nonzero.x",60
+"bip","b1factor(g)","b1factor.sum.g.2",35
+"bip","b2factor(g)","b2factor.sum.g.2",6
+"bip","b2factor(g)","b2factor.sum.g.3",30
+"bip","b1factor(g nonzero)","b1factor.nonzero.g.2",20
+"bip","b2factor(g nonzero)","b2factor.nonzero.g.2",4
+"bip","b2factor(g nonzero)","b2factor.nonzero.g.3",18
+"bip","nodemix(g)","mix.g.2.1",7
+"bip","nodemix(g)","mix.g.1.2",1
+"bip","nodemix(g)","mix.g.2.2",5
+"bip","nodemix(g)","mix.g.1.3",7
+"bip","nodemix(g)","mix.g.2.3",23
+"bip","nodemix(g nonzero)","mix.g.2.1",4
+"bip","nodemix(g nonzero)","mix.g.1.2",1
+"bip","nodemix(g nonzero)","mix.g.2.2",3
+"bip","nodemix(g nonzero)","mix.g.1.3",5
+"bip","nodemix(g nonzero)","mix.g.2.3",13
+"bip","nodefactor(g)","nodefactor.sum.g.2",41
+"bip","nodefactor(g)","nodefactor.sum.g.3",30
+"bip","nodematch(g)","nodematch.sum.g",5
+"bip","absdiff(x)","absdiff.sum.x",43
+"bip","b1sociality","b1sociality.sum2",1
+"bip","b1sociality","b1sociality.sum3",4
+"bip","b1sociality","b1sociality.sum4",5
+"bip","b1sociality","b1sociality.sum5",3
+"bip","b1sociality","b1sociality.sum6",13
+"bip","b1sociality","b1sociality.sum7",7
+"bip","b1sociality","b1sociality.sum8",4
+"bip","b2sociality","b2sociality.sum10",13
+"bip","b2sociality","b2sociality.sum11",4
+"bip","b2sociality","b2sociality.sum12",4
+"bip","b2sociality","b2sociality.sum13",6
+"bip","b2sociality","b2sociality.sum14",9
+"bip","b2sociality(nonzero)","b2sociality.nonzero10",6
+"bip","b2sociality(nonzero)","b2sociality.nonzero11",3
+"bip","b2sociality(nonzero)","b2sociality.nonzero12",4
+"bip","b2sociality(nonzero)","b2sociality.nonzero13",4
+"bip","b2sociality(nonzero)","b2sociality.nonzero14",5
+"bip","B(edges, nonzero)","B(nonzero)~edges",26
+"bip","B(kstar(2), nonzero)","B(nonzero)~kstar2",84
+"bip","B(b1degree(0 1 2), nonzero)","B(nonzero)~b1degree0",0
+"bip","B(b1degree(0 1 2), nonzero)","B(nonzero)~b1degree1",2
+"bip","B(b1degree(0 1 2), nonzero)","B(nonzero)~b1degree2",0
+"bip","B(b2degree(1 2), nonzero)","B(nonzero)~b2degree1",0
+"bip","B(b2degree(1 2), nonzero)","B(nonzero)~b2degree2",0
+"bip","B(b1star(2), nonzero)","B(nonzero)~b1star2",38
+"bip","B(b2star(3), nonzero)","B(nonzero)~b2star3",43
+"bip","Sum(sum nonzero, tot)","Sum~tot1",43
+"bip","Sum(sum nonzero, tot)","Sum~tot2",26
+"bip","cdf",".gof.cdf#0",22
+"bip","cdf",".gof.cdf#1",37
+"bip","cdf",".gof.cdf#2",43
+"bip","cdf",".gof.cdf#3",47
+"bip","cdf",".gof.cdf#4",48
+"bip","cdf",".gof.cdf#5",48
