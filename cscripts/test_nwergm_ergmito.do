@@ -11,7 +11,8 @@ adopath ++ `"`c(pwd)'"'
 quietly do `"`nwcore'/unw_core.do"'
 
 * nwergm ergmito: exact likelihood of a sample of small networks (R ergmito idea: full enumeration of the 2^12 directed 4-node graphs).
-* Reference (cscripts/ref/ergmito_ref.R, 20 random networks, edges + mutual): b = -0.8649975, 0.3949938; se = 0.1959010, 0.4093212; ll = -150.8777
+* The R package ergmito 0.3 (ergmito(nets ~ edges + mutual)) gives -0.86496, 0.39484, se 0.19590, 0.40933, ll -150.8778; the values below are the
+* exact optimum from a direct enumeration (cscripts/ref/ergmito_ref.R, 20 random networks, edges + mutual): b = -0.8649975, 0.3949938; se = 0.1959010, 0.4093212; ll = -150.8777
 nwclear
 forvalues t = 1/20 {
 	quietly import delimited using "cscripts/ref/ergmito/ito_`t'.csv", clear varnames(1)
