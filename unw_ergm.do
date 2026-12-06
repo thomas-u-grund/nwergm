@@ -16927,6 +16927,665 @@ real scalar ergm_trust_fred(real scalar beep, real colvector gq, real colvector 
 
 end
 
+// nwergm valued: ERGMs for networks with valued ties (R ergm with response=, ergm.count). A model is a list of terms; a term is
+// either separable (sum over dyads of C[i,j]*g(y[i,j]) with a fixed weight matrix C) or one of the non-separable terms below.
+// separable kinds (g):   1 y^pow   2 y != 0   3 y >= t   4 y <= t   5 y > t   6 y < t   7 |y-v| <= tol   8 interval   9 log(y!)   10 log(y!)+log((t-y)!)
+// non-separable kinds:   101 mutual   102 nodecovar   103 nodeicovar   104 nodeocovar   105 transitiveweights   106 cyclicalweights
+class ErgmVd {
+	real scalar n, dir, nt, refk, r1, r2
+	real matrix Y, tpar
+	real colvector tkind
+	pointer(real matrix) colvector C
+	string rowvector names
+	real matrix D
+	real scalar nd
+	void new()
+	void addterm()
+	void setup()
+	real scalar logh()
+	real scalar insupport()
+	real rowvector stat()
+	real rowvector dstat()
+	real scalar sepg()
+	real scalar nodecov_z()
+	real scalar covar_stat()
+	real scalar wdyad()
+	real scalar tw_local()
+	real scalar tw_part()
+	real rowvector wrow()
+	real colvector wcol()
+	real scalar covdelta()
+}
+
+void ErgmVd::new()
+{
+	nt = 0
+	tkind = J(0, 1, .)
+	tpar = J(0, 6, 0)
+	C = J(0, 1, NULL)
+	names = J(1, 0, "")
+}
+
+void ErgmVd::setup(real matrix Yin, real scalar directed, real scalar refkind, real scalar a, real scalar b)
+{
+	real scalar i, j
+	Y = Yin
+	n = rows(Y)
+	dir = directed
+	refk = refkind
+	r1 = a
+	r2 = b
+	_diag(Y, 0)
+	D = J(0, 2, .)
+	for (i=1; i<=n; i++) for (j=1; j<=n; j++) {
+		if (i == j | (!dir & j < i)) continue
+		D = D \ (i, j)
+	}
+	nd = rows(D)
+}
+
+void ErgmVd::addterm(real scalar kind, real rowvector par, string scalar nm, real matrix W)
+{
+	nt++
+	tkind = tkind \ kind
+	tpar = tpar \ (par, J(1, 6 - cols(par), 0))
+	if (rows(W) == 0) C = C \ NULL
+	else C = C \ &(W :+ 0)
+	names = names, nm
+}
+
+// log of the reference density h(y) up to a constant
+real scalar ErgmVd::logh(real scalar y)
+{
+	if (refk == 1) return(-lnfactorial(y))
+	if (refk == 2) return(lnfactorial(r1) - lnfactorial(y) - lnfactorial(r1 - y))
+	return(0)
+}
+
+real scalar ErgmVd::insupport(real scalar y)
+{
+	if (y != floor(y)) return(0)
+	if (refk == 1 | refk == 3) return(y >= 0)
+	if (refk == 2) return(y >= 0 & y <= r1)
+	return(y >= r1 & y <= r2)
+}
+
+// value of the separable function g of term k at tie value y
+real scalar ErgmVd::sepg(real scalar k, real scalar y)
+{
+	real scalar g, t
+	g = tkind[k]
+	if (g == 1) return(tpar[k,1] == 1 ? y : y^tpar[k,1])
+	if (g == 2) return(y != 0)
+	if (g == 3) return(y >= tpar[k,1])
+	if (g == 4) return(y <= tpar[k,1])
+	if (g == 5) return(y > tpar[k,1])
+	if (g == 6) return(y < tpar[k,1])
+	if (g == 7) return(abs(y - tpar[k,1]) <= tpar[k,2])
+	if (g == 8) return((tpar[k,3] ? y > tpar[k,1] : y >= tpar[k,1]) & (tpar[k,4] ? y < tpar[k,2] : y <= tpar[k,2]))
+	if (g == 9) return(lnfactorial(y))
+	t = tpar[k,1]
+	return(lnfactorial(y) + lnfactorial(t - y))
+}
+
+// transformed (and optionally centred) value used by the nodecovar family
+real scalar ErgmVd::nodecov_z(real scalar k, real scalar y, real scalar mu)
+{
+	real scalar z
+	z = (tpar[k,2] == 1 ? sqrt(y) : y)
+	return(z - mu)
+}
+
+// statistic of a nodecovar-type term (kind 102 undirected, 103 in, 104 out)
+real scalar ErgmVd::covar_stat(real scalar k, real matrix M)
+{
+	real scalar i, j, mu, s, q, tot, z
+	real colvector S, Q
+	real matrix Z
+	Z = (tpar[k,2] == 1 ? sqrt(M) : M)
+	mu = 0
+	if (tpar[k,1] == 1) {
+		mu = sum(Z) / (dir ? n*(n-1) : n*(n-1)/2)
+		if (!dir) mu = (sum(Z) / 2) / (n*(n-1)/2)
+	}
+	Z = Z :- mu
+	_diag(Z, 0)
+	if (tkind[k] == 103) Z = Z'
+	S = rowsum(Z)
+	Q = rowsum(Z:^2)
+	return(sum(S:^2 - Q) / (n - 2) / (dir ? 1 : 2))
+}
+
+// weight of the focus dyad (i,j) of a transitive or cyclical weights term
+real scalar ErgmVd::wdyad(real scalar k, real scalar i, real scalar j)
+{
+	real scalar l, comb, p, f, a1, a2, tw, cb
+	tw = tpar[k,1]; cb = tpar[k,2]
+	comb = 0
+	for (l=1; l<=n; l++) {
+		if (l == i | l == j) continue
+		a1 = Y[i,l]; a2 = Y[l,j]
+		p = (tw == 1 ? min((a1, a2)) : sqrt(a1*a2))
+		if (cb == 1) comb = max((comb, p))
+		else comb = comb + p
+	}
+	f = (tkind[k] == 105 ? Y[i,j] : Y[j,i])
+	return(tpar[k,3] == 1 ? min((f, comb)) : sqrt(f*comb))
+}
+
+// full statistic vector of the current Y
+real rowvector ErgmVd::stat()
+{
+	real rowvector s
+	real scalar k, d, i, j, v, m
+	real matrix M
+	s = J(1, nt, 0)
+	for (k=1; k<=nt; k++) {
+		if (tkind[k] <= 10) {
+			for (d=1; d<=nd; d++) {
+				i = D[d,1]; j = D[d,2]
+				v = (C[k] == NULL ? 1 : (*C[k])[i,j])
+				if (v != 0) s[k] = s[k] + v * sepg(k, Y[i,j])
+			}
+		}
+		else if (tkind[k] == 101) {
+			for (d=1; d<=nd; d++) {
+				i = D[d,1]; j = D[d,2]
+				if (j < i) continue
+				if (tpar[k,1] == 1) s[k] = s[k] + min((Y[i,j], Y[j,i]))
+				else if (tpar[k,1] == 2) s[k] = s[k] - abs(Y[i,j] - Y[j,i])
+				else if (tpar[k,1] == 3) s[k] = s[k] + Y[i,j]*Y[j,i]
+				else s[k] = s[k] + sqrt(Y[i,j])*sqrt(Y[j,i])
+			}
+		}
+		else if (tkind[k] <= 104) s[k] = covar_stat(k, Y)
+		else {
+			for (i=1; i<=n; i++) for (j=1; j<=n; j++) if (i != j) s[k] = s[k] + wdyad(k, i, j)
+		}
+	}
+	return(s)
+}
+
+// change of the statistics when dyad (i,j) goes from its current value to v (Y itself is left as it was)
+real rowvector ErgmVd::dstat(real scalar i, real scalar j, real scalar v)
+{
+	real rowvector ds
+	real scalar k, o, w, l, x, y2, d0, d1
+	real matrix M
+	ds = J(1, nt, 0)
+	o = Y[i,j]
+	for (k=1; k<=nt; k++) {
+		if (tkind[k] <= 10) {
+			w = (C[k] == NULL ? 1 : (*C[k])[i,j])
+			if (w != 0) ds[k] = w * (sepg(k, v) - sepg(k, o))
+		}
+		else if (tkind[k] == 101) {
+			x = Y[j,i]
+			if (tpar[k,1] == 1) ds[k] = min((v, x)) - min((o, x))
+			else if (tpar[k,1] == 2) ds[k] = -abs(v - x) + abs(o - x)
+			else if (tpar[k,1] == 3) ds[k] = (v - o) * x
+			else ds[k] = (sqrt(v) - sqrt(o)) * sqrt(x)
+		}
+		else if (tkind[k] <= 104) {
+			if (tpar[k,1] == 0 & tkind[k] != 102) {
+				// uncentred in/out covariance: only the row (out) or column (in) of the dyad changes
+				ds[k] = (tkind[k] == 103 ? covdelta(k, i, j, o, v, 1) : covdelta(k, i, j, o, v, 0))
+			}
+			else if (tpar[k,1] == 0) {
+				// uncentred undirected: the sums of both endpoints change
+				ds[k] = covdelta(k, i, j, o, v, 0) + covdelta(k, j, i, o, v, 0)
+			}
+			else {
+				M = Y
+				M[i,j] = v
+				if (!dir) M[j,i] = v
+				ds[k] = covar_stat(k, M) - covar_stat(k, Y)
+			}
+		}
+		else {
+			// transitive weights: dyads whose weight involves y[i,j]; focus dyad (i,j), dyads (i,m) [second leg], (l,j) [first leg]
+			ds[k] = tw_local(k, i, j, v)
+		}
+	}
+	return(ds)
+}
+
+// weights of the dyads (a,j), j = 1..n, of a transitive/cyclical weights term (the entry j = a is 0). The zero diagonal of Y makes
+// the legs through a or j contribute 0, so no node has to be excluded.
+real rowvector ErgmVd::wrow(real scalar k, real scalar a)
+{
+	real matrix T, A
+	real rowvector comb, foc, w
+	A = Y[a,.]' * J(1, n, 1)
+	T = (tpar[k,1] == 1 ? (A :* (A :< Y) + Y :* (A :>= Y)) : sqrt(A :* Y))
+	comb = (tpar[k,2] == 1 ? colmax(T) : colsum(T))
+	foc = (tkind[k] == 105 ? Y[a,.] : Y[.,a]')
+	w = (tpar[k,3] == 1 ? (foc :* (foc :< comb) + comb :* (foc :>= comb)) : sqrt(foc :* comb))
+	w[a] = 0
+	return(w)
+}
+
+// weights of the dyads (i,b), i = 1..n (the entry i = b is 0)
+real colvector ErgmVd::wcol(real scalar k, real scalar b)
+{
+	real matrix T, B
+	real colvector foc, w, comb
+	B = J(n, 1, 1) * Y[.,b]'
+	T = (tpar[k,1] == 1 ? (Y :* (Y :< B) + B :* (Y :>= B)) : sqrt(Y :* B))
+	comb = (tpar[k,2] == 1 ? rowmax(T) : rowsum(T))
+	foc = (tkind[k] == 105 ? Y[.,b] : Y[b,.]')
+	w = (tpar[k,3] == 1 ? (foc :* (foc :< comb) + comb :* (foc :>= comb)) : sqrt(foc :* comb))
+	w[b] = 0
+	return(w)
+}
+
+// weights of the dyads that involve y[a,b] in a transitive/cyclical weights term: (a,j) for all j, (i,b) for all i (the dyad (a,b) once) and,
+// for cyclical weights, whose focus is y[j,i], also (b,a)
+real scalar ErgmVd::tw_part(real scalar k, real scalar a, real scalar b)
+{
+	real scalar s
+	real colvector wc
+	wc = wcol(k, b)
+	s = sum(wrow(k, a)) + sum(wc) - wc[a]
+	if (tkind[k] == 106) s = s + wrow(k, b)[a]
+	return(s)
+}
+
+// local change of a transitive/cyclical weights term
+real scalar ErgmVd::tw_local(real scalar k, real scalar a, real scalar b, real scalar v)
+{
+	real scalar o, d0, d1
+	o = Y[a,b]
+	d0 = tw_part(k, a, b)
+	Y[a,b] = v
+	d1 = tw_part(k, a, b)
+	Y[a,b] = o
+	return(d1 - d0)
+}
+
+// change of an uncentred nodeicovar (byrow==1: tie (i,j) affects column j sums) or nodeocovar term
+real scalar ErgmVd::covdelta(real scalar k, real scalar i, real scalar j, real scalar o, real scalar v, real scalar incol)
+{
+	real scalar zo, zv, s, l, fo
+	zo = (tpar[k,2] == 1 ? sqrt(o) : o)
+	zv = (tpar[k,2] == 1 ? sqrt(v) : v)
+	s = 0
+	if (incol) {
+		for (l=1; l<=n; l++) if (l != j & l != i) s = s + (tpar[k,2] == 1 ? sqrt(Y[l,j]) : Y[l,j])
+	}
+	else {
+		for (l=1; l<=n; l++) if (l != i & l != j) s = s + (tpar[k,2] == 1 ? sqrt(Y[i,l]) : Y[i,l])
+	}
+	return((dir ? 2 : 1) * (zv - zo) * s / (n - 2))
+}
+
+
+// Metropolis sampler of the statistics: burn-in, then ns draws every `interval' proposals; the state Y of M and the running statistics
+// s are left at the end of the chain. Returns the ns x p matrix of statistics. Proposals change one dyad by +-1..3 (or take a
+// uniformly drawn other value when the support has at most 12 values), so they are symmetric.
+real matrix ergm_vd_sample(class ErgmVd scalar M, real rowvector theta, real scalar burn, real scalar interval, real scalar ns, real rowvector s)
+{
+	real matrix S
+	real scalar it, tot, d, i, j, o, v, m, sz, lo, hi, lr, small, fin
+	real rowvector ds
+	S = J(ns, M.nt, 0)
+	small = 0
+	if (M.refk == 2) {
+		lo = 0
+		hi = M.r1
+		small = (hi - lo <= 11)
+	}
+	if (M.refk == 4) {
+		lo = M.r1
+		hi = M.r2
+		small = (hi - lo <= 11)
+	}
+	tot = burn + interval * ns
+	fin = 0
+	for (it=1; it<=tot; it++) {
+		d = 1 + floor(M.nd * runiform(1, 1))
+		i = M.D[d,1]; j = M.D[d,2]
+		o = M.Y[i,j]
+		if (small) {
+			sz = hi - lo + 1
+			v = lo + floor((sz - 1) * runiform(1, 1))
+			if (v >= o) v++
+		}
+		else {
+			m = 1 + floor(3 * runiform(1, 1))
+			v = (runiform(1, 1) < .5 ? o - m : o + m)
+			if (!M.insupport(v)) {
+				if (it > burn & mod(it - burn, interval) == 0) {
+					fin++
+					S[fin, .] = s
+				}
+				continue
+			}
+		}
+		ds = M.dstat(i, j, v)
+		lr = theta * ds' + M.logh(v) - M.logh(o)
+		if (lr >= 0 | ln(runiform(1, 1)) < lr) {
+			M.Y[i,j] = v
+			if (!M.dir) M.Y[j,i] = v
+			s = s + ds
+		}
+		if (it > burn & mod(it - burn, interval) == 0) {
+			fin++
+			S[fin, .] = s
+		}
+	}
+	return(S)
+}
+
+// Monte Carlo maximum likelihood (Fisher scoring on simulated moments, then averaging of the last iterates); results to Stata
+void ergm_vd_fit(class ErgmVd scalar M, real rowvector theta0, real scalar burn, real scalar interval, real scalar ns, real scalar maxit, real scalar quiet, string scalar bname, string scalar Vname)
+{
+	real rowvector obs, th, s, z, sd, mu, thavg
+	real matrix S, V, Y0, Vi
+	real colvector step
+	real scalar it, p, conv, mx, k, nfin, ns2, mxs
+	p = M.nt
+	obs = M.stat()
+	Y0 = M.Y
+	th = theta0
+	s = obs
+	conv = 0
+	nfin = 0
+	thavg = J(1, p, 0)
+	for (it=1; it<=maxit; it++) {
+		ns2 = (nfin > 0 ? 2 * ns : ns)
+		S = ergm_vd_sample(M, th, (it == 1 ? 5 * burn : burn), interval, ns2, s)
+		mu = mean(S)
+		V = variance(S)
+		sd = sqrt(diagonal(V))'
+		if (any(sd :< 1e-10)) {
+			errprintf("a statistic of the model does not vary in the sampled networks (term %s); check the model\n", M.names[selectindex(sd :< 1e-10)[1]])
+			exit(498)
+		}
+		z = obs - mu
+		mx = max(abs(z) :/ sd)
+		if (!quiet) printf("  iteration %g: largest |observed - simulated| in SD units = %6.3f\n", it, mx)
+		Vi = invsym(V)
+		step = Vi * z'
+		mxs = max(abs(step))
+		if (mxs > 1) step = step / mxs
+		if (nfin == 0 & mx < .25) nfin = 1
+		if (nfin > 0) {
+			th = th + step'
+			thavg = thavg + th
+			nfin++
+			if (nfin > 5) {
+				conv = 1
+				break
+			}
+		}
+		else th = th + step'
+		if (any(th :>= .)) {
+			errprintf("the estimation diverged (the model may be degenerate for this reference measure)\n")
+			exit(430)
+		}
+	}
+	if (nfin > 1) th = thavg / (nfin - 1)
+	// final sample at the estimate: covariance of the statistics gives the standard errors
+	S = ergm_vd_sample(M, th, burn, interval, 4 * ns, s)
+	V = variance(S)
+	z = obs - mean(S)
+	st_matrix(bname, th)
+	st_matrix(Vname, invsym(V))
+	st_numscalar("__vd_conv", conv)
+	st_numscalar("__vd_iter", it)
+	st_numscalar("__vd_maxz", max(abs(z) :/ sqrt(diagonal(V))'))
+	st_matrix("__vd_obs", obs)
+	M.Y = Y0
+}
+
+
+// splits a term list into its terms (blanks inside parentheses do not separate terms)
+string rowvector ergm_vd_split(string scalar txt)
+{
+	string rowvector out
+	real scalar i, depth, st
+	string scalar c
+	out = J(1, 0, "")
+	depth = 0
+	st = 1
+	txt = strtrim(txt)
+	for (i=1; i<=strlen(txt)+1; i++) {
+		c = (i <= strlen(txt) ? substr(txt, i, 1) : " ")
+		if (c == "(") depth++
+		else if (c == ")") depth--
+		else if ((c == " " | c == char(9)) & depth == 0) {
+			if (i > st) out = out, strtrim(substr(txt, st, i - st))
+			st = i + 1
+		}
+	}
+	return(out)
+}
+
+real colvector ergm_vd_nodevar(string scalar v, real scalar n)
+{
+	real scalar j
+	j = _st_varindex(v)
+	if (j >= .) {
+		errprintf("variable %s not found\n", v)
+		exit(111)
+	}
+	if (st_nobs() < n) {
+		errprintf("the data in memory have fewer observations than the network has nodes\n")
+		exit(198)
+	}
+	return(st_data((1::n), j))
+}
+
+string scalar ergm_vd_num(real scalar x)
+{
+	return(strtrim(strofreal(x, "%18.10g")))
+}
+
+// builds the model object from the terms text; ecnames lists the edgecov networks (Stata matrices __vd_ec1, __vd_ec2, ...)
+void ergm_vd_build(class ErgmVd scalar M, string scalar txt, string rowvector ecnames)
+{
+	string rowvector tl, a
+	string scalar t, nm, arg, form, stem
+	real scalar i, k, j, l, nn, pow, nz, isdir, ne
+	real colvector x
+	real matrix W, E, G, X
+	real rowvector lev
+	nn = M.n
+	isdir = M.dir
+	tl = ergm_vd_split(txt)
+	for (i=1; i<=cols(tl); i++) {
+		t = tl[i]
+		j = strpos(t, "(")
+		if (j > 0) {
+			nm = strlower(substr(t, 1, j - 1))
+			arg = substr(t, j + 1, strlen(t) - j - 1)
+		}
+		else {
+			nm = strlower(t)
+			arg = ""
+		}
+		arg = subinstr(arg, ",", " ", .)
+		a = tokens(arg)
+		if (nm == "sum") {
+			pow = (cols(a) ? strtoreal(a[1]) : 1)
+			M.addterm(1, pow, "sum" + (pow == 1 ? "" : ergm_vd_num(pow)), J(0, 0, .))
+		}
+		else if (nm == "nonzero") M.addterm(2, 0, "nonzero", J(0, 0, .))
+		else if (nm == "atleast" | nm == "atmost" | nm == "greaterthan" | nm == "smallerthan") {
+			if (cols(a) == 0 & nm != "atleast" & nm != "atmost") a = "0"
+			if (cols(a) == 0) {
+				errprintf("%s() needs a threshold\n", nm)
+				exit(198)
+			}
+			for (j=1; j<=cols(a); j++) M.addterm((nm == "atleast" ? 3 : (nm == "atmost" ? 4 : (nm == "greaterthan" ? 5 : 6))), strtoreal(a[j]), nm + "." + a[j], J(0, 0, .))
+		}
+		else if (nm == "equalto") {
+			if (cols(a) == 0) {
+				errprintf("equalto() needs a value\n")
+				exit(198)
+			}
+			M.addterm(7, (strtoreal(a[1]), (cols(a) > 1 ? strtoreal(a[2]) : 0)), "equalto." + a[1] + ".pm." + (cols(a) > 1 ? a[2] : "0"), J(0, 0, .))
+		}
+		else if (nm == "ininterval") {
+			if (cols(a) < 2) {
+				errprintf("ininterval() needs a lower and an upper bound\n")
+				exit(198)
+			}
+			M.addterm(8, (strtoreal(a[1]), strtoreal(a[2]), (cols(a) > 2 ? strtoreal(a[3]) : 1), (cols(a) > 3 ? strtoreal(a[4]) : 1)), "ininterval." + a[1] + "." + a[2], J(0, 0, .))
+		}
+		else if (nm == "cmp") M.addterm(9, 0, "CMP", J(0, 0, .))
+		else if (nm == "cmb") {
+			if (cols(a) == 0) {
+				errprintf("cmb() needs the number of trials\n")
+				exit(198)
+			}
+			M.addterm(10, strtoreal(a[1]), "CMB", J(0, 0, .))
+		}
+		else if (nm == "mutual") {
+			if (!isdir) {
+				errprintf("mutual is for directed networks\n")
+				exit(198)
+			}
+			form = (cols(a) ? strlower(a[1]) : "min")
+			k = (form == "min" ? 1 : (form == "nabsdiff" ? 2 : (form == "product" ? 3 : (form == "geometric" ? 4 : 0))))
+			if (k == 0) {
+				errprintf("mutual(): form must be min, nabsdiff, product or geometric\n")
+				exit(198)
+			}
+			M.addterm(101, k, "mutual." + (form == "geometric" ? "geom.mean" : form), J(0, 0, .))
+		}
+		else if (nm == "nodecovar" | nm == "nodeicovar" | nm == "nodeocovar") {
+			if ((nm == "nodecovar") == isdir) {
+				errprintf("%s is for %s networks\n", nm, (isdir ? "undirected" : "directed"))
+				exit(198)
+			}
+			M.addterm((nm == "nodecovar" ? 102 : (nm == "nodeicovar" ? 103 : 104)), (any(strlower(a) :== "center"), any(strlower(a) :== "sqrt")), nm, J(0, 0, .))
+		}
+		else if (nm == "transitiveweights" | nm == "cyclicalweights") {
+			if (!isdir) {
+				errprintf("%s is for directed networks\n", nm)
+				exit(198)
+			}
+			a = strlower(a), J(1, max((0, 3 - cols(a))), "")
+			if (a[1] == "") a[1] = "min"
+			if (a[2] == "") a[2] = "max"
+			if (a[3] == "") a[3] = "min"
+			if (!anyof(("min", "geomean"), a[1]) | !anyof(("max", "sum"), a[2]) | !anyof(("min", "geomean"), a[3])) {
+				errprintf("%s(): arguments are twopath (min|geomean), combine (max|sum), affect (min|geomean)\n", nm); exit(198)
+			}
+			M.addterm((nm == "transitiveweights" ? 105 : 106), ((a[1] == "min" ? 1 : 2), (a[2] == "max" ? 1 : 2), (a[3] == "min" ? 1 : 2)), (nm == "transitiveweights" ? "transwt" : "cyclwt") + "." + subinstr(a[1], "geomean", "gm", .) + "." + a[2] + "." + subinstr(a[3], "geomean", "gm", .), J(0, 0, .))
+		}
+		else if (nm == "nodecov" | nm == "nodeicov" | nm == "nodeocov" | nm == "absdiff" | nm == "nodematch" | nm == "match" | nm == "nodefactor" | nm == "diff") {
+			if (cols(a) == 0) {
+				errprintf("%s() needs a variable\n", nm)
+				exit(198)
+			}
+			x = ergm_vd_nodevar(a[1], nn)
+			nz = any(strlower(a) :== "nonzero")
+			form = (nz ? "nonzero" : "sum")
+			pow = 1
+			for (j=2; j<=cols(a); j++) if (strtoreal(a[j]) < .) pow = strtoreal(a[j])
+			if ((nm == "nodeicov" | nm == "nodeocov" | nm == "diff") & !isdir) {
+				errprintf("%s is for directed networks\n", nm)
+				exit(198)
+			}
+			X = x * J(1, nn, 1)
+			if (nm == "nodecov") W = X + X'
+			else if (nm == "nodeicov") W = X'
+			else if (nm == "nodeocov") W = X
+			else if (nm == "absdiff") W = abs(X - X'):^pow
+			else if (nm == "diff") W = (X - X'):^pow
+			if (nm == "nodecov" | nm == "nodeicov" | nm == "nodeocov") M.addterm((nz ? 2 : 1), 1, nm + "." + form + "." + a[1], W)
+			else if (nm == "absdiff") M.addterm((nz ? 2 : 1), 1, "absdiff." + form + (pow == 1 ? "" : ergm_vd_num(pow)) + "." + a[1], W)
+			else if (nm == "diff") M.addterm((nz ? 2 : 1), 1, "diff." + form + (pow == 1 ? "" : ergm_vd_num(pow)) + ".t_h." + a[1], W)
+			else if (nm == "nodematch" | nm == "match") {
+				lev = uniqrows(x)'
+				if (anyof(strlower(a), "diff")) {
+					for (j=1; j<=cols(lev); j++) M.addterm((nz ? 2 : 1), 1, "nodematch." + form + "." + a[1] + "." + ergm_vd_num(lev[j]), (X :== lev[j]) :* (X' :== lev[j]))
+				}
+				else M.addterm((nz ? 2 : 1), 1, "nodematch." + form + "." + a[1], (X :== X'))
+			}
+			else {
+				lev = uniqrows(x)'
+				for (j=2; j<=cols(lev); j++) M.addterm((nz ? 2 : 1), 1, "nodefactor." + form + "." + a[1] + "." + ergm_vd_num(lev[j]), (X :== lev[j]) :+ (X' :== lev[j]))
+			}
+		}
+		else if (nm == "edgecov") {
+			if (cols(a) == 0) {
+				errprintf("edgecov() needs a network\n")
+				exit(198)
+			}
+			k = selectindex(ecnames :== a[1])
+			E = st_matrix("__vd_ec" + strofreal(k))
+			nz = any(strlower(a) :== "nonzero")
+			M.addterm((nz ? 2 : 1), 1, "edgecov." + (nz ? "nonzero" : "sum") + "." + a[1], E)
+		}
+		else if (nm == "sender" | nm == "receiver") {
+			if (!isdir) {
+				errprintf("%s is for directed networks\n", nm)
+				exit(198)
+			}
+			nz = any(strlower(a) :== "nonzero")
+			for (j=2; j<=nn; j++) {
+				W = J(nn, nn, 0)
+				if (nm == "sender") W[j, .] = J(1, nn, 1)
+				else W[., j] = J(nn, 1, 1)
+				M.addterm((nz ? 2 : 1), 1, nm + "." + (nz ? "nonzero" : "sum") + strofreal(j), W)
+			}
+		}
+		else {
+			errprintf("valued term %s is not available\n", t)
+			exit(198)
+		}
+	}
+	if (M.nt == 0) {
+		errprintf("the model has no terms\n")
+		exit(198)
+	}
+}
+
+
+real scalar ergm_vd_badcount(class ErgmVd scalar M)
+{
+	real scalar d, b
+	b = 0
+	for (d=1; d<=M.nd; d++) b = b + !M.insupport(M.Y[M.D[d,1], M.D[d,2]])
+	return(b)
+}
+
+real scalar ergm_vd_meany(class ErgmVd scalar M)
+{
+	real scalar d, s
+	s = 0
+	for (d=1; d<=M.nd; d++) s = s + M.Y[M.D[d,1], M.D[d,2]]
+	return(s / M.nd)
+}
+
+
+// coefficient names that are valid Stata matrix column names (letters, digits, underscore; at most 32 characters, no duplicates)
+string rowvector ergm_vd_cleannames(string rowvector nm)
+{
+	string rowvector out
+	string scalar t
+	real scalar i, k
+	out = nm
+	for (i=1; i<=cols(nm); i++) {
+		t = ustrregexra(nm[i], "[^A-Za-z0-9_]", "_")
+		if (regexm(substr(t, 1, 1), "[0-9]")) t = "_" + t
+		t = substr(t, 1, 32)
+		k = 1
+		while (i > 1 ? anyof(out[1..(i-1)], t) : 0) {
+			k++
+			t = substr(t, 1, 29) + "_" + strofreal(k)
+		}
+		out[i] = t
+	}
+	return(out)
+}
+
+end
+
 // ---- nwergm stergm (separable temporal ERGM, conditional MLE of the formation and persistence models; R tergm) ----
 mata:
 mata set matastrict off
@@ -16965,3 +17624,4 @@ real matrix ergm_st_put(real matrix A, real matrix B, real scalar k, real scalar
 }
 
 end
+
