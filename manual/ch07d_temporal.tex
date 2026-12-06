@@ -1,0 +1,33 @@
+\chapter{Samples of networks and networks over time}\label{ch:temporal}
+
+This chapter describes the commands for several networks: a sequence of networks over time (\texttt{nwergm temporal}, \texttt{nwergm stergm}), a sample of small networks with exact likelihood (\texttt{nwergm ergmito}), and a sample of networks or layers fitted with one model (\texttt{nwergm multi}).
+
+\section{Pooled temporal ERGM: \texttt{nwergm temporal}}\label{sec:temporal}
+
+\begin{lstlisting}
+nwergm temporal net1 net2 ... netT, terms [memory(autoregression|stability|innovation|loss) memlag(#)
+    delrecip delrlag(#) delrmutuality bootstrap(#) seed(#) level(#) nolog]
+\end{lstlisting}
+\texttt{nwergm temporal} follows R's \texttt{btergm} (version 1.11.1; \cite{leifeld2018}). Each network from the second on is modelled given its predecessor: the dyads of all time steps are pooled in one pseudolikelihood (a logistic regression of the dyads on the change statistics of the terms), and the standard errors and percentile intervals come from a bootstrap over the time steps. The temporal covariates of \texttt{btergm} are options: \opt{memory()} adds the lagged network as a dyadic covariate (stability, autoregression, innovation, loss) and \opt{delrecip} the delayed reciprocity term. A \texttt{@} in an option stands for the time step, so that \texttt{edgecov(x@)} uses the covariate network of each step. The coefficients equal \texttt{btergm}'s to six digits; the bootstrap errors are random, as in R. The fit has no likelihood, so \texttt{estat} is not available after it.
+
+\section{Separable temporal ERGM: \texttt{nwergm stergm}}\label{sec:stergm}
+
+\begin{lstlisting}
+nwergm stergm net1 net2 ... netT, form(terms) persist(terms) diss(terms) [level(#) seed(#) nolog fit options]
+\end{lstlisting}
+\texttt{nwergm stergm} fits the separable temporal ERGM of Krivitsky and Handcock \cite{krivitsky2014} by conditional maximum likelihood, as \texttt{tergm()} of the R package \texttt{tergm} (version 4.2.2) does with \texttt{estimate = "CMLE"}. Given the network at $t-1$, the network at $t$ is described by a formation model (the union of the two networks; only absent dyads can change) and a persistence model (the intersection; only present dyads can change). \opt{diss()} gives the persistence terms with reversed signs, as \texttt{Diss()} in R. The transitions are stacked into one block-diagonal network and the two models are fitted with the dyads that cannot change held fixed: models without dyad-dependent terms by logistic regression (exact, equal to \texttt{tergm}'s to five digits), models with dyad-dependent terms by Monte Carlo maximum likelihood (equal to R within the Monte Carlo error). Covariate networks enter through \texttt{edgecov()} inside the term lists, with \texttt{@} for the later time point. The coefficients carry the equations \texttt{Form}, \texttt{Persist} and \texttt{Diss}.
+
+\section{Exact likelihood for small networks: \texttt{nwergm ergmito}}\label{sec:ergmito}
+
+\begin{lstlisting}
+nwergm ergmito net1 [net2 ...], terms [level(#) maxit(#) nolog]
+\end{lstlisting}
+For networks of at most 22 dyads (for example up to 7 nodes undirected or 4 nodes directed) the likelihood of an ERGM can be evaluated exactly by enumerating all graphs of that size; this is the idea of the R package \texttt{ergmito} (\cite{vegayon2021}). \texttt{nwergm ergmito} maximises the exact log-likelihood of a sample of such networks with Newton's method; the standard errors are from the exact information matrix. Any term of \texttt{nwergm} that does not need the sampler can be used, including dyad-dependent terms, and no Monte Carlo is involved. The estimates equal those of \texttt{ergmito()} to the precision of its optimiser.
+
+\section{Samples of networks and layers: \texttt{nwergm multi}}\label{sec:multi}
+
+\begin{lstlisting}
+nwergm multi net1 net2 ..., terms [nterms(terms) lm(varlist) subset(condition) bynet edgecov(netlist)
+    layers lterms(layerterms) level(#) nolog fit options]
+\end{lstlisting}
+\texttt{nwergm multi} follows the R package \texttt{ergm.multi}. The networks are stacked into one block-diagonal network and a term is evaluated within each network, so the statistics are the sums over the networks (R's \texttt{Networks()}); the networks may have different sizes. \opt{nterms()} is R's \texttt{N()}: the terms are evaluated on each network and weighted by network-level covariates (\opt{lm()}), with \opt{subset()} restricting the networks and \opt{bynet} giving one coefficient set per network. With \opt{layers} the networks are layers on the same actors; \opt{lterms()} takes \texttt{L(terms, ls(logic))} (a term on the logical combination of the layers, with \texttt{!}, \texttt{\&}, \texttt{|} and parentheses), \texttt{mutualL()} and \texttt{CMBL()}. Coefficient names equal R's. The pseudolikelihood fits equal \texttt{ergm.multi}'s to five digits; Monte Carlo fits agree within the Monte Carlo error.
