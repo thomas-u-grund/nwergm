@@ -86,6 +86,10 @@ the bootstrap covariance from
 ({cmd:MCMLE.termination}), {opt mcmlestepl:ength(#)} and {opt mcmlestepm:argin(#)} ({cmd:MCMLE.steplength}, 1, and {cmd:MCMLE.steplength.margin}, 0.05; margin {cmd:.} switches the Hummel
 step length off), {opt mcmleeff:ectivesize(#)} ({cmd:MCMLE.effectiveSize}, 64),
 {opt mcmcburnin()}, {opt mcmcinterval()} and {opt mcmcsamplesize()} ({cmd:MCMLE.burnin}, {cmd:MCMLE.interval}, {cmd:MCMLE.samplesize}).
+{phang}
+{opt mcmlemet:ric(lognormal|logtaylor|median.likelihood|ef.likelihood|naive)} ({cmd:MCMLE.metric}, default lognormal) chooses the approximation of the log-likelihood that each MCMLE iteration maximises:
+the log-normal approximation has a closed-form step; the other metrics are maximised numerically with the same trust-region Newton method as R. They are not available for models with curved terms.
+{opt mcmledamp:ening} ({cmd:MCMLE.dampening}) with {opt mcmledampminess(#)} (20) and {opt mcmledamplevel(#)} (0.1) rejects steps of the logtaylor metric for which the effective sample size of the importance weights would fall below the minimum.
 With {cmd:confidence} (the default) the fit stops when a Hotelling-type test puts the estimating equations inside the tolerance region at the given confidence; as in R, its covariance is that of the
 multivariate autoregressive spectral density of the sample ({cmd:spectrum0.mvar()}) with n/inflation - 1 degrees of freedom, and the sample size is raised by up to {cmd:MCMLE.confidence.boost} (2)
 while the test is not passed.

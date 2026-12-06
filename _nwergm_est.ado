@@ -168,7 +168,7 @@ end
 capture program drop _nwergm_est_ctl
 program _nwergm_est_ctl
 	// passes the MCMLE control settings (control.ergm MCMLE.*) to the Mata fitting routine
-	syntax , termination(string) confidence(real) steplength(real) margin(real) effsize(real)
+	syntax , termination(string) confidence(real) steplength(real) margin(real) effsize(real) [metric(string) damp(integer 0) dampminess(real 20) damplevel(real 0.1)]
 	local tcode = cond("`termination'" == "confidence", 1, cond("`termination'" == "hummel", 2, cond("`termination'" == "hotelling", 3, 4)))
 	if `confidence' <= 0 | `confidence' >= 1 {
 		di "{err}option {bf:mcmleconfidence()} must be strictly between 0 and 1."
@@ -186,6 +186,20 @@ program _nwergm_est_ctl
 		local effsize .
 	}
 	mata: ergm_ctl = (`tcode', `confidence', `steplength', `margin', `effsize', 0.5, `adapt')
+	// R MCMLE.metric: lognormal (default), logtaylor, Median.Likelihood, EF.Likelihood, naive
+	local metric = lower("`metric'")
+	if "`metric'" == "" local metric "lognormal"
+	if "`metric'" == "likelihood" local metric "lognormal"
+	local mcode = cond("`metric'" == "lognormal", 1, cond("`metric'" == "logtaylor", 2, cond("`metric'" == "median.likelihood" | "`metric'" == "median", 3, cond("`metric'" == "ef.likelihood" | "`metric'" == "ef", 4, cond("`metric'" == "naive", 5, 0)))))
+	if `mcode' == 0 {
+		di "{err}option {bf:mcmlemetric()} takes lognormal, logtaylor, median.likelihood, ef.likelihood or naive."
+		exit 198
+	}
+	if `dampminess' < 1 | `damplevel' < 0 {
+		di "{err}mcmledampminess() must be at least 1 and mcmledamplevel() not negative."
+		exit 198
+	}
+	mata: ergm_ctl2 = (`mcode', `damp', `dampminess', `damplevel')
 end
 
 capture program drop _nwergm_est_cdstart

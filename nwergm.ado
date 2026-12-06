@@ -177,7 +177,7 @@ program _nwergm_fit, eclass
 		OFFSET(string) COEFLABEL(string) LOGSTAT(string) EXPSTAT(string) STRUCTURAL(string asis) OPERATORS(string asis) SUBMODEL(string) NOLOGLIK EXACTLL MCLL BRIDGESTEPS(integer 16) BRIDGESAMPLESIZE(integer 0) BRIDGEINTERVAL(integer 0) ///
 		INIT(string) MPLETYPE(string) MPLECHECK(string) MPLECOVariance(string) ESTimate(string) MAINMETHOD(string) ///
 		MCMLETERMination(string) MCMLECONFidence(real 0.99) MCMLESTEPLength(real 1) MCMLESTEPMargin(real 0.05) ///
-		MCMLEEFFectivesize(real -1) CDNSteps(integer 8) CDSAMPLEsize(integer 0) SABURNin(integer 16384) SAINTERval(integer 1024) SAPHASE3(integer 1000) SAGAIN(real 0.1) SANSUB(integer 4) ///
+		MCMLEEFFectivesize(real -1) MCMLEMETric(string) MCMLEDAMPening MCMLEDAMPMINess(real 20) MCMLEDAMPLevel(real 0.1) CDNSteps(integer 8) CDSAMPLEsize(integer 0) SABURNin(integer 16384) SAINTERval(integer 1024) SAPHASE3(integer 1000) SAGAIN(real 0.1) SANSUB(integer 4) ///
 		CONSTRAINTS(string asis) OBSCONSTRAINTS(string asis) MCMCMAXEDGES(integer 0) MCMCPROP(string asis) ///
 		EGOTARGET(string) EGONAMES(string) EGOVT(string) EGOSHIFT(real 0) BTDESIGN(string) TARGETstats(string) SAN(string) SANSTEPS(integer 200000) SANTAU(real 1) GODfather(string) ERGMITOENUM(string) * ]
 	// the target statistics of an egocentric fit (nwergm ego) must not outlive a refused call
@@ -2866,8 +2866,12 @@ program _nwergm_fit, eclass
 			mata: __nwergm_last_M.obs_active = 1
 		}
 
+		if `"`mcmlemetric'"' != "" & !inlist(lower(`"`mcmlemetric'"'), "lognormal", "likelihood") & `__ergm_curved' {
+			di as err "{p 0 0 2}mcmlemetric() other than lognormal is not available for models with curved terms{p_end}"
+			exit 198
+		}
 		_nwergm_est ctl, termination(`mcmletermination') confidence(`mcmleconfidence') steplength(`mcmlesteplength') ///
-			margin(`mcmlestepmargin') effsize(`mcmleeffectivesize')
+			margin(`mcmlestepmargin') effsize(`mcmleeffectivesize') metric(`mcmlemetric') damp(`=("`mcmledampening'" != "")') dampminess(`mcmledampminess') damplevel(`mcmledamplevel')
 		// R: the MCMLE sample size is chosen adaptively (MCMLE.effectiveSize = 64, base size max(256, 32 * parameters)) unless
 		// mcmleeffectivesize(0) asks for fixed-size samples; the fixed-size default is 3000 draws. The constrained (missing
 		// data), contrastive-divergence and stochastic-approximation fits keep their own fixed sizes.

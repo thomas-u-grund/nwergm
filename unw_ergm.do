@@ -12705,7 +12705,7 @@ struct ErgmMCMLEFit scalar ErgmMCMLE(class ErgmModel scalar M, class ErgmGraph s
 	real rowvector estprev, vidx2
 	real colvector d2ni, yw
 	real matrix Vm, Vmi, Wc, Dv
-	external real rowvector ergm_ctl
+	external real rowvector ergm_ctl, ergm_ctl2
 
 	// control.ergm()-style settings supplied by nwergm: (termination 1=confidence 2=Hummel 3=Hotelling 4=none,
 	// MCMLE.confidence, MCMLE.steplength, MCMLE.steplength.margin (. = NULL), MCMLE.effectiveSize (. = default), MCMLE.conv.min.pval)
@@ -13028,6 +13028,7 @@ struct ErgmMCMLEFit scalar ErgmMCMLE(class ErgmModel scalar M, class ErgmGraph s
 
 		Vtestinv = invsym(Vtest)
 		delta = -Dtestbar * Vtestinv
+		if (cols(ergm_ctl2) == 4) if (ergm_ctl2[1] > 1 & !is_curved) delta = ergm_metric_step(Dtest, ergm_ctl2[1], ergm_ctl2[2], ergm_ctl2[3], ergm_ctl2[4])
 
 		// Hummel/Hunter/Handcock (2012) steplength (see
 		// `ergm_hummel_steplength()''s own header) - computed on
@@ -16766,6 +16767,162 @@ void ergmito_gh(real rowvector th, real matrix O, pointer(real matrix) rowvector
 		g = g + O[i, .] - m
 		H = H + C
 	}
+}
+
+end
+
+mata:
+mata set matastrict off
+
+// MCMLE.metric (R ergm.estimate): the approximate log-likelihood that is maximised over the step e = eta - eta0 from a sample D of
+// statistics minus the observed statistics. metric: 2 logtaylor, 3 Median.Likelihood, 4 EF.Likelihood, 5 naive (importance sampling);
+// the log-normal metric has the closed form -Dbar * V^-1 and is not handled here. damp, miness, level: MCMLE.dampening, .min.ess and .level
+// (effective of the logtaylor metric only, as in R). R maximises with trust() on the importance-sampling gradient and Hessian; a trust-region
+// Newton iteration with the same gradient and Hessian is used (initial radius 1, largest 100)
+real scalar ergm_metric_obj(real rowvector e, real matrix D, real scalar metric, real scalar damp, real scalar miness, real scalar level)
+{
+	real colvector base, w, c
+	real scalar n, mb, vb, ess, sd, md
+	n = rows(D)
+	base = D * e'
+	if (any(base :>= .)) return(.)
+	if (metric == 2) {
+		if (damp) {
+			w = exp(D * (e * (1 + level))')
+			ess = ceil(sum(w)^2 / sum(w:^2))
+			if (ess < . & ess < miness) return(-1e300)
+		}
+		mb = sum(base) / n
+		vb = sum(base:^2) / n - mb^2
+		return(-(mb + vb/2 + sum((base :- mb):^3) / n / 6))
+	}
+	if (metric == 3) {
+		c = sort(base, 1)
+		mb = (rows(c) == 2*trunc(rows(c)/2) ? (c[rows(c)/2] + c[rows(c)/2+1]) / 2 : c[(rows(c)+1)/2])
+		c = sort(abs(base :- mb), 1)
+		md = (rows(c) == 2*trunc(rows(c)/2) ? (c[rows(c)/2] + c[rows(c)/2+1]) / 2 : c[(rows(c)+1)/2])
+		sd = 1.4826 * md
+		return(-(mb + 0.5 * sd^2))
+	}
+	// importance sampling / EF.Likelihood: -log mean exp(base)
+	mb = max(base)
+	return(-(mb + ln(sum(exp(base :- mb)) / n)))
+}
+
+real rowvector ergm_metric_step(real matrix D, real scalar metric, real scalar damp, real scalar miness, real scalar level)
+{
+	// port of trust::trust(objfun, parinit = 0, rinit = 1, rmax = 100, minimize = FALSE), the optimiser of R's ergm.estimate: the objective is the
+	// metric's, the gradient and Hessian are those of the importance-sampling likelihood
+	real rowvector e, et
+	real colvector w, gq, ptry, wtry, p0
+	real matrix B, C, V
+	real rowvector lam, g, gs
+	real scalar it, r, f, ftry, preddiff, rho, mx, accept, isnewton, lmin, C1, C2, C3, bdn, bup, bm, k, d, fb, tfterm
+	real colvector base, beta
+	real scalar iter
+	d = cols(D)
+	e = J(1, d, 0)
+	r = 1
+	tfterm = sqrt(2.220446049250313e-16)
+	f = -ergm_metric_obj(e, D, metric, damp, miness, level)
+	accept = 1
+	for (iter=1; iter<=100; iter++) {
+		if (accept) {
+			base = D * e'
+			mx = max(base)
+			w = exp(base :- mx)
+			w = w / sum(w)
+			gs = w' * D
+			g = gs
+			C = cross(D :- gs, w, D :- gs)
+			B = C
+			symeigensystem(B, V, lam)
+			gq = V' * g'
+		}
+		isnewton = 0
+		if (all(lam :> 0)) {
+			ptry = -V * (gq :/ lam')
+			if (sqrt(sum(ptry:^2)) <= r) isnewton = 1
+		}
+		if (!isnewton) {
+			lmin = min(lam)
+			beta = lam' :- lmin
+			C1 = 0
+			C2 = 0
+			for (k=1; k<=d; k++) {
+				if (beta[k] == 0) C2 = C2 + gq[k]^2
+				else C1 = C1 + (gq[k] / beta[k])^2
+			}
+			C3 = sum(gq:^2)
+			if (C2 > 0 | C1 > r^2) {
+				bdn = sqrt(C2) / r
+				bup = sqrt(C3) / r
+				if (ergm_trust_fred(bup, gq, beta, C1, C2, r) <= 0) bm = bup
+				else if (ergm_trust_fred(bdn, gq, beta, C1, C2, r) >= 0) bm = bdn
+				else {
+					// root of fred on (bdn, bup): bisection
+					k = bdn
+					fb = bup
+					for (it=1; it<=200; it++) {
+						bm = (k + fb) / 2
+						if (ergm_trust_fred(bm, gq, beta, C1, C2, r) > 0) k = bm
+						else fb = bm
+						if (fb - k < 1e-14 * (1 + fb)) break
+					}
+					bm = (k + fb) / 2
+				}
+				wtry = gq :/ (beta :+ bm)
+				ptry = -V * wtry
+			}
+			else {
+				wtry = J(d, 1, 0)
+				for (k=1; k<=d; k++) if (beta[k] != 0) wtry[k] = gq[k] / beta[k]
+				ptry = -V * wtry
+				if (r^2 - sum(ptry:^2) > 0) {
+					for (k=1; k<=d; k++) if (beta[k] == 0) break
+					ptry = ptry + sqrt(r^2 - sum(ptry:^2)) * V[., k]
+				}
+			}
+		}
+		preddiff = sum(ptry :* (g' + B * ptry / 2))
+		et = e + ptry'
+		ftry = ergm_metric_obj(et, D, metric, damp, miness, level)
+		if (ftry < .) ftry = -ftry
+		else ftry = .
+		if (ftry < .) {
+			if (ftry > 1e299) {
+				rho = -1e300
+				ftry = .
+			}
+			else rho = (ftry - f) / preddiff
+		}
+		else rho = -1e300
+		if (ftry < . & (abs(ftry - f) < tfterm | abs(preddiff) < tfterm)) {
+			if (ftry < f) e = et
+			break
+		}
+		if (rho < 0.25) {
+			accept = 0
+			r = r / 4
+		}
+		else {
+			accept = 1
+			e = et
+			f = ftry
+			if (rho > 0.75 & !isnewton) r = min((2*r, 100))
+		}
+		if (r < 1e-12) break
+	}
+	return(e)
+}
+
+real scalar ergm_trust_fred(real scalar beep, real colvector gq, real colvector beta, real scalar C1, real scalar C2, real scalar r)
+{
+	if (beep == 0) {
+		if (C2 > 0) return(-1/r)
+		return(sqrt(1/C1) - 1/r)
+	}
+	return(sqrt(1 / sum((gq :/ (beta :+ beep)):^2)) - 1/r)
 }
 
 end
