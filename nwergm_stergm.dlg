@@ -26,10 +26,10 @@ BEGIN
   TEXT      tx_h_diss 215 159 760 ., label("terms of the dissolution model (signs reversed)")
   TEXT      tx_cross 10 182 200 ., label("cross()")
   EDIT      ed_cross 215 180 560 ., option(cross) nomem
-  TEXT      tx_h_cross 215 201 760 ., label("terms evaluated on the network at t (R Cross())")
+  TEXT      tx_h_cross 215 201 760 ., label("terms evaluated on the network at t (R Cross()); edgecov(), hamming() allowed")
   TEXT      tx_change 10 224 200 ., label("change()")
   EDIT      ed_change 215 222 560 ., option(change) nomem
-  TEXT      tx_h_change 215 243 760 ., label("terms evaluated on the network of changed dyads (R Change())")
+  TEXT      tx_h_change 215 243 760 ., label("terms evaluated on the network of changed dyads (R Change()); edgecov(), hamming() allowed")
   TEXT      tx_terms 10 266 200 ., label("other options")
   EDIT      ed_terms 215 264 560 ., nomem
   TEXT      tx_h_terms 215 285 760 ., label("other nwergm options, e.g. method(mple) mcmcsamplesize(20000)")

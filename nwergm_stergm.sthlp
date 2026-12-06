@@ -68,10 +68,15 @@ cross-section, {cmd:Cross()} in R), {opt change()} terms are statistics of the n
 in R). Their statistics depend on the formation and the persistence dyads together, so with {opt cross()} or {opt change()} all coefficients, those of
 {opt form()}, {opt persist()} and {opt diss()} too, are estimated in one model for the network at {it:t} given the network at {it:t}-1, in which every dyad can change; the
 covariance matrix is then not block diagonal. Write the terms so that the model is identified: {cmd:cross(edges)} next to {cmd:form(edges)} and
-{cmd:persist(edges)}, for example, repeats the information of the two (R reports a missing coefficient). The equations of the coefficient vector are {cmd:Form}, {cmd:Persist},
+{cmd:persist(edges)}, for example, repeats the information of the two: the coefficient of a model without dyad-dependent terms is reported as omitted (R: {cmd:NA}), and a Monte Carlo fit prints a
+note, as R warns of the linear dependence. The same holds for {cmd:change(edges)} next to {cmd:form(edges)} and {cmd:persist(edges)}, and for the other terms that add up over the ties
+({cmd:nodecov()}, {cmd:nodematch()}, {cmd:edgecov()}, ...). The equations of the coefficient vector are {cmd:Form}, {cmd:Persist},
 {cmd:Diss}, {cmd:Cross} and {cmd:Change}. A model whose terms are dyad-independent is fitted by logistic regression (the exact conditional maximum likelihood, equal to
 {cmd:tergm()} to the printed digits, including the log-likelihood in {cmd:e(ll)}); a model with dyad-dependent terms ({cmd:cross(triangle)}, {cmd:change(mutual)}, ...) by Monte
-Carlo maximum likelihood over the networks at {it:t}. Dyadic covariates ({cmd:edgecov()}) are not available in the term lists of a model with {opt cross()} or {opt change()}.
+Carlo maximum likelihood over the networks at {it:t}. Dyadic covariates ({cmd:edgecov()}, {cmd:dyadcov()}, {cmd:hamming()}) may be used in all term lists, also those of {opt cross()} (the covariate
+applies to the network at {it:t}) and {opt change()}
+(it applies to the network of the changed dyads), with {cmd:@} for the position of the network as in the other lists. Terms that are written in the {opt structural()} option of {help nwergm}
+({cmd:twopath}, {cmd:transitive}, {cmd:cycle()}, ...) go into the term lists as {cmd:structural(}{it:terms}{cmd:)}, for example {cmd:cross(structural(twopath))}; the option {opt structural()} itself is not allowed.
 
 {pstd}
 The networks must have the same nodes in the same order, the same direction, no missing dyads, and be one-mode. Nodal covariates are variables of the data in
@@ -127,6 +132,9 @@ available.
 
 {pstd}A statistic of the change network (R: {cmd:Change(~nodematch("group"))}){p_end}
 {phang2}{cmd:. nwergm stergm y1 y2 y3 y4 y5, form(edges) persist(edges) change(nodematch(group)) nolog}{p_end}
+
+{pstd}A dyadic covariate network {cmd:dist} acting on the network at {it:t} (R: {cmd:Cross(~edgecov(dist))}) and the Hamming distance to the first network in the change network{p_end}
+{phang2}{cmd:. nwergm stergm y1 y2 y3 y4 y5, form(edges) persist(edges) cross(edgecov(dist)) change(hamming(y1)) nolog}{p_end}
 
 {pstd}A dyad-dependent term of the network at {it:t} (Monte Carlo fit){p_end}
 {phang2}{cmd:. nwergm stergm y1 y2 y3 y4 y5, form(edges) persist(edges) cross(triangle) seed(1) nolog}{p_end}
