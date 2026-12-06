@@ -16927,6 +16927,9 @@ real scalar ergm_trust_fred(real scalar beep, real colvector gq, real colvector 
 
 end
 
+mata:
+mata set matastrict off
+
 // nwergm valued: ERGMs for networks with valued ties (R ergm with response=, ergm.count). A model is a list of terms; a term is
 // either separable (sum over dyads of C[i,j]*g(y[i,j]) with a fixed weight matrix C) or one of the non-separable terms below.
 // separable kinds (g):   1 y^pow   2 y != 0   3 y >= t   4 y <= t   5 y > t   6 y < t   7 |y-v| <= tol   8 interval   9 log(y!)   10 log(y!)+log((t-y)!)
