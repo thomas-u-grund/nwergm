@@ -85,7 +85,8 @@ the bootstrap covariance from
 {opt mcmleiterations(#)} ({cmd:MCMLE.maxit}, default 60), {opt mcmleconf:idence(#)} ({cmd:MCMLE.confidence}, 0.99), {opt mcmleterm:ination(confidence|hummel|hotelling|none)}
 ({cmd:MCMLE.termination}), {opt mcmlestepl:ength(#)} and {opt mcmlestepm:argin(#)} ({cmd:MCMLE.steplength}, 1, and {cmd:MCMLE.steplength.margin}, 0.05; margin {cmd:.} switches the Hummel
 step length off), {opt mcmleeff:ectivesize(#)} ({cmd:MCMLE.effectiveSize}, 64),
-{opt mcmcburnin()}, {opt mcmcinterval()} and {opt mcmcsamplesize()} ({cmd:MCMLE.burnin}, {cmd:MCMLE.interval}, {cmd:MCMLE.samplesize}).
+{opt mcmcburnin()}, {opt mcmcinterval()} and {opt mcmcsamplesize()} ({cmd:MCMLE.burnin}, {cmd:MCMLE.interval}, {cmd:MCMLE.samplesize}).{p_end}
+
 {phang}
 {opt mcmlemet:ric(lognormal|logtaylor|median.likelihood|ef.likelihood|naive)} ({cmd:MCMLE.metric}, default lognormal) chooses the approximation of the log-likelihood that each MCMLE iteration maximises:
 the log-normal approximation has a closed-form step; the other metrics are maximised numerically with the same trust-region Newton method as R. They are not available for models with curved terms.
