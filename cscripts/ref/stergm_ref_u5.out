@@ -1,0 +1,10 @@
+Evaluating the predictor and response matrix.
+Maximizing the pseudolikelihood.
+Finished MPLE.
+Evaluating log-likelihood at the estimate. 
+== U5 Form edges edgecov; Persist edges edgecov 
+                      Estimate Std. Error
+Form(1)~edges         -2.43098    0.11788
+Form(1)~edgecov.Cm     0.13334    0.16752
+Persist(1)~edges       1.00997    0.15618
+Persist(1)~edgecov.Cm -0.12846    0.21448

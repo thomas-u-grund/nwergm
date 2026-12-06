@@ -15,6 +15,10 @@ program define nwergm_estat, rclass
 		di as err "{p 0 0 2}{bf:estat} is not available after {bf:nwergm temporal}: the fit is a pooled pseudolikelihood with a bootstrap over the time steps and has no simulated sample, likelihood or goodness-of-fit target{p_end}"
 		exit 498
 	}
+	if "`e(estimate)'" == "Stergm" {
+		di as err "{p 0 0 2}{bf:estat} is not available after {bf:nwergm stergm}: the two models were fitted on stacked transition networks; fit one of them with {bf:nwergm} on a single transition to use {bf:estat}{p_end}"
+		exit 498
+	}
 	if "`subcmd'" == "mcmcdiag" & "`e(method)'" == "bayes" {
 		nwergm_estat_bayesdiag `rest'
 		return add

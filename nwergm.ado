@@ -108,6 +108,12 @@ program _nwergm_run, eclass
 		capture noisily _nwergm_temporal `0'
 		exit _rc
 	}
+	// nwergm stergm net1 net2 ..., form(terms) persist(terms) diss(terms): separable temporal ERGM (R tergm, CMLE)
+	if `"`__ergm_t1'"' == "stergm" & regexm(`"`0'"', "^stergm[ ]+[^, ]+[ ]+[^, ]+") {
+		gettoken __ergm_sub 0 : 0, parse(" ,")
+		capture noisily _nwergm_stergm `0'
+		exit _rc
+	}
 	if `"`__ergm_t1'"' == "ergmito" & regexm(`"`0'"', "^ergmito[ ]+[^, ]+") {
 		gettoken __ergm_sub 0 : 0, parse(" ,")
 		capture noisily _nwergm_ergmito `0'
@@ -2122,7 +2128,7 @@ program _nwergm_fit, eclass
 	// the log-likelihood of an MCMLE fit of a model without dyad-dependent terms (and of a directed model with mutual) is
 	// evaluated exactly, unless mcll asks for the Monte Carlo (bridge sampling) value
 	local __exauto 0
-	if "`exactll'" == "" & "`method'" == "mcmle" & "`mcll'" == "" & "`nologlik'" == "" & !`__ego' & `__exkind' < 2 & !`__con_active' & !`__obs_info' {
+	if "`exactll'" == "" & "`method'" == "mcmle" & "`mcll'" == "" & "`nologlik'" == "" & !`__ego' & `__exkind' < 2 & !`__con_active' & !`__obs_info' & "`freedyads'`blockdiag'" == "" {
 		if `__exkind' == 0 | `__ergm_nmiss' == 0 local __exauto 1
 	}
 	if "`mcll'" != "" & "`method'" != "mcmle" {
@@ -4844,6 +4850,10 @@ program _nwergm_replay
 		_nwergm_edisplay, `options'
 		exit
 	}
+	if "`e(estimate)'" == "Stergm" {
+		_nwergm_sdisplay, `options'
+		exit
+	}
 	local m = cond("`e(method)'" == "mple", "MPLE", cond("`e(estimate)'" == "CD", "CD", cond("`e(estimate)'" == "SA", "SA", "MCMLE")))
 	nwergm_display "`e(depvar)'" "`=e(nodes)'" "`e(directed)'" "`m'" "`=e(converged)'" "`=e(mcmle_iterations)'" "`=e(mcmc_samplesize)'" "`options'"
 	if "`e(ll)'" != "" & "`e(ll_method)'" != "" {
@@ -5753,4 +5763,347 @@ program _nwergm_edisplay
 	di
 	_coef_table, level(`level') `options'
 	if e(converged) != 1 di as err "The Newton iterations did not converge (" e(iterations) " iterations); the likelihood may have no finite maximum."
+end
+
+// ---- nwergm stergm: separable temporal ERGM, conditional MLE (R: tergm with estimate = "CMLE") ----
+// The transitions of the series are stacked as the blocks of one block-diagonal network. The formation model is an ERGM for the
+// formation network (the union of the networks at t-1 and t) in which only the dyads without a tie at t-1 vary; the persistence model
+// is an ERGM for the persistence network (the intersection) in which only the dyads with a tie at t-1 vary. The two models share no
+// parameters, so they are fitted one after the other (nwergm with freedyads()) and put together. A Diss() model is the persistence
+// model with the signs of its coefficients reversed.
+capture program drop _nwergm_stergm
+program _nwergm_stergm, eclass
+	version 14
+	syntax anything(name=nets) [, FORM(string asis) PERSist(string asis) DISS(string asis) Level(cilevel) NOLOG SEED(string) * ]
+	nwunab __nets : `nets', min(2)
+	local T : word count `__nets'
+	local K = `T' - 1
+	if `"`form'`persist'`diss'"' == "" {
+		di as err "{p 0 0 2}nwergm stergm needs form(), persist() or diss() with the terms of the model{p_end}"
+		exit 198
+	}
+	foreach __bad in cross change {
+		if regexm(`"`options'"', "(^|[ ,])`__bad'[ ]*\(") {
+			di as err "{p 0 0 2}option {bf:`__bad'()} is not available: nwergm stergm fits the separable model (form(), persist() and diss() terms){p_end}"
+			exit 198
+		}
+	}
+	foreach __bad in constraints obsconstraints freedyads blockdiag btdesign godfather offset {
+		if regexm(`"`options'"', "(^|[ ,])`__bad'[ ]*\(") {
+			di as err "{p 0 0 2}option {bf:`__bad'()} cannot be used with nwergm stergm{p_end}"
+			exit 198
+		}
+	}
+	local __n1 : word 1 of `__nets'
+	_nwsyntax `__n1', max(1)
+	local __nn `nodes'
+	local __dir `directed'
+	if "`is2mode'" == "true" {
+		di as err "{p 0 0 2}nwergm stergm is for one-mode networks{p_end}"
+		exit 198
+	}
+	foreach __x of local __nets {
+		_nwsyntax `__x', max(1)
+		if `nodes' != `__nn' | "`directed'" != "`__dir'" {
+			di as err "{p 0 0 2}the networks of a stergm fit must have the same nodes and the same direction; {bf:`__x'} does not{p_end}"
+			exit 198
+		}
+	}
+	if "`__dir'" == "true" local __dirword directed
+	else local __dirword undirected
+	if "`seed'" != "" set seed `seed'
+	local __stn = `__nn'
+	// the dyadic covariates of the three term lists: one stacked network per distinct covariate (an @ is the number of the current network)
+	local __tmpnets ""
+	local __blocks form persist diss
+	local __ecmap ""
+	local __ecnames ""
+	foreach __b of local __blocks {
+		local __s `"``__b''"'
+		local __tail ""
+		while regexm(`"`__s'"', "^(.*)edgecov[ ]*\(([^)]*)\)(.*)$") {
+			local __pre = regexs(1)
+			local __tl = regexs(2)
+			local __post = regexs(3)
+			local __ecs ""
+			foreach __t of local __tl {
+				local __f = 0
+				foreach __m of local __ecmap {
+					gettoken __mk __mv : __m, parse("=")
+					if "`__mk'" == "`__t'" {
+						local __ecs `__ecs' `=substr("`__mv'", 2, .)'
+						local __f = 1
+					}
+				}
+				if !`__f' {
+					local __sn "__nwst_ec`=wordcount("`__ecmap'") + 1'"
+					local __ecmap `__ecmap' `__t'=`__sn'
+					local __ecnames `__ecnames' `__sn'
+					local __ecs `__ecs' `__sn'
+					mata: __`__sn' = J(0, 0, .)
+					forvalues __k = 1/`K' {
+						local __r = `__k' + 1
+						local __tt = subinstr("`__t'", "@", "`__r'", .)
+						capture quietly nwtomata `__tt', mat(__nwst_C)
+						if _rc {
+							di as err "{p 0 0 2}the covariate network {bf:`__tt'} (edgecov() in the stergm terms) does not exist{p_end}"
+							exit 111
+						}
+						mata: __`__sn' = ergm_st_put(__`__sn', __nwst_C, `__k', `K')
+					}
+					capture mata: mata drop __nwst_C
+				}
+			}
+			local __tail `"edgecov(`__ecs')`__post'`__tail'"'
+			local __s `"`__pre'"'
+		}
+		local __new `"`__s'`__tail'"'
+		local __t_`__b' `"`__new'"'
+	}
+	_nwergm_hold save
+	preserve
+	local __rc 0
+	capture noisily {
+		// stacked networks of the transitions
+		mata: __nwst_A1 = J(0, 0, .); __nwst_A2 = J(0, 0, .); __nwst_A3 = J(0, 0, .); __nwst_A4 = J(0, 0, .)
+		forvalues __k = 1/`K' {
+			local __p : word `__k' of `__nets'
+			local __c : word `=`__k' + 1' of `__nets'
+			quietly nwtomata `__p', mat(__nwst_P)
+			quietly nwtomata `__c', mat(__nwst_Cu)
+			mata: st_local("__miss", strofreal(ergm_st_nmiss(__nwst_P) + ergm_st_nmiss(__nwst_Cu)))
+			if `__miss' {
+				di as err "{p 0 0 2}the networks of a stergm fit must not have missing dyads{p_end}"
+				exit 198
+			}
+			mata: __nwst_A1 = ergm_st_put(__nwst_A1, ergm_st_derive(__nwst_P, __nwst_Cu, "plus"), `__k', `K')
+			mata: __nwst_A2 = ergm_st_put(__nwst_A2, ergm_st_derive(__nwst_P, __nwst_Cu, "free0"), `__k', `K')
+			mata: __nwst_A3 = ergm_st_put(__nwst_A3, ergm_st_derive(__nwst_P, __nwst_Cu, "minus"), `__k', `K')
+			mata: __nwst_A4 = ergm_st_put(__nwst_A4, ergm_st_derive(__nwst_P, __nwst_Cu, "free1"), `__k', `K')
+		}
+		mata: mata drop __nwst_P __nwst_Cu
+		// the node variables repeat in every block
+		quietly keep in 1/`__nn'
+		if `K' > 1 {
+			tempvar __o
+			quietly generate long `__o' = _n
+			quietly expand `K'
+			tempvar __bk
+			quietly bysort `__o': generate long `__bk' = _n
+			quietly sort `__bk' `__o'
+			capture drop _nwnode
+			quietly generate str12 _nwnode = "n" + string(_n)
+		}
+		local __i = 0
+		foreach __nm in plus free0 minus free1 {
+			local ++__i
+			mata: st_matrix("__nwst_M", __nwst_A`__i')
+			quietly nwset, mat(__nwst_M) `__dirword' name(__nwst_`__nm') nooutput
+			local __tmpnets `__tmpnets' __nwst_`__nm'
+		}
+		mata: mata drop __nwst_A1 __nwst_A2 __nwst_A3 __nwst_A4
+		foreach __sn of local __ecnames {
+			mata: st_matrix("__nwst_M", __`__sn')
+			quietly nwset, mat(__nwst_M) `__dirword' name(`__sn') nooutput
+			local __tmpnets `__tmpnets' `__sn'
+			mata: mata drop __`__sn'
+		}
+	}
+	local __rc = _rc
+	if `__rc' {
+		foreach __x of local __tmpnets {
+			capture nwdrop `__x'
+		}
+		restore
+		_nwergm_hold restore
+		exit `__rc'
+	}
+	local __ndiss_n 0
+	if `"`diss'"' != "" {
+		if `"`__t_persist'"' != "" {
+			global NWERGM_BT_NAMES ""
+			capture quietly nwergm __nwst_minus, `__t_persist' freedyads(__nwst_free1) `options' method(mple) btdesign(__nwst_D0)
+			local __rc = _rc
+			capture mata: mata drop __nwst_D0
+			if !`__rc' local __npers : word count $NWERGM_BT_NAMES
+		}
+		else local __npers 0
+		if !`__rc' {
+			global NWERGM_BT_NAMES ""
+			capture quietly nwergm __nwst_minus, `__t_persist' `__t_diss' freedyads(__nwst_free1) `options' method(mple) btdesign(__nwst_D0)
+			local __rc = _rc
+			capture mata: mata drop __nwst_D0
+			if !`__rc' local __ndiss_n = `: word count $NWERGM_BT_NAMES' - `__npers'
+		}
+		if `__rc' {
+			foreach __x of local __tmpnets {
+				capture nwdrop `__x'
+			}
+			restore
+			_nwergm_hold restore
+			exit `__rc'
+		}
+	}
+	tempname bF VF bP VP
+	local __Nf 0
+	local __Np 0
+	local __names ""
+	local __eqs ""
+	local __sign ""
+	local __meth_form ""
+	local __meth_pers ""
+	local __llsum 0
+	local __llok 1
+	local __dfsum 0
+	local __conv 1
+	local __done 0
+	foreach __pass in form persist {
+		if "`__pass'" == "form" {
+			local __terms `"`__t_form'"'
+			local __sg 1
+			local __net __nwst_plus
+			local __free __nwst_free0
+		}
+		else {
+			local __terms `"`__t_persist' `__t_diss'"'
+			local __net __nwst_minus
+			local __free __nwst_free1
+		}
+		if `"`=strtrim(`"`__terms'"')'"' == "" continue
+		if "`nolog'" == "" di as txt "  fitting the `__pass' model ..."
+		capture quietly nwergm `__net', `__terms' freedyads(`__free') `options'
+		if _rc {
+			local __rc = _rc
+			capture noisily nwergm `__net', `__terms' freedyads(`__free') `options'
+
+			continue, break
+		}
+		tempname b_`__pass' V_`__pass'
+		matrix `b_`__pass'' = e(b)
+		matrix `V_`__pass'' = e(V)
+		local __nm_`__pass' : colnames e(b)
+		local __N_`__pass' = e(N)
+		local __m_`__pass' "`e(method)'"
+		local __cv_`__pass' = e(converged)
+		if "`e(ll)'" == "" local __llok 0
+		else {
+			local __llsum = `__llsum' + e(ll)
+			local __dfsum = `__dfsum' + e(df_m)
+		}
+		local __done = `__done' + 1
+	}
+	foreach __x of local __tmpnets {
+		capture nwdrop `__x'
+	}
+	restore
+	if `__rc' {
+		_nwergm_hold restore
+		exit `__rc'
+	}
+	_nwergm_hold drop
+	// the dyadic covariates are named by their network, not by the stacked network
+	foreach __m of local __ecmap {
+		gettoken __mk __mv : __m, parse("=")
+		local __mv = substr("`__mv'", 2, .)
+		local __mk = subinstr("`__mk'", "@", "", .)
+		local __nm_form = subinstr("`__nm_form'", "`__mv'", "`__mk'", .)
+		local __nm_persist = subinstr("`__nm_persist'", "`__mv'", "`__mk'", .)
+	}
+	// combined estimates
+	local pf = 0
+	local pp = 0
+	if `"`__t_form'"' != "" local pf : word count `__nm_form'
+	if `"`__t_persist'`__t_diss'"' != "" local pp : word count `__nm_persist'
+	local p = `pf' + `pp'
+	tempname b V
+	matrix `b' = J(1, `p', 0)
+	matrix `V' = J(`p', `p', 0)
+	if `pf' {
+		matrix `b'[1, 1] = `b_form'
+		matrix `V'[1, 1] = `V_form'
+	}
+	local __cn ""
+	local __ce ""
+	foreach __x of local __nm_form {
+		local __cn `__cn' `__x'
+		local __ce `__ce' Form
+	}
+	if `pp' {
+		// the diss() terms are the last ones of the persistence model: their count is that of coefficients added by diss()
+		local __ndiss = `__ndiss_n'
+		tempname sg
+		matrix `sg' = J(1, `pp', 1)
+		local __first = `pp' - `__ndiss' + 1
+		forvalues __j = `__first'/`pp' {
+			matrix `sg'[1, `__j'] = -1
+		}
+		local __j = 0
+		foreach __x of local __nm_persist {
+			local ++__j
+			local __cn `__cn' `__x'
+			local __ce `__ce' `=cond(`__j' >= `__first', "Diss", "Persist")'
+			matrix `b'[1, `pf' + `__j'] = `b_persist'[1, `__j'] * `sg'[1, `__j']
+			forvalues __l = 1/`pp' {
+				matrix `V'[`pf' + `__j', `pf' + `__l'] = `V_persist'[`__j', `__l'] * `sg'[1, `__j'] * `sg'[1, `__l']
+			}
+		}
+	}
+	matrix colnames `b' = `__cn'
+	matrix colnames `V' = `__cn'
+	matrix rownames `V' = `__cn'
+	local __eqn ""
+	local __j = 0
+	foreach __x of local __cn {
+		local ++__j
+		local __e : word `__j' of `__ce'
+		local __eqn `__eqn' `__e'
+	}
+	matrix coleq `b' = `__eqn'
+	matrix coleq `V' = `__eqn'
+	matrix roweq `V' = `__eqn'
+	local __Nt = 0
+	if `pf' local __Nt = `__Nt' + `__N_form'
+	if `pp' local __Nt = `__Nt' + `__N_persist'
+	ereturn post `b' `V', obs(`__Nt') properties("b V")
+	ereturn scalar T = `K'
+	ereturn scalar level = `level'
+	ereturn scalar nodes = `__nn'
+	ereturn scalar converged = 1
+	if `pf' {
+		ereturn scalar N_form = `__N_form'
+		ereturn local method_form "`__m_form'"
+		if `__cv_form' == 0 ereturn scalar converged = 0
+	}
+	if `pp' {
+		ereturn scalar N_persist = `__N_persist'
+		ereturn local method_persist "`__m_persist'"
+		if `__cv_persist' == 0 ereturn scalar converged = 0
+	}
+	if `__llok' {
+		ereturn scalar ll = `__llsum'
+		ereturn scalar df_m = `__dfsum'
+	}
+	ereturn local cmd "nwergm"
+	ereturn local estimate "Stergm"
+	ereturn local method "`=cond("`__m_form'" == "mcmle" | "`__m_persist'" == "mcmle", "mcmle", "mple")'"
+	ereturn local depvar "`__nets'"
+	ereturn local directed "`__dir'"
+	ereturn local title "Separable temporal ERGM (conditional maximum likelihood)"
+	_nwergm_sdisplay
+end
+
+capture program drop _nwergm_sdisplay
+program _nwergm_sdisplay
+	version 14
+	syntax [, level(cilevel) *]
+	if "`level'" == "" local level = e(level)
+	di
+	di as txt "Separable temporal ERGM (conditional maximum likelihood) over " as res e(T) as txt " transitions"
+	if "`e(method_form)'" != "" di as txt "Formation model:    " as res "`e(method_form)'" as txt "   dyads " as res e(N_form)
+	if "`e(method_persist)'" != "" di as txt "Persistence model: " as res "`e(method_persist)'" as txt "   dyads " as res e(N_persist)
+	di
+	_coef_table, level(`level') `options'
+	if "`e(method)'" == "mple" {
+		di as txt "(Dyad-independent models are fitted by logistic regression, which is the exact conditional maximum likelihood.)"
+	}
 end
