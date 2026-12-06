@@ -435,6 +435,17 @@ ctl("mcmletermination", "est", "mcmletermination", "combo", "mcmletermination()"
 ctl("mcmlesteplength", "est", "mcmlesteplength", "edit", "mcmlesteplength()", width=80, hint="default 1", smoke=dict(net="und", use=dict(main="1"), also={"mcmc_small": True, "triangle": True}))
 ctl("mcmlestepmargin", "est", "mcmlestepmargin", "edit", "mcmlestepmargin()", width=80, hint="default 0.05; . switches Hummel steps off", smoke=dict(net="und", use=dict(main="0.05"), also={"mcmc_small": True, "triangle": True}))
 ctl("mcmleeffectivesize", "est", "mcmleeffectivesize", "edit", "mcmleeffectivesize()", width=80, hint="MCMLE.effectiveSize", smoke=dict(net="und", use=dict(main="50"), also={"mcmc_small": True, "triangle": True}))
+ctl("mcmlemetric", "est", "mcmlemetric", "combo", "mcmlemetric()", choices=["", "lognormal", "logtaylor", "median.likelihood", "ef.likelihood", "naive"], hint="MCMLE.metric: approximation of the log-likelihood (not with curved terms)", smoke=dict(net="und", use=dict(main="logtaylor"), also={"mcmc_small": True, "triangle": True}))
+ctl("mcmledampening", "est", "mcmledampening", "check", "mcmledampening", hint="MCMLE.dampening (logtaylor metric)", smoke=dict(net="und", also={"mcmc_small": True, "triangle": True, "mcmlemetric": True}))
+ctl("mcmledampminess", "est", "mcmledampminess", "edit", "mcmledampminess()", width=80, hint="minimum effective sample size of the dampening; default 20", smoke=dict(net="und", use=dict(main="30"), also={"mcmc_small": True, "triangle": True, "mcmledampening": True}))
+ctl("mcmledamplevel", "est", "mcmledamplevel", "edit", "mcmledamplevel()", width=80, hint="dampening level; default 0.1", smoke=dict(net="und", use=dict(main="0.2"), also={"mcmc_small": True, "triangle": True, "mcmledampening": True}))
+ctl("parallel", "mcmc", "parallel", "edit", "parallel()", width=80, hint="MCMC chains in parallel processes (macOS, Linux); R parallel=", smoke=dict(net="und", use=dict(main="2"), also={"mcmc_small": True, "triangle": True}))
+ctl("targetstats", "est", "targetstats", "edit", "targetstats()", width=180, hint="fit to these statistics instead of those of the network (R target.stats)", smoke=dict(net="und", use=dict(main="20 10"), also={"triangle": True}))
+ctl("san", "out", "san", "edit", "san()", width=100, hint="anneal the network to targetstats() and store it under this name (R san()); nothing is estimated", smoke=dict(net="und", use=dict(main="sanout"), also={"targetstats": True, "triangle": True}))
+ctl("sansteps", "out", "sansteps", "edit", "sansteps()", width=80, hint="annealing steps; default 200000", smoke=dict(net="und", use=dict(main="5000"), also={"san": True, "targetstats": True, "triangle": True}))
+ctl("santau", "out", "santau", "edit", "santau()", width=80, hint="starting temperature; default 1", smoke=dict(net="und", use=dict(main="2"), also={"san": True, "targetstats": True, "triangle": True}))
+ctl("godfather", "out", "godfather", "edit", "godfather()", width=100, hint="matrix of changes (time, tail, head[, value]); statistics after each time (ergm.godfather)", smoke=dict(net="und", use=dict(main="GFCH"), also={"triangle": True}))
+ctl("hamweight", "cov", "hamweight", "edit", "hamweight()", width=100, hint="with hamming(): network of weights for the dyads (R hamming(cov=))", smoke=dict(net="und", use=dict(main="ucov"), also={"hamming": True}))
 ctl("cdnsteps", "mcmc", "cdnsteps", "edit", "cdnsteps()", width=80, hint="contrastive divergence; default 8", smoke=dict(net="und", use=dict(main="8"), also={"estimate": "cd", "triangle": True, "mcmc_small": True}))
 ctl("cdsamplesize", "mcmc", "cdsamplesize", "edit", "cdsamplesize()", width=80, hint="CD draws; default 128 per coefficient", smoke=dict(net="und", use=dict(main="100"), also={"estimate": "cd", "triangle": True, "mcmc_small": True}))
 ctl("saburnin", "mcmc", "saburnin", "edit", "saburnin()", width=80, hint="stochastic approximation; default 16384", smoke=dict(net="und", use=dict(main="2000"), also={"mainmethod": "sa", "triangle": True}))
@@ -499,6 +510,9 @@ ctl("sim_nodes", "simctl", "__nodes__", "edit", "Number of nodes", width=80, hin
 ctl("theta", "simctl", "theta", "edit", "theta()", width=250, hint="one coefficient per model term, in estimation order", smoke=dict(net="none", use=dict(main="-2")))
 ctl("nsim", "simctl", "nsim", "edit", "nsim()", width=80, hint="number of networks to draw (default 1)", smoke=dict(net="none", use=dict(main="2")))
 ctl("generate", "simctl", "generate", "edit", "generate()", width=120, hint="stub name of the simulated networks", smoke=dict(net="none", use=dict(main="simnet")))
+ctl("sim_name", "simctl", "name", "edit", "name()", width=120, hint="same as generate()", smoke=dict(net="none", use=dict(main="simnet2")))
+ctl("sim_output", "simctl", "output", "combo", "output()", choices=["", "network", "stats", "edgelist"], hint="what to produce (default network)", smoke=dict(net="none", use=dict(main="stats")))
+ctl("sim_replace", "simctl", "replace", "check", "replace", hint="replace networks of the same name", smoke=dict(net="none", also={"generate": True}))
 ctl("sim_directed", "simctl", "directed", "check", "directed", hint="simulate a directed network", smoke=dict(net="none"))
 ctl("bipartite", "simctl", "bipartite", "edit", "bipartite()", width=80, hint="number of mode-1 nodes (two-mode network)", smoke=dict(net="none", use=dict(main="4")))
 ctl("basis", "simctl", "basis", "net", "basis()", width=150, hint="start from (and take constraints from) this network", smoke=dict(net="none", use=dict(main="ucov")))
@@ -552,6 +566,8 @@ ESTAT = [
     ("s_nosequential", "simfit", "nosequential", "check", "nosequential", None, "restart every draw from the start network", True),
     ("s_burnin", "simfit", "burnin", "edit", "burnin()", None, "", "200"),
     ("s_interval", "simfit", "interval", "edit", "interval()", None, "", "20"),
+    ("s_name", "simfit", "name", "edit", "name()", None, "same as generate()", "fsim2"),
+    ("s_replace", "simfit", "replace", "check", "replace", None, "replace networks of the same name", True),
     ("s_generate", "simfit", "generate", "edit", "generate()", None, "stub for the simulated networks", "fsim"),
     ("s_clear", "simfit", "clear", "check", "clear", None, "needed with output(edgelist)", True),
 ]
@@ -563,6 +579,8 @@ ESTAT = [
 EXCLUDED_OPTIONS = {
     "submodel": "internal option used by the operator machinery to build the model of an operator term; never typed by a user",
 }
+EXCLUDED_OPTIONS["btdesign"] = "internal option used by nwergm temporal and stergm; never typed by a user (dialog: nwergm_temporal.dlg)"
+EXCLUDED_OPTIONS["ergmitoenum"] = "internal option used by nwergm ergmito; never typed by a user (dialog: nwergm_ergmito.dlg)"
 for _o in ("egotarget", "egonames", "egovt", "egoshift"):
     EXCLUDED_OPTIONS[_o] = "internal option of the fit that nwergm ego calls; never typed by a user (the dialog nwergm_ego.dlg is the dialog of nwergm ego)"
 # inventory terms that cannot be selected, by reason (the inventory status is not IMPLEMENTED/PARTIAL)

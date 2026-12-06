@@ -150,11 +150,16 @@ BEGIN
   EDIT      f_s_burnin 215 136 110 ., option(burnin) nomem
   TEXT      tx_s_interval 10 159 200 ., label("interval()")
   EDIT      f_s_interval 215 157 110 ., option(interval) nomem
-  TEXT      tx_s_generate 10 180 200 ., label("generate()")
-  EDIT      f_s_generate 215 178 110 ., option(generate) nomem
-  TEXT      tx_h33 335 180 650 ., label("stub for the simulated networks")
-  CHECKBOX  f_s_clear 10 199 200 ., label("clear") default(0) nomem
-  TEXT      tx_h34 220 201 765 ., label("needed with output(edgelist)")
+  TEXT      tx_s_name 10 180 200 ., label("name()")
+  EDIT      f_s_name 215 178 110 ., option(name) nomem
+  TEXT      tx_h33 335 180 650 ., label("same as generate()")
+  CHECKBOX  f_s_replace 10 199 200 ., label("replace") default(0) nomem
+  TEXT      tx_h34 220 201 765 ., label("replace networks of the same name")
+  TEXT      tx_s_generate 10 222 200 ., label("generate()")
+  EDIT      f_s_generate 215 220 110 ., option(generate) nomem
+  TEXT      tx_h35 335 222 650 ., label("stub for the simulated networks")
+  CHECKBOX  f_s_clear 10 241 200 ., label("clear") default(0) nomem
+  TEXT      tx_h36 220 243 765 ., label("needed with output(edgelist)")
 END
 
 LIST netlist
@@ -384,6 +389,10 @@ BEGIN
 			}
 			optionarg /asis simfit.f_s_burnin
 			optionarg /asis simfit.f_s_interval
+			optionarg /asis simfit.f_s_name
+			if simfit.f_s_replace {
+				put " replace"
+			}
 			optionarg /asis simfit.f_s_generate
 			if simfit.f_s_clear {
 				put " clear"

@@ -58,6 +58,11 @@ f nwergm.dlg
 f nwergm_simulate.dlg
 f nwergm_estat.dlg
 f nwergm_ego.dlg
+f nwergm_valued.dlg
+f nwergm_multi.dlg
+f nwergm_stergm.dlg
+f nwergm_ergmito.dlg
+f nwergm_temporal.dlg
 f lib/lnwergm.mlib
 f lib/plugins/macos/ergm_mcmc_macos.plugin
 f lib/plugins/windows/ergm_mcmc_windows.plugin
