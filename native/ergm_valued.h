@@ -19,8 +19,11 @@ typedef struct {
 	double p[4], wp1, wp2;
 	double *S, *Q, T;        /* covariance terms: row (or column) sums of z, of z^2 and total of z, of the uncentred values */
 	double cur;              /* current value of covariance terms */
+	double SS, QQ;           /* covariance terms: sum of S^2 and of Q over the nodes (the value is a closed form of T, SS, QQ) */
+	long ncommit;
 	double *comb;            /* weights terms: aggregated two-path value of every dyad */
 	double *ta, *tb;         /* weights terms: trial values of comb[a][.] and comb[.][b] of the last delta */
+	long *cc, *tac, *tbc;    /* weights terms with combine max: number of two-paths that attain the maximum (comb) and its trial values */
 	long ta_a, ta_b;
 } vd_term_t;
 
@@ -28,6 +31,7 @@ typedef struct {
 	long n, dir, refk, L, nops, nout, nattr, nec, nix, nsw;
 	double r1, r2;
 	double *Y;               /* n*n, row-major, full symmetric matrix for undirected networks */
+	double *YT;              /* transpose of Y (kept for the weights terms: contiguous reads of columns) */
 	double *free;            /* n*n, 1 = dyad is sampled */
 	vd_term_t *T;
 	double *op;              /* nops x 7: type (1 linear, 2 exp, 3 log), nin, out start, nout, index offset, param, weight offset */
@@ -41,10 +45,28 @@ typedef struct {
 
 #define VY(V, i, j) ((V)->Y[(i) * (V)->n + (j)])
 
+/* lgamma(y + 1) of the integer tie values from a table (the same values as lgamma(), which is slow) */
+#define VD_LGTAB 1024
+static double vd_lgtab[VD_LGTAB];
+static int vd_lgtab_on = 0;
+static inline double vd_lgf(double y) {
+	if (y >= 0.0 && y < (double)VD_LGTAB) {
+		long k = (long)y;
+		if ((double)k == y) return vd_lgtab[k];
+	}
+	return lgamma(y + 1.0);
+}
+static void vd_lgtab_init(void) {
+	long k;
+	if (vd_lgtab_on) return;
+	for (k = 0; k < VD_LGTAB; k++) vd_lgtab[k] = lgamma((double)k + 1.0);
+	vd_lgtab_on = 1;
+}
+
 static double vd_logh(const vd_t *V, double y) {
 	switch ((int)V->refk) {
-	case 1: return -lgamma(y + 1.0);
-	case 2: return lgamma(V->r1 + 1.0) - lgamma(y + 1.0) - lgamma(V->r1 - y + 1.0);
+	case 1: return -vd_lgf(y);
+	case 2: return vd_lgf(V->r1) - vd_lgf(y) - vd_lgf(V->r1 - y);
 	case 5: return -0.5 * y * y;
 	}
 	return 0.0;
@@ -69,9 +91,9 @@ static double vd_sepg(const vd_term_t *t, double y) {
 	case 6: return y < t->p[0];
 	case 7: return fabs(y - t->p[0]) <= t->p[1];
 	case 8: return ((t->p[2] != 0.0 ? y > t->p[0] : y >= t->p[0]) && (t->p[3] != 0.0 ? y < t->p[1] : y <= t->p[1])) ? 1.0 : 0.0;
-	case 9: return lgamma(y + 1.0);
+	case 9: return vd_lgf(y);
 	}
-	return lgamma(y + 1.0) + lgamma(t->p[0] - y + 1.0);
+	return vd_lgf(y) + vd_lgf(t->p[0] - y);
 }
 
 static double vd_wval(const vd_t *V, const vd_term_t *t, long i, long j) {
@@ -101,28 +123,26 @@ static double vd_nz(const vd_t *V, long i, long j) { return VY(V, i, j) != 0.0 ?
 /* ---- nodecovar family ---- */
 static double vd_zf(const vd_term_t *t, double y) { return t->p[1] != 0.0 ? sqrt(y) : y; }
 
-/* value of the term from row (column) sums S, Q and total T; ia, ib: up to two indices whose sums are replaced by (Sa,Qa), (Sb,Qb) */
-static double vd_cov_eval(const vd_t *V, const vd_term_t *t, double Tt, long ia, double Sa, double Qa, long ib, double Sb, double Qb) {
+/* value of a covariance term from the total T, the sum of squared row (column) sums SS and the sum of the squared values QQ (closed form of
+   sum_i (S_i - mu (n-1))^2 - (Q_i - 2 mu S_i + mu^2 (n-1)), with sum_i S_i = T) */
+static inline double vd_cov_val(const vd_t *V, const vd_term_t *t, double Tt, double SS, double QQ) {
+	double nn = (double)V->n, a = nn - 1.0, mu = 0.0;
+	if (t->p[0] != 0.0) mu = Tt / (nn * a);
+	return (SS - 2.0 * mu * a * Tt + nn * mu * mu * a * a - QQ + 2.0 * mu * Tt - nn * mu * mu * a) / (nn - 2.0) / (V->dir ? 1.0 : 2.0);
+}
+
+static void vd_cov_sums(const vd_t *V, vd_term_t *t) {
 	long n = V->n, i;
-	double mu = 0.0, s = 0.0, si, qi, nn = (double)n;
-	if (t->p[0] != 0.0) mu = Tt / (nn * (nn - 1.0));
-	for (i = 0; i < n; i++) {
-		si = t->S[i]; qi = t->Q[i];
-		if (i == ia) { si = Sa; qi = Qa; }
-		else if (i == ib) { si = Sb; qi = Qb; }
-		{
-			double sc = si - mu * (nn - 1.0);
-			double qc = qi - 2.0 * mu * si + mu * mu * (nn - 1.0);
-			s += sc * sc - qc;
-		}
-	}
-	return s / (nn - 2.0) / (V->dir ? 1.0 : 2.0);
+	double ss = 0.0, qq = 0.0;
+	for (i = 0; i < n; i++) { ss += t->S[i] * t->S[i]; qq += t->Q[i]; }
+	t->SS = ss; t->QQ = qq;
 }
 
 static void vd_cov_init(const vd_t *V, vd_term_t *t) {
 	long n = V->n, i, j;
 	double z;
 	t->T = 0.0;
+	t->ncommit = 0;
 	for (i = 0; i < n; i++) { t->S[i] = 0.0; t->Q[i] = 0.0; }
 	for (i = 0; i < n; i++) for (j = 0; j < n; j++) {
 		if (i == j) continue;
@@ -131,102 +151,139 @@ static void vd_cov_init(const vd_t *V, vd_term_t *t) {
 		if (t->kind == 103) { t->S[j] += z; t->Q[j] += z * z; }
 		else { t->S[i] += z; t->Q[i] += z * z; }
 	}
-	t->cur = vd_cov_eval(V, t, t->T, -1, 0, 0, -1, 0, 0);
+	vd_cov_sums(V, t);
+	t->cur = vd_cov_val(V, t, t->T, t->SS, t->QQ);
 }
 
 /* change of the term when y[a][b] goes o -> v (undirected: both orientations) */
 static double vd_cov_delta(const vd_t *V, const vd_term_t *t, long a, long b, double o, double v) {
-	double zo = vd_zf(t, o), zv = vd_zf(t, v), dz = zv - zo, dq = zv * zv - zo * zo;
+	double zo = vd_zf(t, o), zv = vd_zf(t, v), dz = zv - zo, dq = zv * zv - zo * zo, sa, sb;
 	if (!V->dir) {
-		return vd_cov_eval(V, t, t->T + 2.0 * dz, a, t->S[a] + dz, t->Q[a] + dq, b, t->S[b] + dz, t->Q[b] + dq) - t->cur;
+		sa = t->S[a]; sb = t->S[b];
+		return vd_cov_val(V, t, t->T + 2.0 * dz, t->SS - sa * sa - sb * sb + (sa + dz) * (sa + dz) + (sb + dz) * (sb + dz), t->QQ + 2.0 * dq) - t->cur;
 	}
-	if (t->kind == 103) return vd_cov_eval(V, t, t->T + dz, b, t->S[b] + dz, t->Q[b] + dq, -1, 0, 0) - t->cur;
-	return vd_cov_eval(V, t, t->T + dz, a, t->S[a] + dz, t->Q[a] + dq, -1, 0, 0) - t->cur;
+	sa = (t->kind == 103) ? t->S[b] : t->S[a];
+	return vd_cov_val(V, t, t->T + dz, t->SS - sa * sa + (sa + dz) * (sa + dz), t->QQ + dq) - t->cur;
 }
 
 static void vd_cov_commit(const vd_t *V, vd_term_t *t, long a, long b, double o, double v) {
-	double zo = vd_zf(t, o), zv = vd_zf(t, v), dz = zv - zo, dq = zv * zv - zo * zo;
+	double zo = vd_zf(t, o), zv = vd_zf(t, v), dz = zv - zo, dq = zv * zv - zo * zo, sa, sb;
 	if (!V->dir) {
+		sa = t->S[a]; sb = t->S[b];
+		t->SS += -sa * sa - sb * sb + (sa + dz) * (sa + dz) + (sb + dz) * (sb + dz); t->QQ += 2.0 * dq;
 		t->S[a] += dz; t->Q[a] += dq; t->S[b] += dz; t->Q[b] += dq; t->T += 2.0 * dz;
 	}
-	else if (t->kind == 103) { t->S[b] += dz; t->Q[b] += dq; t->T += dz; }
-	else { t->S[a] += dz; t->Q[a] += dq; t->T += dz; }
-	t->cur = vd_cov_eval(V, t, t->T, -1, 0, 0, -1, 0, 0);
+	else {
+		long c = (t->kind == 103) ? b : a;
+		sa = t->S[c];
+		t->SS += -sa * sa + (sa + dz) * (sa + dz); t->QQ += dq;
+		t->S[c] += dz; t->Q[c] += dq; t->T += dz;
+	}
+	if ((++t->ncommit & 255) == 0) vd_cov_sums(V, t);   /* keeps rounding errors of non-integer values from accumulating */
+	t->cur = vd_cov_val(V, t, t->T, t->SS, t->QQ);
 }
 
 /* ---- transitive / cyclical weights ---- */
-static double vd_pf(const vd_term_t *t, double a1, double a2) {
-	return t->p[0] == 1.0 ? (a1 < a2 ? a1 : a2) : sqrt(a1 * a2);
+#define VYT(V, i, j) ((V)->YT[(j) * (V)->n + (i)])   /* = y[i][j], read from the transpose */
+static inline __attribute__((always_inline)) double vd_pfx(int PF, double a1, double a2) {
+	return PF ? (a1 < a2 ? a1 : a2) : sqrt(a1 * a2);
 }
-static double vd_aff(const vd_term_t *t, double f, double c) {
-	return t->p[2] == 1.0 ? (f < c ? f : c) : sqrt(f * c);
+static inline __attribute__((always_inline)) double vd_affx(int AF, double f, double c) {
+	return AF ? (f < c ? f : c) : sqrt(f * c);
 }
 /* aggregate of the two-paths i -> l -> j, with y[ra][rb] taken as rv */
-static double vd_comb_ov(const vd_t *V, const vd_term_t *t, long i, long j, long ra, long rb, double rv) {
-	long l, n = V->n;
+static inline __attribute__((always_inline)) double vd_comb_ovx(const vd_t *V, int PF, int CM, long i, long j, long ra, long rb, double rv, long *cnt) {
+	long l, n = V->n, nc = 0;
 	double c = 0.0, a1, a2, p;
+	const double *yi = V->Y + i * n, *yj = V->YT + j * n;   /* y[i][.] and y[.][j] */
 	for (l = 0; l < n; l++) {
 		if (l == i || l == j) continue;
-		a1 = (i == ra && l == rb) ? rv : VY(V, i, l);
-		a2 = (l == ra && j == rb) ? rv : VY(V, l, j);
-		p = vd_pf(t, a1, a2);
-		if (t->p[1] == 1.0) { if (p > c) c = p; } else c += p;
+		a1 = (i == ra && l == rb) ? rv : yi[l];
+		a2 = (l == ra && j == rb) ? rv : yj[l];
+		p = vd_pfx(PF, a1, a2);
+		if (CM) { if (p > c) { c = p; nc = 1; } else if (p == c) nc++; } else c += p;
 	}
+	if (cnt) *cnt = nc;
 	return c;
 }
-static double vd_wdyad(const vd_t *V, const vd_term_t *t, long i, long j, double comb) {
-	double f = (t->kind == 105) ? VY(V, i, j) : VY(V, j, i);
-	return vd_aff(t, f, comb);
+static double vd_comb_ov(const vd_t *V, const vd_term_t *t, long i, long j, long ra, long rb, double rv, long *cnt) {
+	int PF = t->p[0] == 1.0, CM = t->p[1] == 1.0;
+	if (PF) return CM ? vd_comb_ovx(V, 1, 1, i, j, ra, rb, rv, cnt) : vd_comb_ovx(V, 1, 0, i, j, ra, rb, rv, cnt);
+	return CM ? vd_comb_ovx(V, 0, 1, i, j, ra, rb, rv, cnt) : vd_comb_ovx(V, 0, 0, i, j, ra, rb, rv, cnt);
 }
 static void vd_tw_init(const vd_t *V, vd_term_t *t) {
 	long i, j, n = V->n;
+	int AF = t->p[2] == 1.0;
 	t->cur = 0.0;
 	for (i = 0; i < n; i++) for (j = 0; j < n; j++) {
+		double f;
 		if (i == j) continue;
-		t->comb[i * n + j] = vd_comb_ov(V, t, i, j, -1, -1, 0.0);
-		t->cur += vd_wdyad(V, t, i, j, t->comb[i * n + j]);
+		t->comb[i * n + j] = vd_comb_ov(V, t, i, j, -1, -1, 0.0, &t->cc[i * n + j]);
+		f = (t->kind == 105) ? VY(V, i, j) : VY(V, j, i);
+		t->cur += vd_affx(AF, f, t->comb[i * n + j]);
 	}
 }
-static double vd_comb_upd(const vd_t *V, const vd_term_t *t, double c, double pold, double pnew, long i, long j, long a, long b, double v) {
-	if (t->p[1] != 1.0) return c + pnew - pold;
-	if (pnew >= c) return pnew;
-	if (pold < c) return c;
-	return vd_comb_ov(V, t, i, j, a, b, v);
+/* new aggregate (and, for combine max, the number of maxima nc) of dyad (i,j) when one of its two-paths goes from pold to pnew (pold != pnew) */
+static inline __attribute__((always_inline)) double vd_comb_updx(const vd_t *V, int PF, int CM, double c, long cn, double pold, double pnew, long i, long j, long a, long b, double v, long *nc) {
+	if (!CM) return c + pnew - pold;
+	if (pnew > c) { *nc = 1; return pnew; }
+	if (pnew == c) { *nc = cn + 1; return c; }       /* pold < c here, as pold != pnew */
+	if (pold < c) { *nc = cn; return c; }
+	if (cn > 1) { *nc = cn - 1; return c; }          /* another two-path attains the maximum */
+	return vd_comb_ovx(V, PF, 1, i, j, a, b, v, nc);
 }
-static double vd_tw_delta(vd_t *V, vd_term_t *t, long a, long b, double o, double v) {
+static inline __attribute__((always_inline)) double vd_tw_deltax(vd_t *V, vd_term_t *t, int PF, int CM, int AF, int KIND5, long a, long b, double o, double v) {
 	long n = V->n, j, i;
-	double d = 0.0, pold, pnew, c, w0, w1, f;
-	/* dyads (a,j), j != a,b: first leg y[a][b] */
+	double d = 0.0, pold, pnew, c, w0, w1, f, tj;
+	const double *yb = V->Y + b * n, *ya_row = V->Y + a * n, *ycol_a = V->YT + a * n, *ycol_b = V->YT + b * n;
+	/* dyads (a,j), j != a,b: first leg y[a][b]; focus y[a][j] (105) or y[j][a] (cyclical) */
 	for (j = 0; j < n; j++) {
 		if (j == a || j == b) { t->ta[j] = 0.0; continue; }
-		pold = vd_pf(t, o, VY(V, b, j));
-		pnew = vd_pf(t, v, VY(V, b, j));
+		pold = vd_pfx(PF, o, yb[j]);
+		pnew = vd_pfx(PF, v, yb[j]);
 		c = t->comb[a * n + j];
-		t->ta[j] = vd_comb_upd(V, t, c, pold, pnew, a, j, a, b, v);
-		f = (t->kind == 105) ? VY(V, a, j) : VY(V, j, a);
-		d += vd_aff(t, f, t->ta[j]) - vd_aff(t, f, c);
+		if (pold == pnew && (CM || pold == 0.0)) { t->ta[j] = c; if (CM) t->tac[j] = t->cc[a * n + j]; continue; }   /* the two-path value is unchanged: the same result, without the arithmetic */
+		tj = vd_comb_updx(V, PF, CM, c, CM ? t->cc[a * n + j] : 0, pold, pnew, a, j, a, b, v, &t->tac[j]);
+		t->ta[j] = tj;
+		f = KIND5 ? ya_row[j] : ycol_a[j];
+		d += vd_affx(AF, f, tj) - vd_affx(AF, f, c);
 	}
 	/* dyads (i,b), i != a,b: second leg y[a][b] */
 	for (i = 0; i < n; i++) {
 		if (i == a || i == b) { t->tb[i] = 0.0; continue; }
-		pold = vd_pf(t, VY(V, i, a), o);
-		pnew = vd_pf(t, VY(V, i, a), v);
+		pold = vd_pfx(PF, ycol_a[i], o);
+		pnew = vd_pfx(PF, ycol_a[i], v);
 		c = t->comb[i * n + b];
-		t->tb[i] = vd_comb_upd(V, t, c, pold, pnew, i, b, a, b, v);
-		f = (t->kind == 105) ? VY(V, i, b) : VY(V, b, i);
-		d += vd_aff(t, f, t->tb[i]) - vd_aff(t, f, c);
+		if (pold == pnew && (CM || pold == 0.0)) { t->tb[i] = c; if (CM) t->tbc[i] = t->cc[i * n + b]; continue; }
+		tj = vd_comb_updx(V, PF, CM, c, CM ? t->cc[i * n + b] : 0, pold, pnew, i, b, a, b, v, &t->tbc[i]);
+		t->tb[i] = tj;
+		f = KIND5 ? ycol_b[i] : yb[i];
+		d += vd_affx(AF, f, tj) - vd_affx(AF, f, c);
 	}
 	/* the dyad whose focus is y[a][b] */
-	if (t->kind == 105) { c = t->comb[a * n + b]; w0 = vd_aff(t, o, c); w1 = vd_aff(t, v, c); }
-	else { c = t->comb[b * n + a]; w0 = vd_aff(t, o, c); w1 = vd_aff(t, v, c); }
+	if (KIND5) c = t->comb[a * n + b]; else c = t->comb[b * n + a];
+	w0 = vd_affx(AF, o, c); w1 = vd_affx(AF, v, c);
 	d += w1 - w0;
 	t->ta_a = a; t->ta_b = b;
 	return d;
 }
+static double vd_tw_delta(vd_t *V, vd_term_t *t, long a, long b, double o, double v) {
+	int k5 = (t->kind == 105);
+#define VD_TW_CASE(PF, CM, AF) return k5 ? vd_tw_deltax(V, t, PF, CM, AF, 1, a, b, o, v) : vd_tw_deltax(V, t, PF, CM, AF, 0, a, b, o, v)
+	if (t->p[0] == 1.0) {
+		if (t->p[1] == 1.0) { if (t->p[2] == 1.0) { VD_TW_CASE(1, 1, 1); } else { VD_TW_CASE(1, 1, 0); } }
+		else { if (t->p[2] == 1.0) { VD_TW_CASE(1, 0, 1); } else { VD_TW_CASE(1, 0, 0); } }
+	}
+	else {
+		if (t->p[1] == 1.0) { if (t->p[2] == 1.0) { VD_TW_CASE(0, 1, 1); } else { VD_TW_CASE(0, 1, 0); } }
+		else { if (t->p[2] == 1.0) { VD_TW_CASE(0, 0, 1); } else { VD_TW_CASE(0, 0, 0); } }
+	}
+#undef VD_TW_CASE
+}
 static void vd_tw_commit(vd_t *V, vd_term_t *t, long a, long b, double dval) {
 	long n = V->n, j, i;
-	for (j = 0; j < n; j++) if (j != a && j != b) t->comb[a * n + j] = t->ta[j];
-	for (i = 0; i < n; i++) if (i != a && i != b) t->comb[i * n + b] = t->tb[i];
+	for (j = 0; j < n; j++) if (j != a && j != b) { t->comb[a * n + j] = t->ta[j]; t->cc[a * n + j] = t->tac[j]; }
+	for (i = 0; i < n; i++) if (i != a && i != b) { t->comb[i * n + b] = t->tb[i]; t->cc[i * n + b] = t->tbc[i]; }
 	t->cur += dval;
 }
 
@@ -362,7 +419,8 @@ static void vd_degrees(vd_t *V) {
 }
 
 static void vd_init_caches(vd_t *V, double *sl) {
-	long k;
+	long k, ii, jj;
+	for (ii = 0; ii < V->n; ii++) for (jj = 0; jj < V->n; jj++) V->YT[jj * V->n + ii] = V->Y[ii * V->n + jj];
 	vd_degrees(V);
 	for (k = 0; k < V->L; k++) {
 		vd_term_t *t = &V->T[k];
@@ -404,7 +462,8 @@ static void vd_commit(vd_t *V, long i, long j, double o, double v, const double 
 		if (!V->dir) { V->outd[j] += dd; V->ind[i] += dd; }
 	}
 	VY(V, i, j) = v;
-	if (!V->dir) VY(V, j, i) = v;
+	VYT(V, i, j) = v;
+	if (!V->dir) { VY(V, j, i) = v; VYT(V, j, i) = v; }
 }
 
 static double vd_normal(rng_t *rng) {
@@ -423,11 +482,15 @@ static int vd_stata_call(long mode, char *argbuf) {
 	long *Di = NULL, *Dj = NULL;
 	double tv, lo = 0, hi = 0, sz, u, o, v, lr, sig = 1.0;
 	int small = 0, rc = 0, contin;
-	long nregs;
+	long nregs, ns_all = 0, chain = 0, chainK = 0, shm_d0 = 0, par_parent = 0;
+	double totall = 0.0, *shm = NULL;
+	size_t shm_nd = 0;
+	const double *R2p;
 	rng_t rng;
 	long base_attr, base_ec, base_o1;
 
 	memset(&V, 0, sizeof(V));
+	vd_lgtab_init();
 	V.n = n = next_long();
 	V.dir = next_long();
 	V.refk = next_long();
@@ -457,6 +520,7 @@ static int vd_stata_call(long mode, char *argbuf) {
 		(void)in1;
 	}
 	V.Y = (double *)calloc((size_t)(n * n), sizeof(double));
+	V.YT = (double *)calloc((size_t)(n * n), sizeof(double));
 	V.free = (double *)calloc((size_t)(n * n), sizeof(double));
 	V.T = (vd_term_t *)calloc((size_t)V.L, sizeof(vd_term_t));
 	V.op = (double *)calloc((size_t)(7 * (V.nops > 0 ? V.nops : 1)), sizeof(double));
@@ -468,7 +532,7 @@ static int vd_stata_call(long mode, char *argbuf) {
 	th = (double *)calloc((size_t)V.nout, sizeof(double));
 	for (k = 0; k < V.nattr; k++) V.attr[k] = (double *)calloc((size_t)n, sizeof(double));
 	for (k = 0; k < V.nec; k++) V.ec[k] = (double *)calloc((size_t)(n * n), sizeof(double));
-	if (!V.Y || !V.free || !V.T || !V.op || !V.ix || !V.sw || !V.osel || !V.outd || !V.ind || !th) { rc = 920; goto done; }
+	if (!V.Y || !V.YT || !V.free || !V.T || !V.op || !V.ix || !V.sw || !V.osel || !V.outd || !V.ind || !th) { rc = 920; goto done; }
 	for (i = 0; i < n; i++) for (j = 0; j < n; j++) {
 		SF_vdata(1, (int)(i * n + j + 1), &tv); V.Y[i * n + j] = tv;
 		SF_vdata(2, (int)(i * n + j + 1), &tv); V.free[i * n + j] = tv;
@@ -490,9 +554,12 @@ static int vd_stata_call(long mode, char *argbuf) {
 			t->comb = (double *)calloc((size_t)(n * n), sizeof(double));
 			t->ta = (double *)calloc((size_t)n, sizeof(double));
 			t->tb = (double *)calloc((size_t)n, sizeof(double));
+			t->cc = (long *)calloc((size_t)(n * n), sizeof(long));
+			t->tac = (long *)calloc((size_t)n, sizeof(long));
+			t->tbc = (long *)calloc((size_t)n, sizeof(long));
 			if (!V.dir) { SF_error("ergm_mcmc (valued): weights terms are for directed networks\n"); rc = 198; goto done; }
 		}
-		if (((t->kind >= 102 && t->kind <= 104) && (!t->S || !t->Q)) || ((t->kind == 105 || t->kind == 106) && (!t->comb || !t->ta || !t->tb))) { rc = 920; goto done; }
+		if (((t->kind >= 102 && t->kind <= 104) && (!t->S || !t->Q)) || ((t->kind == 105 || t->kind == 106) && (!t->comb || !t->ta || !t->tb || !t->cc || !t->tac || !t->tbc))) { rc = 920; goto done; }
 	}
 	for (q = 0; q < V.nops; q++) for (k = 0; k < 7; k++) { SF_vdata((int)(14 + k), (int)(q + 1), &tv); V.op[7 * q + k] = tv; }
 	for (k = 0; k < V.nix; k++) { SF_vdata(21, (int)(k + 1), &tv); V.ix[k] = tv; }
@@ -533,7 +600,53 @@ static int vd_stata_call(long mode, char *argbuf) {
 	S = (double *)calloc((size_t)(ns * V.nout + 1), sizeof(double));
 	if (!S) { rc = 920; goto done; }
 	rng_seed(&rng, seed);
-	tot = burn + interval * ns;
+	ns_all = ns;
+#ifndef _WIN32
+	/* parallel chains (scalar __ergm_par_chains = K > 1): K forked children, each with its own burn-in and random-number stream, run the
+	   draws in K shares; draws, the final network of the last chain and the acceptance counts come back through shared memory */
+	{
+		ST_double kv;
+		if (SF_scal_use("__ergm_par_chains", &kv) == 0 && !SF_is_missing(kv) && kv > 1.0 && ns >= 2) {
+			long K = (long)kv, c, d0, d1;
+			pid_t pids[256];
+			int bad = 0, st;
+			for (c = 0; c < 256; c++) pids[c] = -1;
+			if (K > ns) K = ns;
+			if (K > 256) K = 256;
+			shm_nd = (size_t)ns * (size_t)V.nout + (size_t)n * (size_t)n + (size_t)V.nout + (size_t)K;
+			shm = (double *)mmap(NULL, shm_nd * sizeof(double), PROT_READ | PROT_WRITE, MAP_ANON | MAP_SHARED, -1, 0);
+			if (shm == (double *)MAP_FAILED) { shm = NULL; SF_error("ergm_mcmc (valued): parallel(): shared memory could not be allocated\n"); rc = 909; goto done; }
+			for (c = 0; c < K; c++) {
+				d0 = ((long)ns * c) / K; d1 = ((long)ns * (c + 1)) / K;
+				pids[c] = fork();
+				if (pids[c] < 0) { bad = 1; break; }
+				if (pids[c] == 0) {
+					chain = c + 1; chainK = K; shm_d0 = d0;
+					ns = d1 - d0;
+					rng_seed(&rng, seed + 1000003ULL * (unsigned long long)(c + 1));
+					break;
+				}
+			}
+			if (!chain) {
+				for (c = 0; c < K; c++) {
+					if (pids[c] <= 0) continue;
+					if (waitpid(pids[c], &st, 0) < 0 || !WIFEXITED(st) || WEXITSTATUS(st) != 0) bad = 1;
+				}
+				if (bad) { SF_error("ergm_mcmc (valued): parallel(): a chain failed\n"); rc = 498; goto done; }
+				memcpy(S, shm, (size_t)ns * (size_t)V.nout * sizeof(double));
+				memcpy(V.Y, shm + (size_t)ns * V.nout, (size_t)n * (size_t)n * sizeof(double));
+				memcpy(outc, shm + (size_t)ns * V.nout + (size_t)n * n, (size_t)V.nout * sizeof(double));
+				for (c = 0; c < K; c++) acc += (long)shm[(size_t)ns * V.nout + (size_t)n * n + V.nout + c];
+				totall = 0.0;
+				for (c = 0; c < K; c++) { d0 = ((long)ns * c) / K; d1 = ((long)ns * (c + 1)) / K; totall += (double)(burn + interval * (d1 - d0)); }
+				fin = ns;
+				par_parent = 1;
+			}
+		}
+	}
+#endif
+	tot = par_parent ? 0 : burn + interval * ns;
+	if (!par_parent) totall = (double)tot;
 	for (it = 1; it <= tot; it++) {
 		int moved = 0;
 		d = rng_below(&rng, nd);
@@ -555,14 +668,14 @@ static int vd_stata_call(long mode, char *argbuf) {
 		}
 		for (k = 0; k < V.L; k++) dl[k] = vd_leaf_delta(&V, &V.T[k], i, j, o, v);
 		for (k = 0; k < V.L; k++) sl[k] += dl[k];
-		vd_eval_regs(&V, sl, R2);
+		if (V.nops > 0) { vd_eval_regs(&V, sl, R2); R2p = R2; } else R2p = sl;   /* without operators the registers are the leaf statistics */
 		lr = vd_logh(&V, v) - vd_logh(&V, o);
-		for (k = 0; k < V.nout; k++) { dout[k] = R2[V.osel[k]] - R[V.osel[k]]; lr += th[k] * dout[k]; }
+		for (k = 0; k < V.nout; k++) { dout[k] = R2p[V.osel[k]] - R[V.osel[k]]; lr += th[k] * dout[k]; }
 		u = rng_unif(&rng);
 		if (lr >= 0.0 || log(u) < lr) {
 			moved = 1;
 			vd_commit(&V, i, j, o, v, dl);
-			memcpy(R, R2, (size_t)nregs * sizeof(double));
+			memcpy(R, R2p, (size_t)nregs * sizeof(double));
 			acc++;
 		}
 		else for (k = 0; k < V.L; k++) sl[k] -= dl[k];
@@ -573,19 +686,35 @@ record:
 			fin++;
 		}
 	}
+#ifndef _WIN32
+	if (chain) {
+		/* a forked chain: hand over the draws, the last chain also the final network and statistics, then leave */
+		memcpy(shm + (size_t)shm_d0 * V.nout, S, (size_t)ns * (size_t)V.nout * sizeof(double));
+		if (chain == chainK) {
+			memcpy(shm + (size_t)ns_all * V.nout, V.Y, (size_t)n * (size_t)n * sizeof(double));
+			for (k = 0; k < V.nout; k++) shm[(size_t)ns_all * V.nout + (size_t)n * n + k] = R[V.osel[k]];
+		}
+		shm[(size_t)ns_all * V.nout + (size_t)n * n + V.nout + (chain - 1)] = (double)acc;
+		_exit(0);
+	}
+#endif
+	ns = ns_all;
 	for (k = 0; k < ns * V.nout; k++) SF_vstore((int)base_o1, (int)(k + 1), S[k]);
-	for (k = 0; k < V.nout; k++) SF_vstore((int)(base_o1 + 1), (int)(k + 1), R[V.osel[k]]);
+	for (k = 0; k < V.nout; k++) SF_vstore((int)(base_o1 + 1), (int)(k + 1), par_parent ? outc[k] : R[V.osel[k]]);
 	for (i = 0; i < n; i++) for (j = 0; j < n; j++) SF_vstore(1, (int)(i * n + j + 1), V.Y[i * n + j]);
-	SF_scal_save("__vd_acc", tot > 0 ? (double)acc / (double)tot : 0.0);
+	SF_scal_save("__vd_acc", totall > 0 ? (double)acc / totall : 0.0);
 done:
 	ncol = 0; (void)ncol;
-	free(V.Y); free(V.free); free(V.op); free(V.ix); free(V.sw); free(V.osel); free(V.outd); free(V.ind); free(th);
+	free(V.Y); free(V.YT); free(V.free); free(V.op); free(V.ix); free(V.sw); free(V.osel); free(V.outd); free(V.ind); free(th);
 	if (V.T) {
-		for (k = 0; k < V.L; k++) { free(V.T[k].S); free(V.T[k].Q); free(V.T[k].comb); free(V.T[k].ta); free(V.T[k].tb); }
+		for (k = 0; k < V.L; k++) { free(V.T[k].S); free(V.T[k].Q); free(V.T[k].comb); free(V.T[k].ta); free(V.T[k].tb); free(V.T[k].cc); free(V.T[k].tac); free(V.T[k].tbc); }
 		free(V.T);
 	}
 	for (k = 0; k < V.nattr; k++) free(V.attr[k]);
 	for (k = 0; k < V.nec; k++) free(V.ec[k]);
+#ifndef _WIN32
+	if (shm) munmap(shm, shm_nd * sizeof(double));
+#endif
 	free(sl); free(dl); free(R); free(R2); free(dout); free(outc); free(S); free(Di); free(Dj);
 	return rc;
 }

@@ -73,6 +73,7 @@ CMDS = {
                    opt("burnin", "burnin", "burn-in proposals"),
                    opt("maxit", "maxit", "iterations; default 25"),
                    opt("seed", "seed", "random-number seed"),
+                   opt("parallel", "parallel", "chains in parallel processes (macOS, Linux)"),
                    opt("level", "level", "confidence level; default 95"),
                    chk("nolog", "nolog", "suppress the progress lines")]),
          ("Constraints", [opt("fixallbut", "fixallbut", "network: only its ties' dyads are free", 300),

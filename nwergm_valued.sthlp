@@ -14,7 +14,7 @@
 {p 8 16 2}
 {cmd:nwergm valued} {it:net} {cmd:,} {opt terms(string)} [{opt ref:erence(string)} {opt summary} {opt samples:ize(#)} {opt int:erval(#)} {opt burnin(#)}
 {opt maxit(#)} {opt seed(#)} {opt init(numlist)} {opt level(#)} {opt nolog}
-{opt fixallbut(net)} {opt fixed(net)} {opt blockd:iag(var)} {opt coef(numlist)} {opt sim:ulate(#)} {opt sav:ing(name)} {opt gof} {opt gofsims(#)}]
+{opt fixallbut(net)} {opt fixed(net)} {opt blockd:iag(var)} {opt coef(numlist)} {opt sim:ulate(#)} {opt sav:ing(name)} {opt gof} {opt gofsims(#)} {opt par:allel(#)}]
 
 {pstd}{it:net} is a one-mode network, directed or undirected, whose tie values are the counts (or bounded integers) to be modelled; a missing tie is a value of 0.
 
@@ -39,6 +39,10 @@ interval) are continuous reference measures for real-valued ties (R: {cmd:refere
 {phang}{opt samplesize(#)}, {opt interval(#)} and {opt burnin(#)} set the number of sampled networks per iteration (default 1000), the number of proposals between two samples (default twice the number of
 dyads) and the burn-in (default ten times the number of dyads). {opt maxit(#)} is the maximum number of iterations (default 25); {opt seed(#)} sets the seed; {opt init(numlist)} gives starting values (the default
 starts the {cmd:sum} coefficient at the value that fits the mean tie value of the reference measure and the others at 0).
+
+{phang}{opt parallel(#)} runs the sampling of each iteration in # processes at the same time (macOS and Linux; R: {cmd:parallel=}). Each process has its own burn-in
+and random-number stream and draws a share of the {opt samplesize()} networks, so the fit takes about 1/# of the time on a computer with # free cores; for networks of 100
+nodes and more the difference is large. The estimates are those of a sample of the same size, but not the same numbers as a serial run with the same {opt seed()}.
 
 {phang}{opt fixallbut(net)}, {opt fixed(net)} and {opt blockdiag(var)} are constraints (R: {cmd:constraints=~fixallbut(...)}, {cmd:~fixedas(...)}, {cmd:~blockdiag(...)}). With {cmd:fixallbut()} only the dyads in
 which the network {it:net} has a non-zero tie are sampled, with {cmd:fixed()} the dyads in which {it:net} has a non-zero tie are held at their observed values, with {cmd:blockdiag()} only the dyads between
