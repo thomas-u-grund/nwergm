@@ -182,6 +182,18 @@
 #include <string.h>
 #include <math.h>
 #include <stdio.h>
+#ifndef _WIN32
+#include <sys/mman.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#endif
+/* parallel chains (POSIX fork): g_par_child is the 1-based number of the chain a forked child runs, 0 in the main process */
+static int g_par_child = 0;
+#ifndef _WIN32
+#define PAR_DIE() do { if (g_par_child) _exit(3); } while (0)
+#else
+#define PAR_DIE() do { } while (0)
+#endif
 
 /* ===================================================================
    xorshift128+ RNG
@@ -843,7 +855,7 @@ static void cut_report(void) {
 	snprintf(msg, sizeof(msg), "Term %s has encountered a network for which %s (%ld) exceeded the cutoff of %ld. This can usually be remedied by increasing option gwcutoff().\n", nm, what, g_cut_viol, g_cut_w);
 	SF_error(msg);
 }
-#define CUT_CHECK() do { if (g_cut_viol) { cut_report(); return(498); } } while (0)
+#define CUT_CHECK() do { if (g_cut_viol) { cut_report(); PAR_DIE(); return(498); } } while (0)
 
 /* SP_OTP(i,j) = #{k : i->k and k->j} - the directed "outgoing two-path"
    shared-partner count (harmonisation unit 92 wave 4), a direct port of
@@ -4203,6 +4215,9 @@ STDLL stata_call(int argc, char *argv[]) {
 	}
 	if (e6c.code == 0 && !g_san_on) fb_build(nterms, termcodes, attridx, p1, attrs, n);
 	else fb_free();
+	long par_off = 0, par_K = 0, par_cap = 0, par_nt_last = 0, par_done = 0;
+	double *par_buf = NULL;
+	long *par_meta = NULL;
 
 	/* mode 7 (Bayesian ERGM, exchange algorithm): the burn-in loop below draws the auxiliary network at each proposed parameter
 	   (burnin = the number of auxiliary iterations), starting from the observed network; ergm_bayes.h chooses the proposals */
@@ -4230,6 +4245,60 @@ STDLL stata_call(int argc, char *argv[]) {
 		for (e = 0; e < by_no; e++) { by_oi[e] = g.elist_i[e]; by_oj[e] = g.elist_j[e]; by_obsmap[dyadkey(&g, by_oi[e], by_oj[e])] = 1; }
 		for (e = 0; e < nterms; e++) by_obs0[e] = obs[e];
 	}
+	/* parallel chains (scalar __ergm_par_chains = K > 1; plain sampling, POSIX only): K children, each with its own burn-in, random-number
+	   stream and share of the draws, started from this network; their draws and the final network of the last chain come back through shared memory */
+#ifndef _WIN32
+	{
+		ST_double kv;
+		if (mode == 0 && !g_san_on && samplesize > 1 && SF_scal_use("__ergm_par_chains", &kv) == 0 && !SF_is_missing(kv) && kv > 1.0) {
+			long c, K = (long)kv, d0, d1;
+			pid_t pids[256];
+			int bad = 0, st;
+			if (K > samplesize) K = samplesize;
+			if (K > 256) K = 256;
+			par_cap = (long)SF_nobs();
+			par_buf = (double *)mmap(NULL, (size_t)samplesize * (size_t)nterms * sizeof(double), PROT_READ | PROT_WRITE, MAP_ANON | MAP_SHARED, -1, 0);
+			par_meta = (long *)mmap(NULL, (size_t)K * (size_t)(3 + 2 * par_cap) * sizeof(long), PROT_READ | PROT_WRITE, MAP_ANON | MAP_SHARED, -1, 0);
+			if (par_buf == (double *)MAP_FAILED || par_meta == (long *)MAP_FAILED) { SF_error("ergm_mcmc: parallel(): shared memory could not be allocated\n"); return(909); }
+			par_K = K;
+			for (c = 0; c < K; c++) {
+				d0 = (samplesize * c) / K; d1 = (samplesize * (c + 1)) / K;
+				pids[c] = fork();
+				if (pids[c] < 0) { bad = 1; break; }
+				if (pids[c] == 0) {
+					g_par_child = (int)(c + 1);
+					par_off = d0;
+					samplesize = d1 - d0;
+					rng_seed(&rng, rngseed + 1000003ULL * (unsigned long long)(c + 1));
+					break;
+				}
+			}
+			if (!g_par_child) {
+				long q, dr;
+				for (c = 0; c < K; c++) {
+					if (pids[c] <= 0) continue;
+					if (waitpid(pids[c], &st, 0) < 0 || !WIFEXITED(st) || WEXITSTATUS(st) != 0) bad = 1;
+				}
+				if (bad) { SF_error("ergm_mcmc: parallel(): a chain failed\n"); return(498); }
+				for (dr = 0; dr < samplesize; dr++) {
+					if (wide) { for (k = 0; k < nterms; k++) SF_vstore((int)outcol_base, (int)(dr * nterms + k + 1), par_buf[dr * nterms + k]); }
+					else for (k = 0; k < nterms; k++) SF_vstore((int)(outcol_base + k), (int)(dr + 1), par_buf[dr * nterms + k]);
+				}
+				naccept = 0; ntried = 0;
+				for (c = 0; c < K; c++) { long *sl = par_meta + c * (3 + 2 * par_cap); naccept += sl[1]; ntried += sl[2]; }
+				{
+					long *sl = par_meta + (K - 1) * (3 + 2 * par_cap);
+					par_nt_last = sl[0];
+					if (par_nt_last <= par_cap) {
+						for (q = 0; q < par_nt_last; q++) SF_vstore(1, (int)(q + 1), (ST_double)sl[3 + 2 * q]), SF_vstore(2, (int)(q + 1), (ST_double)sl[4 + 2 * q]);
+					}
+				}
+				burnin = 0; samplesize = 0;
+				par_done = 1;
+			}
+		}
+	}
+#endif
 	for (;;) {
 	if (mode == 7) {
 		long q;
@@ -4244,8 +4313,8 @@ STDLL stata_call(int argc, char *argv[]) {
 		double *chg = g_chg;
 		int propfail = 0;
 		if (e6c.code) {
-			if (e6_step(&g, &rng, &e6c, nterms, termcodes, attridx, p1, p2, covidx, attrs, covmats, n, theta, cur) < 0) { SF_error("ergm_mcmc: the Metropolis-Hastings proposal failed (no valid move for this constraint)\n"); return(198); }
-			if (e6maxedges > 0 && g.nties > e6maxedges) { SF_error("ergm_mcmc: the number of ties exceeded mcmcmaxedges()\n"); return(198); }
+			if (e6_step(&g, &rng, &e6c, nterms, termcodes, attridx, p1, p2, covidx, attrs, covmats, n, theta, cur) < 0) { SF_error("ergm_mcmc: the Metropolis-Hastings proposal failed (no valid move for this constraint)\n"); { PAR_DIE(); return(198); } }
+			if (e6maxedges > 0 && g.nties > e6maxedges) { SF_error("ergm_mcmc: the number of ties exceeded mcmcmaxedges()\n"); { PAR_DIE(); return(198); } }
 			continue;
 		}
 		if (fixed_density) {
@@ -4290,13 +4359,13 @@ STDLL stata_call(int argc, char *argv[]) {
 		}
 		if (proposal_code == 3) {
 			propfail = propose_spdyad(&g, &rng, &pi, &pj, &logratio);
-			if (propfail == 1) { SF_error("ergm_mcmc: freedyads() mask has no free dyad to propose after 1,000,000 draws\n"); return(198); }
+			if (propfail == 1) { SF_error("ergm_mcmc: freedyads() mask has no free dyad to propose after 1,000,000 draws\n"); { PAR_DIE(); return(198); } }
 			if (propfail == 2) continue;
 		}
 		else if (g.has_mask) {
 			if (proposal_code == 2) propfail = propose_tnt_masked(&g, &rng, &pi, &pj, &logratio);
 			else propfail = propose_uniform_masked(&g, &rng, &pi, &pj, &logratio);
-			if (propfail) { SF_error("ergm_mcmc: freedyads() mask has no free dyad to propose after 1,000,000 draws\n"); return(198); }
+			if (propfail) { SF_error("ergm_mcmc: freedyads() mask has no free dyad to propose after 1,000,000 draws\n"); { PAR_DIE(); return(198); } }
 		}
 		else if (proposal_code == 2) propose_tnt(&g, &rng, &pi, &pj, &logratio);
 		else propose_uniform(&g, &rng, &pi, &pj, &logratio);
@@ -4371,9 +4440,9 @@ STDLL stata_call(int argc, char *argv[]) {
 			int propfail = 0;
 			if (e6c.code) {
 				int e6r = e6_step(&g, &rng, &e6c, nterms, termcodes, attridx, p1, p2, covidx, attrs, covmats, n, theta, cur);
-				if (e6r < 0) { SF_error("ergm_mcmc: the Metropolis-Hastings proposal failed (no valid move for this constraint)\n"); return(198); }
+				if (e6r < 0) { SF_error("ergm_mcmc: the Metropolis-Hastings proposal failed (no valid move for this constraint)\n"); { PAR_DIE(); return(198); } }
 				ntried++; naccept += e6r;
-				if (e6maxedges > 0 && g.nties > e6maxedges) { SF_error("ergm_mcmc: the number of ties exceeded mcmcmaxedges()\n"); return(198); }
+				if (e6maxedges > 0 && g.nties > e6maxedges) { SF_error("ergm_mcmc: the number of ties exceeded mcmcmaxedges()\n"); { PAR_DIE(); return(198); } }
 				continue;
 			}
 			if (fixed_density) {
@@ -4422,13 +4491,13 @@ STDLL stata_call(int argc, char *argv[]) {
 			}
 			if (proposal_code == 3) {
 				propfail = propose_spdyad(&g, &rng, &pi, &pj, &logratio);
-				if (propfail == 1) { SF_error("ergm_mcmc: freedyads() mask has no free dyad to propose after 1,000,000 draws\n"); return(198); }
+				if (propfail == 1) { SF_error("ergm_mcmc: freedyads() mask has no free dyad to propose after 1,000,000 draws\n"); { PAR_DIE(); return(198); } }
 				if (propfail == 2) { ntried++; continue; }
 			}
 			else if (g.has_mask) {
 				if (proposal_code == 2) propfail = propose_tnt_masked(&g, &rng, &pi, &pj, &logratio);
 				else propfail = propose_uniform_masked(&g, &rng, &pi, &pj, &logratio);
-				if (propfail) { SF_error("ergm_mcmc: freedyads() mask has no free dyad to propose after 1,000,000 draws\n"); return(198); }
+				if (propfail) { SF_error("ergm_mcmc: freedyads() mask has no free dyad to propose after 1,000,000 draws\n"); { PAR_DIE(); return(198); } }
 			}
 			else if (proposal_code == 2) propose_tnt(&g, &rng, &pi, &pj, &logratio);
 			else propose_uniform(&g, &rng, &pi, &pj, &logratio);
@@ -4462,15 +4531,25 @@ STDLL stata_call(int argc, char *argv[]) {
 			}
 		}
 		CUT_CHECK();
-		if (e6maxedges > 0 && g.nties > e6maxedges) { SF_error("ergm_mcmc: the number of ties exceeded mcmcmaxedges()\n"); return(198); }
-		if (wide) { for (k = 0; k < nterms; k++) SF_vstore((int)outcol_base, (int)(draw * nterms + k + 1), cur[k]); }
+		if (e6maxedges > 0 && g.nties > e6maxedges) { SF_error("ergm_mcmc: the number of ties exceeded mcmcmaxedges()\n"); { PAR_DIE(); return(198); } }
+		if (g_par_child) { for (k = 0; k < nterms; k++) par_buf[(par_off + draw) * nterms + k] = cur[k]; }
+		else if (wide) { for (k = 0; k < nterms; k++) SF_vstore((int)outcol_base, (int)(draw * nterms + k + 1), cur[k]); }
 		else for (k = 0; k < nterms; k++) SF_vstore((int)(outcol_base + k), draw + 1, cur[k]);
 	}
 
 	/* write back final edge list so the Mata caller can rebuild its own
 	   ErgmGraph to carry state into the next MCMLE iteration (sequential
 	   MCMLE - matches ErgmMCMCSample()'s own in-place-mutation contract) */
-	if (g.nties <= (long)SF_nobs()) {
+#ifndef _WIN32
+	if (g_par_child) {
+		long *sl = par_meta + (long)(g_par_child - 1) * (3 + 2 * par_cap);
+		long q;
+		sl[0] = g.nties; sl[1] = naccept; sl[2] = ntried;
+		if (g.nties <= par_cap) for (q = 0; q < g.nties; q++) { sl[3 + 2 * q] = g.elist_i[q]; sl[4 + 2 * q] = g.elist_j[q]; }
+		_exit(0);
+	}
+#endif
+	if (!par_done && g.nties <= (long)SF_nobs()) {
 		for (i = 0; i < g.nties; i++) {
 			SF_vstore(1, i + 1, (ST_double)g.elist_i[i]);
 			SF_vstore(2, i + 1, (ST_double)g.elist_j[i]);
@@ -4494,7 +4573,7 @@ STDLL stata_call(int argc, char *argv[]) {
 		SF_scal_save("__ergm_spc_n", (ST_double)g.spc_n);
 	}
 #endif
-	SF_scal_save("__ergm_native_nties_out", (ST_double)g.nties);
+	SF_scal_save("__ergm_native_nties_out", (ST_double)(par_done ? par_nt_last : g.nties));
 	SF_scal_save("__ergm_native_naccept", (ST_double)naccept);
 	SF_scal_save("__ergm_native_ntried", (ST_double)ntried);
 

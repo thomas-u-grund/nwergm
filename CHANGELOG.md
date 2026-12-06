@@ -6,6 +6,7 @@ project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **`parallel(#)`: MCMC chains in parallel processes (R `parallel=`).** The native sampler forks # children (macOS, Linux), each with its own burn-in and random-number stream and a share of the draws; the draws come back through shared memory. Estimates agree with the single-chain fit within Monte Carlo error. Ignored on Windows.
 - **`mcmlemetric()`, `mcmledampening`, `mcmledampminess()`, `mcmledamplevel()`: R's `MCMLE.metric` (logtaylor, Median.Likelihood, EF.Likelihood, naive) and `MCMLE.dampening`.** The step of each MCMLE iteration maximises the chosen approximate log-likelihood with a port of R's trust-region optimiser; on a common sample the steps equal R's to 1e-4, and fits on the Florentine marriage network agree with R's (Median.Likelihood: -1.6232 / 0.2459 in both). Not available with curved terms.
 - **`nwergm ergmito`: exact likelihood of a sample of small networks (R ergmito).** All graphs of the size are enumerated (up to 22 dyads); the maximum likelihood estimate and the exact standard errors equal a direct R computation (20 directed 4-node networks, edges + mutual).
 - **`nwergm ego ..., simpopsize() simname() simnsim()`: simulation at another population size (R `simulate()` of an ergm.ego fit with `popsize=`).** The network of the new size is built from the egos, annealed to the scaled statistics, and simulated with the network size adjustment. Mesa example: 420 mean ties over 5 networks of 410 nodes (R: 424.8, scaled target 406).

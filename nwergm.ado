@@ -177,9 +177,16 @@ program _nwergm_fit, eclass
 		OFFSET(string) COEFLABEL(string) LOGSTAT(string) EXPSTAT(string) STRUCTURAL(string asis) OPERATORS(string asis) SUBMODEL(string) NOLOGLIK EXACTLL MCLL BRIDGESTEPS(integer 16) BRIDGESAMPLESIZE(integer 0) BRIDGEINTERVAL(integer 0) ///
 		INIT(string) MPLETYPE(string) MPLECHECK(string) MPLECOVariance(string) ESTimate(string) MAINMETHOD(string) ///
 		MCMLETERMination(string) MCMLECONFidence(real 0.99) MCMLESTEPLength(real 1) MCMLESTEPMargin(real 0.05) ///
-		MCMLEEFFectivesize(real -1) MCMLEMETric(string) MCMLEDAMPening MCMLEDAMPMINess(real 20) MCMLEDAMPLevel(real 0.1) CDNSteps(integer 8) CDSAMPLEsize(integer 0) SABURNin(integer 16384) SAINTERval(integer 1024) SAPHASE3(integer 1000) SAGAIN(real 0.1) SANSUB(integer 4) ///
+		MCMLEEFFectivesize(real -1) PARallel(integer 0) MCMLEMETric(string) MCMLEDAMPening MCMLEDAMPMINess(real 20) MCMLEDAMPLevel(real 0.1) CDNSteps(integer 8) CDSAMPLEsize(integer 0) SABURNin(integer 16384) SAINTERval(integer 1024) SAPHASE3(integer 1000) SAGAIN(real 0.1) SANSUB(integer 4) ///
 		CONSTRAINTS(string asis) OBSCONSTRAINTS(string asis) MCMCMAXEDGES(integer 0) MCMCPROP(string asis) ///
 		EGOTARGET(string) EGONAMES(string) EGOVT(string) EGOSHIFT(real 0) BTDESIGN(string) TARGETstats(string) SAN(string) SANSTEPS(integer 200000) SANTAU(real 1) GODfather(string) ERGMITOENUM(string) * ]
+	// parallel(#): # MCMC chains in parallel processes (R parallel=; macOS and Linux)
+	capture scalar drop __ergm_par_chains
+	if `parallel' < 0 | `parallel' > 256 {
+		di as err "parallel() must be between 0 and 256."
+		exit 198
+	}
+	if `parallel' > 1 scalar __ergm_par_chains = `parallel'
 	// the target statistics of an egocentric fit (nwergm ego) must not outlive a refused call
 	capture mata: mata drop ergm_target
 	local __ego = ("`egotarget'" != "")

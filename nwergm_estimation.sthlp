@@ -88,6 +88,9 @@ step length off), {opt mcmleeff:ectivesize(#)} ({cmd:MCMLE.effectiveSize}, 64),
 {opt mcmcburnin()}, {opt mcmcinterval()} and {opt mcmcsamplesize()} ({cmd:MCMLE.burnin}, {cmd:MCMLE.interval}, {cmd:MCMLE.samplesize}).{p_end}
 
 {phang}
+{opt par:allel(#)} ({cmd:parallel}) draws the MCMC sample with # chains in separate processes, each with its own burn-in and random-number stream and a share of the draws, started from the current network; the last chain's final network starts the next iteration. Available on macOS and Linux; on Windows the option is ignored and one chain is used. # may be 2 to 256.{p_end}
+
+{phang}
 {opt mcmlemet:ric(lognormal|logtaylor|median.likelihood|ef.likelihood|naive)} ({cmd:MCMLE.metric}, default lognormal) chooses the approximation of the log-likelihood that each MCMLE iteration maximises:
 the log-normal approximation has a closed-form step; the other metrics are maximised numerically with the same trust-region Newton method as R. They are not available for models with curved terms.
 {opt mcmledamp:ening} ({cmd:MCMLE.dampening}) with {opt mcmledampminess(#)} (20) and {opt mcmledamplevel(#)} (0.1) rejects steps of the logtaylor metric for which the effective sample size of the importance weights would fall below the minimum.
