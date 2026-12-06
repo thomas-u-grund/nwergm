@@ -29,6 +29,9 @@ program _nwergm_ops, rclass
 		else if inlist("`opname'", "s", "f", "nodematchfilter", "symmetrize", "project", "proj1", "proj2", "layer") {
 			_nwergm_ops_derived `netname', args(`"`opargs'"') nodes(`nodes') directed(`directed') twomode(`twomode') nebase(`ne') type(`type') kind(`opname')
 		}
+		else if "`opname'" == "lsp" {
+			_nwergm_ops_lsp `netname', args(`"`opargs'"') nebase(`ne')
+		}
 		else if inlist("`opname'", "curve", "parametrise", "parametrize") {
 			_nwergm_ops_curve `netname', args(`"`opargs'"') nodes(`nodes') directed(`directed') twomode(`twomode') nebase(`ne') type(`type')
 		}
@@ -570,5 +573,28 @@ program _nwergm_ops_curve, rclass
 	mata: __nwergm_last_M.addterm("op:sum", `q', &stat_op(), &change_op(), `td', ergm_ops_words(st_local("params")))
 	return local temps "`td'"
 	return scalar dep = `dep'
+	return scalar nebase = `ne'
+end
+
+* the operator LSP(x, nl() k() tb() t1() t2() dir() type() inord() sk() gw() par() names()): one term instance "op:lsp"
+capture program drop _nwergm_ops_lsp
+program _nwergm_ops_lsp, rclass
+	version 14
+	syntax anything(name=netname), ARGS(string) NEBASE(integer)
+	local ne = `nebase'
+	mata: __a = ergm_ops_split1(st_local("args"))
+	mata: st_local("opts", __a[2])
+	foreach o in nl k tb t1 t2 dir type inord sk gw par names {
+		mata: __ok = 0
+		mata: st_local("o_`o'", ergm_ops_getopt(st_local("opts"), "`o'", __ok))
+	}
+	local td "__netd_`++ne'"
+	mata: `td' = ErgmTermData()
+	mata: `td'.opkind = "lsp"
+	mata: `td'.opnum = (`o_nl', `o_k', `o_tb', `o_t1', `o_t2', `o_dir', `o_type', `o_inord', `o_sk', `o_gw', `: word count `o_par'')
+	mata: `td'.opW = (`=subinstr(strtrim("`o_par'"), " ", ",", .)')
+	mata: __nwergm_last_M.addterm("op:lsp", `: word count `o_par'', &ergm_lsp_stat(), &change_op(), `td', ergm_ops_words(st_local("o_names")))
+	return local temps "`td'"
+	return scalar dep = 1
 	return scalar nebase = `ne'
 end

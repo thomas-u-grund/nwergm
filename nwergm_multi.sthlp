@@ -85,9 +85,37 @@ is that of the logical layer{p_end}
 Each logical layer is a network on the actors that the plugin keeps up to date with every toggle of a tie in a layer; the model is estimated by pseudolikelihood or Monte Carlo maximum likelihood, and
 a model whose logical layers are single layers is dyad-independent. As with {cmd:nterms()}, the dyads between layers belong to the sample space of the sampler and are accounted for in the log-likelihood and in the default
 {cmd:mcmcinterval()}; the log-likelihood of an MCMLE fit is not computed.
-R's layer terms that count shared partners or two-stars across layers ({cmd:twostarL}, {cmd:espL}, {cmd:dspL}, {cmd:nspL} with their {cmd:gw} and {cmd:d} variants, and the bipartite {cmd:b1dspL}, {cmd:b2dspL}, {cmd:gwb1dspL},
-{cmd:gwb2dspL}) are not available; shared-partner terms of one logical layer are, through {cmd:L()}. {cmd:mutualL()} has no {cmd:same()}, {cmd:diff()}, {cmd:by()} or {cmd:keep()}, and layer weights
-({cmd:L(~terms, ~2*la)}) are not available.
+{cmd:mutualL()} has no {cmd:same()}, {cmd:diff()}, {cmd:by()} or {cmd:keep()}, and layer weights ({cmd:L(~terms, ~2*la)}) are not available.
+
+{title:Shared partners and two-stars across layers}
+
+{pstd}
+R's layer-aware terms that read several layers at once are calls of {cmd:lterms()} as well. A tie of a {it:path} layer and a tie of a second path layer form a two-path (or a shared partnership), and the statistic counts the
+dyads of a {it:base} layer by the number of these two-paths. Logical layers are written as above; coefficients are named {cmd:L(}{it:path}{cmd:|}{it:base}{cmd:)~esp_OTP1} (R: {cmd:L(pth=(la,lb),bse=lc,inord=FALSE)~esp.OTP1}; the names are
+shortened because Stata allows 32 characters in the name of a matrix column).
+
+{p2colset 5 36 38 2}{...}
+{p2col :{cmd:espL(}{it:d}{cmd:, lbase() ls() type() inorder)}}for each {it:d}, the number of dyads with a tie in the base layer that have exactly {it:d} shared partners
+(R: {cmd:espL(d, L.base, Ls.path, type, L.in_order)}){p_end}
+{p2col :{cmd:nspL(}{it:d}{cmd:, lbase() ls() type() inorder)}}the same for the dyads without a tie in the base layer (R: {cmd:nspL}){p_end}
+{p2col :{cmd:dspL(}{it:d}{cmd:, ls() type() inorder)}}the same for all dyads (R: {cmd:dspL}); there is no base layer{p_end}
+{p2col :{cmd:gwespL(}{it:decay}{cmd:, ...)}}{cmd:gwnspL()}, {cmd:gwdspL()}: the geometrically weighted forms with a fixed decay parameter (R: {cmd:gwespL(decay, fixed=TRUE, ...)}); coefficient {cmd:L(la,lb|lc)~gwesp_OTP_0.5}{p_end}
+{p2col :{cmd:twostarL(ls(}{it:l1}{cmd: ; }{it:l2}{cmd:) type() nodistinct)}}the number of two-stars or two-paths with one tie in the logical layer {it:l1} and one in {it:l2};
+{cmd:type(out)}, {cmd:type(in)} or {cmd:type(path)} for directed networks (required there), no {cmd:type()} for undirected ones; {cmd:nodistinct} lets the two ties lead to the same node
+(R: {cmd:twostarL(Ls, type, distinct)}); coefficient {cmd:twostarL(la<>lb,distinct)}{p_end}
+{p2colreset}{...}
+
+{pstd}
+{cmd:ls(}{it:p1}{cmd: ; }{it:p2}{cmd:)} gives the layers of the two ties of the two-path ({cmd:ls(}{it:p}{cmd:)} uses the same layer for both); {cmd:lbase()} the base layer. A missing {cmd:lbase()} is the first path layer, a missing
+{cmd:ls()} is the base layer, and one of the two is required (R: {cmd:L.base}, {cmd:Ls.path}).
+The {cmd:d} variants of R's names ({cmd:despL}, {cmd:dnspL}, {cmd:dgwespL}, ...) are accepted as well. {cmd:type()} is {cmd:OTP} (default), {cmd:ITP}, {cmd:OSP} or
+{cmd:ISP} for directed networks and is ignored for undirected ones; {cmd:RTP} is not available, as in R. Unless {cmd:inorder} is given, a vertex {it:k} is a shared partner of (i,j) when the two ties join them in either order (the first
+tie in {it:p1} and the second in {it:p2}, or the other way round); with {cmd:inorder} (types {cmd:OTP} and {cmd:ITP}) only the first is counted. The decay parameter of the {cmd:gw} terms is fixed (a curved model with
+{cmd:fixed=FALSE} is not available for layers). These terms make the model dyad-dependent; estimation is by Monte Carlo maximum likelihood ({cmd:method(mcmle)}), or a pseudolikelihood for a first look. The numbers of shared
+partners are kept up to date by the plugin with every toggle of a tie in a layer.
+
+{pstd}
+Bipartite layers are not available ({cmd:b1dspL}, {cmd:b2dspL}, {cmd:gwb1dspL}, {cmd:gwb2dspL}): {cmd:nwergm multi} holds one-mode layers only.
 
 {title:Stored results}
 
@@ -121,6 +149,8 @@ R's layer terms that count shared partners or two-stars across layers ({cmd:twos
 {phang2}{cmd:. set obs 12}{p_end}
 {phang2}{cmd:. nwergm multi la lb lc, layers lterms(L(edges, ls(la)) L(edges, ls(lb)) mutualL(ls(la ; lb))) method(mple)}{p_end}
 {phang2}{cmd:. nwergm multi la lb lc, layers lterms(L(edges mutual) CMBL()) method(mple)}{p_end}
+{phang2}{cmd:. nwergm multi la lb lc, layers lterms(L(edges, ls(lc)) twostarL(ls(la ; lb) type(out)) espL(1, lbase(lc) ls(la ; lb) type(OSP))) method(mple)}{p_end}
+{phang2}{cmd:. nwergm multi la lb lc, layers lterms(L(edges, ls(lc)) gwespL(0.5, lbase(lc) ls(la ; lb))) method(mcmle) mcmcsamplesize(5000) mcmcinterval(1000)}{p_end}
 
 {title:Also see}
 

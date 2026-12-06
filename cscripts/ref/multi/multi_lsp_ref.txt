@@ -1,0 +1,53 @@
+S	ld	twostarL(ls(la ; lb) type(out))	36
+S	ld	twostarL(ls(la ; lb&lc) type(in) nodistinct)	25
+S	ld	twostarL(ls(lb ; lc) type(path))	43
+S	ld	twostarL(ls(la ; la) type(out))	34
+S	ld	espL(0 1 2 3, lbase(lc) ls(la ; lb) type(OTP))	20  4  2  0
+S	ld	nspL(0 1 2 3, lbase(lc) ls(la ; lb) type(OTP))	109  37   9   1
+S	ld	dspL(0 1 2 3, ls(la ; lb) type(OTP))	129  41  11   1
+S	ld	gwespL(0.5, lbase(lc) ls(la ; lb) type(OTP))	6.786938681
+S	ld	gwnspL(0.5, lbase(lc) ls(la ; lb) type(OTP))	51.08951152
+S	ld	gwdspL(0.5, ls(la ; lb) type(OTP))	57.87645021
+S	ld	espL(0 1 2 3, lbase(lc) ls(la ; lb) type(ITP))	20  4  1  1
+S	ld	nspL(0 1 2 3, lbase(lc) ls(la ; lb) type(ITP))	109  37  10   0
+S	ld	dspL(0 1 2 3, ls(la ; lb) type(ITP))	129  41  11   1
+S	ld	gwespL(0.5, lbase(lc) ls(la ; lb) type(ITP))	6.941756802
+S	ld	gwnspL(0.5, lbase(lc) ls(la ; lb) type(ITP))	50.9346934
+S	ld	gwdspL(0.5, ls(la ; lb) type(ITP))	57.87645021
+S	ld	espL(0 1 2 3, lbase(lc) ls(la ; lb) type(OSP))	17  8  0  1
+S	ld	nspL(0 1 2 3, lbase(lc) ls(la ; lb) type(OSP))	103  42  10   1
+S	ld	dspL(0 1 2 3, ls(la ; lb) type(OSP))	120  50  10   2
+S	ld	gwespL(0.5, lbase(lc) ls(la ; lb) type(OSP))	9.548287462
+S	ld	gwnspL(0.5, lbase(lc) ls(la ; lb) type(OSP))	57.48298086
+S	ld	gwdspL(0.5, ls(la ; lb) type(OSP))	67.03126833
+S	ld	espL(0 1 2 3, lbase(lc) ls(la ; lb) type(ISP))	20  5  0  1
+S	ld	nspL(0 1 2 3, lbase(lc) ls(la ; lb) type(ISP))	114  33   8   1
+S	ld	dspL(0 1 2 3, ls(la ; lb) type(ISP))	134  38   8   2
+S	ld	gwespL(0.5, lbase(lc) ls(la ; lb) type(ISP))	6.548287462
+S	ld	gwnspL(0.5, lbase(lc) ls(la ; lb) type(ISP))	45.69604218
+S	ld	gwdspL(0.5, ls(la ; lb) type(ISP))	52.24432965
+S	ld	espL(0 1 2 3, lbase(lc) ls(la ; lb) inorder)	23  2  1  0
+S	ld	espL(0 1 2 3, lbase(lc) ls(lb ; la) inorder)	21  4  1  0
+S	ld	nspL(0 1 2 3, lbase(lc) ls(la ; lb) type(ITP) inorder)	123  28   5   0
+S	ld	dspL(0 1 2 3, ls(la ; lb) type(OTP) inorder)	145  31   6   0
+S	ld	espL(0 1 2 3, lbase(lc))	20  4  2  0
+S	ld	espL(0 1 2 3, ls(la & lb))	14  1  0  0
+S	ld	espL(0 1 2, lbase(la | lb) ls(lc & !la ; lb))	28  8  0
+S	ld	dgwespL(0.7, lbase(lc) ls(la ; lb))	7.006829392
+S	lu	twostarL(ls(la ; lb))	23
+S	lu	twostarL(ls(la ; lb&lc) nodistinct)	13
+S	lu	espL(0 1 2 3, lbase(lc) ls(la ; lb))	12  5  0  0
+S	lu	nspL(0 1 2 3, lbase(lc) ls(la ; lb))	59 15  0  0
+S	lu	dspL(0 1 2 3, ls(la ; lb))	71 20  0  0
+S	lu	gwespL(0.5, lbase(lc) ls(la ; lb))	5
+S	lu	gwnspL(0.5, lbase(lc) ls(la ; lb))	15
+S	lu	gwdspL(0.5, ls(la ; lb))	20
+S	lu	espL(0 1 2, lbase(lc) ls(la & lb ; lc))	15  2  0
+S	lu	espL(0 1 2 3, ls(la))	6 0 0 0
+F	ld	ldA	b -1.7917594691 -0.9854251438	se 0.21182830209 0.09618982108	ll -233.9097091
+F	ld	ldB	b -1.601999939 -1.389873944 -1.444698640	se 0.2291298684 0.2117675051 0.2744584534	ll -253.1898156
+F	ld	ldC	b -1.7617132584 -0.1126329172 -0.4455856043	se 0.21578151331 0.15819153952 0.05535492615	ll -274.1953979
+F	ld	ldD	b -1.4394760135 -0.8076731091 -0.4092381532	se 0.2605385950 0.1118977504 0.1071274919	ll -252.8410962
+F	lu	luA	b -1.5744055135 -0.8317785886  0.4264249589	se 0.2861273695 0.1232881744 0.3594464759	ll -117.4157422
+F	lu	luB	b -1.5711687414  0.4142249633 -0.6776631059	se 0.2793576951 0.2759516466 0.1140762797	ll -142.7802815
+F	ld	ldM	b -1.7986508001 -0.6241020279	se 0.21065879956 0.07925130626	ll -242.4295242
