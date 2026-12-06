@@ -14674,7 +14674,7 @@ real matrix ergm_mple_design_mata(class ErgmModel scalar M, class ErgmGraph scal
 	real matrix D, free
 	real colvector keep, ii, jj
 	real scalar n, a, b, pos
-	if (!(G.has_dyadmask & M.native_enabled_sample & !M.native_enabled & ns_has_struct(M) & M.nparam() <= 256)) {
+	if (!(G.has_dyadmask & M.native_enabled_sample & !M.native_enabled & (ns_has_struct(M) | ergm_st_hasops(M)) & M.nparam() <= 256)) {
 		return(M.build_mple_data(G))
 	}
 	D = ErgmNativeBuildMPLEData(M, G)
@@ -17854,3 +17854,14 @@ real matrix ergm_st_put(real matrix A, real matrix B, real scalar k, real scalar
 
 end
 
+// ---- nwergm stergm with cross() and change(): joint model on logical layers ----
+mata:
+mata set matastrict off
+
+// 1 when the model has an operator term (its statistics exist only in the plugin)
+real scalar ergm_st_hasops(class ErgmModel scalar M)
+{
+	return(sum(substr(M.names, 1, 3) :== "op:") > 0)
+}
+
+end

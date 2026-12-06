@@ -15,7 +15,7 @@
 {title:Syntax}
 
 {p 8 17 2}
-{cmd:nwergm stergm} {it:net1 net2 ... netT}{cmd:,} [{opt form(terms)}] [{opt persist(terms)}] [{opt diss(terms)}] [{it:options}]
+{cmd:nwergm stergm} {it:net1 net2 ... netT}{cmd:,} [{opt form(terms)}] [{opt persist(terms)}] [{opt diss(terms)}] [{opt cross(terms)}] [{opt change(terms)}] [{it:options}]
 
 {synoptset 24 tabbed}{...}
 {synopthdr}
@@ -23,13 +23,15 @@
 {synopt:{opt form(terms)}}terms of the formation model{p_end}
 {synopt:{opt pers:ist(terms)}}terms of the persistence model{p_end}
 {synopt:{opt diss(terms)}}terms of the persistence model with the signs of their coefficients reversed (dissolution){p_end}
+{synopt:{opt cross(terms)}}terms evaluated on the network at {it:t} (R: {cmd:Cross()}); estimated jointly with all other terms{p_end}
+{synopt:{opt change(terms)}}terms evaluated on the network of the dyads that differ between {it:t}-1 and {it:t} (R: {cmd:Change()}); estimated jointly{p_end}
 {synopt:{opt level(#)}}confidence level; default 95{p_end}
 {synopt:{opt seed(#)}}random-number seed of the Monte Carlo fit{p_end}
 {synopt:{opt nolog}}suppress the progress lines{p_end}
 {synopt:{it:fit options}}{opt method()}, {opt mcmcsamplesize()}, {opt mcmcinterval()}, {opt mcmcburnin()}, {opt mcmleiterations()} and the other options of the fit of {help nwergm}{p_end}
 {synoptline}
 {p 4 6 2}
-At least one of {opt form()}, {opt persist()} and {opt diss()} is required. {it:terms} are the terms of {help nwergm}, for example
+At least one of {opt form()}, {opt persist()}, {opt diss()}, {opt cross()} and {opt change()} is required. {it:terms} are the terms of {help nwergm}, for example
 {cmd:form(edges mutual nodematch(group) gwesp(0.5))}. {cmd:edges} is not added by the command: write it in the term lists.
 
 
@@ -59,6 +61,17 @@ can change, which is the exact conditional maximum likelihood estimate; the coef
 A model with dyad-dependent terms ({cmd:mutual}, {cmd:triangle}, {cmd:gwesp()}, {cmd:structural()} terms, and so on) is fitted by Monte Carlo maximum
 likelihood in which the dyads that cannot change are held fixed; the coefficients and standard errors then equal those of R to the Monte Carlo error. Choose
 {opt method(mple)} for the pseudolikelihood of such a model.
+
+{pstd}
+{opt cross()} and {opt change()} add terms that couple formation and persistence: {opt cross()} terms are statistics of the network at {it:t} itself (the
+cross-section, {cmd:Cross()} in R), {opt change()} terms are statistics of the network that has a tie where the networks at {it:t}-1 and {it:t} differ ({cmd:Change()}
+in R). Their statistics depend on the formation and the persistence dyads together, so with {opt cross()} or {opt change()} all coefficients, those of
+{opt form()}, {opt persist()} and {opt diss()} too, are estimated in one model for the network at {it:t} given the network at {it:t}-1, in which every dyad can change; the
+covariance matrix is then not block diagonal. Write the terms so that the model is identified: {cmd:cross(edges)} next to {cmd:form(edges)} and
+{cmd:persist(edges)}, for example, repeats the information of the two (R reports a missing coefficient). The equations of the coefficient vector are {cmd:Form}, {cmd:Persist},
+{cmd:Diss}, {cmd:Cross} and {cmd:Change}. A model whose terms are dyad-independent is fitted by logistic regression (the exact conditional maximum likelihood, equal to
+{cmd:tergm()} to the printed digits, including the log-likelihood in {cmd:e(ll)}); a model with dyad-dependent terms ({cmd:cross(triangle)}, {cmd:change(mutual)}, ...) by Monte
+Carlo maximum likelihood over the networks at {it:t}. Dyadic covariates ({cmd:edgecov()}) are not available in the term lists of a model with {opt cross()} or {opt change()}.
 
 {pstd}
 The networks must have the same nodes in the same order, the same direction, no missing dyads, and be one-mode. Nodal covariates are variables of the data in
@@ -108,6 +121,15 @@ available.
 
 {pstd}Homophily in formation and persistence, a covariate in formation{p_end}
 {phang2}{cmd:. nwergm stergm y1 y2 y3 y4 y5, form(edges nodematch(group)) persist(edges nodematch(group)) nolog}{p_end}
+
+{pstd}A statistic of the network at {it:t}: homophily acting in formation and persistence alike (R: {cmd:Cross(~nodematch("group"))}){p_end}
+{phang2}{cmd:. nwergm stergm y1 y2 y3 y4 y5, form(edges) persist(edges) cross(nodematch(group)) nolog}{p_end}
+
+{pstd}A statistic of the change network (R: {cmd:Change(~nodematch("group"))}){p_end}
+{phang2}{cmd:. nwergm stergm y1 y2 y3 y4 y5, form(edges) persist(edges) change(nodematch(group)) nolog}{p_end}
+
+{pstd}A dyad-dependent term of the network at {it:t} (Monte Carlo fit){p_end}
+{phang2}{cmd:. nwergm stergm y1 y2 y3 y4 y5, form(edges) persist(edges) cross(triangle) seed(1) nolog}{p_end}
 
 {pstd}A dyad-dependent term in the formation model (Monte Carlo fit){p_end}
 {phang2}{cmd:. nwergm stergm y1 y2 y3 y4 y5, form(edges triangle) persist(edges) seed(1) nolog}{p_end}
