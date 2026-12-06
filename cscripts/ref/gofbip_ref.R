@@ -1,0 +1,13 @@
+suppressMessages(library(ergm))
+set.seed(41)
+B <- matrix(rbinom(12*15,1,.22), 12, 15)   # 12 first-mode x 15 second-mode actors
+write.csv(B,"gofb_B.csv",row.names=FALSE)
+y <- network(B, bipartite=12, directed=FALSE)
+f <- ergm(y ~ edges + b1star(2), control=control.ergm(seed=5, MCMC.samplesize=4000))
+print(round(summary(f)$coefficients[,1:2],4))
+g <- gof(f, GOF=~b1degree+b2degree, control=control.gof.ergm(nsim=400, seed=6, MCMC.burnin=20000, MCMC.interval=2000))
+sm <- function(x) cbind(obs=x[,"obs"], mean=x[,"mean"])
+print(round(g$pval.b1deg,3)); print(round(g$summary.b1deg[,c("obs","mean","min","max","MC p-value")],3))
+print(round(g$summary.b2deg[,c("obs","mean","min","max","MC p-value")],3))
+write.csv(round(cbind(g$summary.b1deg[,c("obs","mean")]),4), "gofb_b1.csv")
+write.csv(round(cbind(g$summary.b2deg[,c("obs","mean")]),4), "gofb_b2.csv")
