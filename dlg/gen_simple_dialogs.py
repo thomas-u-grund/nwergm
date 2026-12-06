@@ -43,6 +43,8 @@ CMDS = {
    tabs=[("Models", [opt("form", "form", "terms of the formation model, e.g. edges mutual", 560),
                      opt("persist", "persist", "terms of the persistence model", 560),
                      opt("diss", "diss", "terms of the dissolution model (signs reversed)", 560),
+                     opt("cross", "cross", "terms evaluated on the network at t (R Cross())", 560),
+                     opt("change", "change", "terms evaluated on the network of changed dyads (R Change())", 560),
                      raw("terms", "other options", "other nwergm options, e.g. method(mple) mcmcsamplesize(20000)")]),
          ("Output", [opt("level", "level", "confidence level; default 95"),
                      opt("seed", "seed", "random-number seed"),
