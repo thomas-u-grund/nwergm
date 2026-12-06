@@ -16613,11 +16613,11 @@ void ergm_godfather_run(class ErgmModel scalar M, class ErgmGraph scalar G, stri
 	real colvector tm
 	real scalar r, k, i
 	C = st_matrix(chname)
-	if (cols(C) != 3 | rows(C) == 0) {
-		errprintf("godfather() needs a matrix with the columns time, tail and head\n")
+	if ((cols(C) != 3 & cols(C) != 4) | rows(C) == 0) {
+		errprintf("godfather() needs a matrix with the columns time, tail, head and optionally the new value of the dyad (0 or 1)\n")
 		exit(198)
 	}
-	C = sort(C, 1)
+	C = C[order(C[., 1], 1), .]
 	tm = uniqrows(C[., 1])
 	S = J(rows(tm), M.nparam(), .)
 	i = 1
@@ -16628,7 +16628,8 @@ void ergm_godfather_run(class ErgmModel scalar M, class ErgmGraph scalar G, stri
 				errprintf("godfather(): a change involves a dyad outside the network\n")
 				exit(198)
 			}
-			G.toggle(C[i,2], C[i,3])
+			if (cols(C) == 3) G.toggle(C[i,2], C[i,3])
+			else if (G.has_edge(C[i,2], C[i,3]) != (C[i,4] != 0)) G.toggle(C[i,2], C[i,3])
 			i++
 		}
 		S[r, .] = M.full_statistic(G)
