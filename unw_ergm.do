@@ -8264,15 +8264,29 @@ real scalar ergm_op_merge(class ErgmModel scalar S1, real scalar X, real matrix 
 	if (aoff + cols(S1.native_attrmat) > 64) return(0)
 	ergm_op_appendcols(attrmat, S1.native_attrmat)
 	if (cols(S1.native_covmatstack) > 0) {
+		// samenodes: 0 no covariates allowed, 1 the sub-network has the nodes of the parent, > 1 (a Layer context): the parent has
+		// samenodes nodes and the covariates of the nl-node derived network are padded with zeros to the size of the parent
+		real matrix csub
+		real scalar nbl, bq
+		csub = S1.native_covmatstack
 		if (!samenodes) return(0)
+		if (samenodes > 1) {
+			nbl = cols(csub) / rows(csub)
+			if (rows(csub) > samenodes) return(0)
+			sx = J(samenodes, 0, 0)
+			for (bq=1; bq<=nbl; bq++) {
+				sx = (sx, (csub[., ((bq-1)*rows(csub)+1)..(bq*rows(csub))], J(rows(csub), samenodes - rows(csub), 0) \ J(samenodes - rows(csub), samenodes, 0)))
+			}
+			csub = sx
+		}
 		if (cols(covstack) > 0) {
-			if (rows(covstack) != rows(S1.native_covmatstack)) return(0)
+			if (rows(covstack) != rows(csub)) return(0)
 			coff = cols(covstack) / rows(covstack)
 		}
 		else coff = 0
-		if (coff + cols(S1.native_covmatstack) / rows(S1.native_covmatstack) > 8) return(0)
-		if (cols(covstack) == 0) covstack = S1.native_covmatstack
-		else covstack = (covstack, S1.native_covmatstack)
+		if (coff + cols(csub) / rows(csub) > 8) return(0)
+		if (cols(covstack) == 0) covstack = csub
+		else covstack = (covstack, csub)
 	}
 	else coff = (cols(covstack) > 0 ? cols(covstack) / rows(covstack) : 0)
 	ctxoff = rows(ctxrows)
@@ -8362,6 +8376,7 @@ real scalar ergm_op_flatten(class ErgmModel scalar M, real scalar t, class ErgmT
 	if (!ErgmNativeSetup(*td.opsub[1], 0)) return(0)
 	S1 = *td.opsub[1]
 	samenodes = (kd == "filter" | kd == "sym")
+	if (kd == "layer") samenodes = td.opnum[1] * td.opnum[2]
 	X = rows(ctxrows) + 1
 	if (kd == "filter") {
 		if (!ErgmNativeSetup(*td.opfilter, 0)) return(0)
@@ -18016,6 +18031,35 @@ mata set matastrict off
 real scalar ergm_st_hasops(class ErgmModel scalar M)
 {
 	return(sum(substr(M.names, 1, 3) :== "op:") > 0)
+}
+
+end
+
+// ---- nwergm stergm with cross() and change(): exact linear dependence of additive terms ----
+mata:
+mata set matastrict off
+
+// sets the local __depnote to the additive terms that are in Cross() or Change() and also in Form() and Persist()
+void ergm_st_depnote(string scalar form, string scalar pers, string scalar cross, string scalar change)
+{
+	string rowvector wf, wp, wc, wh
+	string scalar out, w
+	real scalar k, j
+	st_local("__depnote", "")
+	if (strtrim(form) == "" | strtrim(pers) == "") return
+	wf = ergm_ops_words(form)
+	wp = ergm_ops_words(pers)
+	out = ""
+	for (j=1; j<=2; j++) {
+		if (strtrim(j == 1 ? cross : change) == "") continue
+		wc = ergm_ops_words(j == 1 ? cross : change)
+		for (k=1; k<=cols(wc); k++) {
+			w = wc[k]
+			if (!regexm(w, "^(edges|nodecov|nodematch|nodefactor|nodeicov|nodeocov|nodeifactor|nodeofactor|edgecov|sender|receiver|absdiff|sociality)")) continue
+			if (any(wf :== w) & any(wp :== w)) out = out + (out == "" ? "" : ", ") + (j == 1 ? "Cross" : "Change") + "(" + w + ")"
+		}
+	}
+	st_local("__depnote", out)
 }
 
 end

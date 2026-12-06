@@ -97,8 +97,8 @@ capture nwergm stergm u1 u2, cross(edges) constraints(edges) nolog
 assert _rc == 198
 capture nwergm stergm u1 d2, cross(edges) nolog
 assert _rc == 198
-capture nwergm stergm u1 u2, cross(edgecov(u1)) nolog
-assert _rc == 198
+capture nwergm stergm u1 u2, cross(edgecov(nonexistentnet)) nolog
+assert _rc == 111
 capture nwergm stergm u1 u2, nolog
 assert _rc == 198
 di "PASS stergm cross 9 replay and errors"

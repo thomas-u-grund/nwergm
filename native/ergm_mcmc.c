@@ -2056,6 +2056,9 @@ static double change_term_cov(graph_t *g, int termcode, double p1, double p2, do
 	against before porting.
 */
 #include "ergm_struct.h"
+/* row stride of the dense dyadic covariate matrices: the node count of the network of the call. A term evaluated on a derived network
+   (the Layer context of nwergm stergm with cross()/change()) has fewer nodes than that, and its covariate is padded to the full size. */
+static long g_covn = 0;
 static double change_term(graph_t *g, int termcode, double p1, double p2, double *attr, double *cm, long n, double delta, long i, long j) {
 	g_cut_cur = 0;
 	if (p2 >= 1.0) {
@@ -2298,9 +2301,9 @@ static double change_term(graph_t *g, int termcode, double p1, double p2, double
 		   as its own direct boolean comparison rather than forced into
 		   the delta-scaling shape every other case here uses. */
 		case TERMCODE_EDGECOV:
-			return delta * cm[(j-1)*n + (i-1)];
+			return delta * cm[(j-1)*(g_covn > 0 ? g_covn : n) + (i-1)];
 		case TERMCODE_HAMMING: {
-			double ref = cm[(j-1)*n + (i-1)];
+			double ref = cm[(j-1)*(g_covn > 0 ? g_covn : n) + (i-1)];
 			double tied = has_edge(g, i, j) ? 1.0 : 0.0;
 			return (tied == ref) ? 1.0 : -1.0;
 		}
@@ -3371,7 +3374,7 @@ static void ops_free(void) {
 	free(g_ctx); g_ctx = NULL; g_nctx = 0;
 	free(g_con); g_con = NULL; g_ncon = 0;
 	lsp_free();
-	g_main = NULL; g_attrp = NULL; g_covp = NULL;
+	g_main = NULL; g_attrp = NULL; g_covp = NULL; g_covn = 0;
 	fb_free();
 }
 
@@ -3940,7 +3943,7 @@ STDLL stata_call(int argc, char *argv[]) {
 			}
 		}
 	}
-	g_main = &g; g_attrp = attrs; g_covp = covmats;
+	g_main = &g; g_attrp = attrs; g_covp = covmats; g_covn = n;
 	{
 		int q, r;
 		long t;

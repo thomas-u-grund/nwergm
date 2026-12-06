@@ -7060,15 +7060,11 @@ program _nwergm_stergm_joint, eclass
 	nwunab __nets : `nets', min(2)
 	local T : word count `__nets'
 	local K = `T' - 1
-	foreach __bad in constraints obsconstraints freedyads blockdiag btdesign godfather offset operators {
+	foreach __bad in constraints obsconstraints freedyads blockdiag btdesign godfather offset operators structural {
 		if regexm(`"`options'"', "(^|[ ,])`__bad'[ ]*\(") {
 			di as err "{p 0 0 2}option {bf:`__bad'()} cannot be used with nwergm stergm{p_end}"
 			exit 198
 		}
-	}
-	if regexm(`"`form'`persist'`diss'`cross'`change'"', "(edgecov|hamming|dyadcov)[ ]*\(") {
-		di as err "{p 0 0 2}dyadic covariates are not available in the terms of a stergm model with cross() or change(){p_end}"
-		exit 198
 	}
 	local __n1 : word 1 of `__nets'
 	_nwsyntax `__n1', max(1)
@@ -7086,6 +7082,60 @@ program _nwergm_stergm_joint, eclass
 		}
 	}
 	local __dirword = cond("`__dir'" == "true", "directed", "undirected")
+	// the dyadic covariates of the term lists (edgecov, dyadcov, hamming): one stacked block-diagonal network per distinct covariate
+	// (an @ is the number of the current network); the model then sees them as covariates of the nl-node derived layers
+	local __ecmap ""
+	local __ecnames ""
+	foreach __b in form persist diss cross change {
+		local __s `"``__b''"'
+		local __tl_ ""
+		while regexm(`"`__s'"', "^(.*)(edgecov|hamming|dyadcov)[ ]*\(([^)]*)\)(.*)$") {
+			local __pre = regexs(1)
+			local __dc = regexs(2)
+			local __targs = regexs(3)
+			local __post = regexs(4)
+			local __ecs ""
+			foreach __t of local __targs {
+				local __f = 0
+				foreach __m of local __ecmap {
+					gettoken __mk __mv : __m, parse("=")
+					if "`__mk'" == "`__t'" {
+						local __ecs `__ecs' `=substr("`__mv'", 2, .)'
+						local __f = 1
+					}
+				}
+				if !`__f' {
+					local __sn "__nwj_ec`=wordcount("`__ecmap'") + 1'"
+					local __ecmap `__ecmap' `__t'=`__sn'
+					local __ecnames `__ecnames' `__sn'
+					local __ecs `__ecs' `__sn'
+					mata: __`__sn' = J(0, 0, .)
+					forvalues __k = 1/`K' {
+						local __r = `__k' + 1
+						local __tt = subinstr("`__t'", "@", "`__r'", .)
+						capture quietly nwtomata `__tt', mat(__nwst_C)
+						if _rc {
+							di as err "{p 0 0 2}the covariate network {bf:`__tt'} (`__dc'() in the stergm terms) does not exist{p_end}"
+							exit 111
+						}
+						mata: st_local("__rr", strofreal(rows(__nwst_C)))
+						if `__rr' != `__nn' {
+							di as err "{p 0 0 2}the covariate network {bf:`__tt'} has a different number of nodes than the networks of the series{p_end}"
+							exit 198
+						}
+						mata: __`__sn' = ergm_st_put(__`__sn', __nwst_C, `__k', `K')
+					}
+					capture mata: mata drop __nwst_C
+				}
+			}
+			local __tl_ `"`__dc'(`__ecs')`__post'`__tl_'"'
+			local __s `"`__pre'"'
+		}
+		local __j_`__b' `"`__s'`__tl_'"'
+	}
+	foreach __b in form persist diss cross change {
+		local `__b' `"`__j_`__b''"'
+	}
 	if "`seed'" != "" set seed `seed'
 	local nl = `K' * `__nn'
 	local tot = 2 * `nl'
@@ -7126,7 +7176,24 @@ program _nwergm_stergm_joint, eclass
 		local __tmpnets `__tmpnets' __nwj_u
 		quietly nwset, mat(__nwj_Fm) `__dirword' name(__nwj_f) nooutput
 		local __tmpnets `__tmpnets' __nwj_f
+		foreach __sn of local __ecnames {
+			mata: st_matrix("__nwj_Em", __`__sn')
+			quietly nwset, mat(__nwj_Em) `__dirword' name(`__sn') nooutput
+			local __tmpnets `__tmpnets' `__sn'
+			mata: mata drop __`__sn'
+		}
+		capture matrix drop __nwj_Em
 		matrix drop __nwj_M __nwj_Fm
+		// R tergm reports a linear dependence among the statistics when an additive term is in Cross() (or Change()) as well as in
+		// Form() and Persist(): a dyad-independent model drops the coefficient (NA in R), a Monte Carlo fit keeps it unidentified
+		mata: ergm_st_depnote(st_local("form"), st_local("persist") + " " + st_local("diss"), st_local("cross"), st_local("change"))
+		foreach __m of local __ecmap {
+			gettoken __mk __mv : __m, parse("=")
+			local __depnote = subinstr(`"`__depnote'"', "`=substr("`__mv'", 2, .)'", "`=subinstr("`__mk'", "@", "", .)'", .)
+		}
+		if `"`__depnote'"' != "" {
+			di as txt "{p 0 6 2}note: " as res "`__depnote'" as txt " is a linear combination of other terms of the model (Cross() is the sum and Change() the difference of Form() and Persist() for a statistic that adds up over the ties); its coefficient is not identified{p_end}"
+		}
 		// the model
 		local names "cur prev"
 		local __ops ""
@@ -7144,7 +7211,15 @@ program _nwergm_stergm_joint, eclass
 			forvalues __w = 1/`__nw' {
 				mata: st_local("__word", __nwj_w[`__w'])
 				local __tn "edges"
-				if "`__word'" != "edges" {
+				if regexm(`"`__word'"', "^(edgecov|hamming|dyadcov)[ ]*\(([^)]*)\)$") {
+					local __dcn = regexs(1)
+					local __dca = regexs(2)
+					local __tn ""
+					foreach __t of local __dca {
+						local __tn `__tn' `__dcn'_`__t'
+					}
+				}
+				else if "`__word'" != "edges" {
 					quietly _nwergm_fit __nwj_u, edges `__word' method(mple)
 					local __tn : colnames e(b)
 					local __rm "edges"
@@ -7152,6 +7227,14 @@ program _nwergm_stergm_joint, eclass
 				}
 				local __lab ""
 				foreach __t of local __tn {
+					local __nmk : word count `__ecmap'
+					forvalues __mi = `__nmk'(-1)1 {
+						local __m : word `__mi' of `__ecmap'
+						gettoken __mk __mv : __m, parse("=")
+						local __mv = substr("`__mv'", 2, .)
+						local __mk = subinstr("`__mk'", "@", "", .)
+						local __t = subinstr("`__t'", "`__mv'", "`__mk'", .)
+					}
 					local __lab `__lab' `__eqn'~`__t'
 					local __eqs `__eqs' `__eqn'
 				}

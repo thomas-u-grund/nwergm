@@ -415,6 +415,7 @@ program _nwergm_ops_derived, rclass
 	}
 	if inlist("`kind'", "s", "project", "proj1", "proj2", "layer") {
 		foreach dc in edgecov hamming dyadcov attrcov {
+			if "`kind'" == "layer" & "`dc'" != "attrcov" continue
 			if strpos(lower(`"`first'"'), "`dc'(") > 0 {
 				di "{p 0 0 2}{err}`=upper(substr("`kind'", 1, 1))'`=substr("`kind'", 2, .)'(): the dyadic covariate term {bf:`dc'()} cannot be used where the set of nodes changes.{p_end}"
 				error 198
