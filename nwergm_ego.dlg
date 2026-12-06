@@ -40,6 +40,15 @@ BEGIN
   TEXT      tx_ppopwt 10 204 200 ., label("ppopwt()")
   COMBOBOX  cb_ppopwt 215 202 110 ., dropdownlist contents(l_ppopwt) values(l_ppopwt_v) option(ppopwt) nomem
   TEXT      tx_h9 335 204 650 ., label("how the egos are copied into the pseudopopulation: round (default) or sample")
+  TEXT      tx_simpopsize 10 225 200 ., label("simpopsize()")
+  EDIT      ed_simpopsize 215 223 110 ., option(simpopsize) nomem
+  TEXT      tx_hsim1 335 225 650 ., label("population size to simulate networks of, from the fit (0 = none)")
+  TEXT      tx_simname 10 246 200 ., label("simname()")
+  EDIT      ed_simname 215 244 110 ., option(simname) nomem
+  TEXT      tx_hsim2 335 246 650 ., label("stub of the simulated networks")
+  TEXT      tx_simnsim 10 267 200 ., label("simnsim()")
+  EDIT      ed_simnsim 215 265 110 ., option(simnsim) nomem
+  TEXT      tx_hsim3 335 267 650 ., label("number of networks to simulate; default 1")
 END
 
 DIALOG terms, tabtitle("Terms")
@@ -141,6 +150,9 @@ BEGIN
 		optionarg main.ed_ppopsize
 		optionarg main.ed_ppopmul
 		optionarg main.cb_ppopwt
+		optionarg main.ed_simpopsize
+		optionarg main.ed_simname
+		optionarg main.ed_simnsim
 		optionarg mcmc.ed_seed
 		optionarg mcmc.ed_interval
 		optionarg mcmc.ed_burnin

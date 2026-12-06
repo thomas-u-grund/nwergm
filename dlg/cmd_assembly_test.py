@@ -31,6 +31,8 @@ CASES = {
     ],
     "nwergm_ego": [
         ("default", ['call main.vn_egoid.setvalue "id"', 'call main.ed_alters.setvalue "alt"'], "nwergm ego, edges egoid(id) alters(alt)"),
+        ("sim", ['call main.vn_egoid.setvalue "id"', 'call main.ed_alters.setvalue "alt"', 'call main.ed_simpopsize.setvalue "500"', 'call main.ed_simname.setvalue "sm"', 'call main.ed_simnsim.setvalue "3"'],
+         "nwergm ego, edges egoid(id) alters(alt) simpopsize(500) simname(sm) simnsim(3)"),
         ("terms", ['call main.vn_egoid.setvalue "id"', 'call main.ed_alters.setvalue "alt"', 'call terms.ed_degree.setvalue "0/3"',
                    'call terms.ed_degrange.setvalue "4"', 'call terms.ed_degrangeto.setvalue "8"', "call terms.cx_concurrent.seton",
                    'call terms.vl_nodefactor.setvalue "sex race"', 'call terms.vl_nodematch.setvalue "sex"', 'call terms.vl_nodematchdiff.setvalue "race"',
