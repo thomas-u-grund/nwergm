@@ -108,6 +108,12 @@ program _nwergm_run, eclass
 		capture noisily _nwergm_temporal `0'
 		exit _rc
 	}
+	// nwergm valued net, terms(...) reference(...): ERGM for a network with valued ties (R ergm with response=, ergm.count)
+	if `"`__ergm_t1'"' == "valued" & regexm(`"`0'"', "^valued[ ]+[^, ]+") {
+		gettoken __ergm_sub 0 : 0, parse(" ,")
+		capture noisily _nwergm_valued `0'
+		exit _rc
+	}
 	if `"`__ergm_t1'"' == "ergmito" & regexm(`"`0'"', "^ergmito[ ]+[^, ]+") {
 		gettoken __ergm_sub 0 : 0, parse(" ,")
 		capture noisily _nwergm_ergmito `0'
@@ -5754,3 +5760,164 @@ program _nwergm_edisplay
 	_coef_table, level(`level') `options'
 	if e(converged) != 1 di as err "The Newton iterations did not converge (" e(iterations) " iterations); the likelihood may have no finite maximum."
 end
+
+capture program drop _nwergm_valued
+program _nwergm_valued, eclass
+	version 14
+	syntax anything(name=net) , TERMs(string) [REFerence(string) SUMmary SAMPLESize(integer 1000) INTerval(integer 0) BURNin(integer 0) ///
+		MAXit(integer 25) SEED(string) INIT(numlist) Level(cilevel) NOLOG]
+	_nwsyntax `net', max(1)
+	if "`is2mode'" == "true" {
+		di as err "{p 0 0 2}nwergm valued is for one-mode networks{p_end}"
+		exit 198
+	}
+	local __dir = ("`directed'" == "true")
+	local __n = `nodes'
+	if `"`reference'"' == "" local reference "poisson"
+	local __rw = lower(word(`"`reference'"', 1))
+	local __r1 0
+	local __r2 0
+	if "`__rw'" == "poisson" local __rk 1
+	else if "`__rw'" == "binomial" {
+		local __rk 2
+		local __r1 = real(word(`"`reference'"', 2))
+		if `__r1' >= . | `__r1' < 1 | `__r1' != floor(`__r1') {
+			di as err "{p 0 0 2}reference(binomial #) needs the number of trials, a positive integer{p_end}"
+			exit 198
+		}
+	}
+	else if "`__rw'" == "geometric" local __rk 3
+	else if "`__rw'" == "discunif" {
+		local __rk 4
+		local __r1 = real(word(`"`reference'"', 2))
+		local __r2 = real(word(`"`reference'"', 3))
+		if `__r1' >= . | `__r2' >= . | `__r1' > `__r2' | `__r1' != floor(`__r1') | `__r2' != floor(`__r2') {
+			di as err "{p 0 0 2}reference(discunif # #) needs the smallest and the largest value, integers{p_end}"
+			exit 198
+		}
+	}
+	else {
+		di as err "{p 0 0 2}reference() takes poisson, geometric, binomial # or discunif # #{p_end}"
+		exit 198
+	}
+	if "`seed'" != "" set seed `seed'
+	// edgecov() networks: their valued matrices go to Stata matrices __vd_ec1, __vd_ec2, ...
+	local __ecn ""
+	local __rest `"`terms'"'
+	local __k = 0
+	while ustrregexm(`"`__rest'"', "(?i)edgecov\([ ]*([A-Za-z_][A-Za-z0-9_]*)") {
+		local __e = ustrregexs(1)
+		local __rest = ustrregexrf(`"`__rest'"', "(?i)edgecov\([ ]*[A-Za-z_][A-Za-z0-9_]*", " ")
+		local ++__k
+		local __ecn `"`__ecn' `__e'"'
+		_nwsyntax `__e', max(1) other(vdec`__k')
+		if `vdec`__k'nodes' != `__n' {
+			di as err "{p 0 0 2}edgecov() network {bf:`__e'} has a different number of nodes than {bf:`net'}{p_end}"
+			exit 198
+		}
+		mata: st_matrix("__vd_ec`__k'", editmissing(*(`vdec`__k'netobj'->get_matrix_mod(1, `__dir')), 0))
+	}
+	mata: __vd_Y = editmissing(*(`netobj'->get_matrix_mod(1, `__dir')), 0)
+	mata: __vd_M = ErgmVd()
+	capture noisily {
+		mata: __vd_M.setup(__vd_Y, `__dir', `__rk', `__r1', `__r2')
+		mata: ergm_vd_build(__vd_M, st_local("terms"), tokens(st_local("__ecn")))
+		// the observed network must lie in the support of the reference measure
+		mata: st_local("__bad", strofreal(ergm_vd_badcount(__vd_M)))
+	}
+	local __rc = _rc
+	if `__rc' {
+		capture mata: mata drop __vd_Y __vd_M
+		forvalues __i = 1/`__k' {
+			capture matrix drop __vd_ec`__i'
+		}
+		exit `__rc'
+	}
+	if `__bad' > 0 {
+		capture mata: mata drop __vd_Y __vd_M
+		di as err "{p 0 0 2}the tie values of {bf:`net'} are not in the support of the reference measure (`reference'); values must be integers, and for binomial and discunif within the range{p_end}"
+		exit 198
+	}
+	mata: st_local("__nd", strofreal(__vd_M.nd))
+	mata: st_local("__names", invtokens(ergm_vd_cleannames(__vd_M.names)))
+	if `interval' <= 0 local interval = 2 * `__nd'
+	if `burnin' <= 0 local burnin = 10 * `__nd'
+	mata: st_matrix("__vd_obs", __vd_M.stat())
+	matrix colnames __vd_obs = `__names'
+	if "`summary'" != "" {
+		matrix list __vd_obs, noheader format(%12.6g)
+		tempname st
+		matrix `st' = __vd_obs
+		capture mata: mata drop __vd_Y __vd_M
+		matrix drop __vd_obs
+		forvalues __i = 1/`__k' {
+			capture matrix drop __vd_ec`__i'
+		}
+		ereturn clear
+		ereturn matrix stats = `st'
+		ereturn local cmd "nwergm_valued_summary"
+		exit
+	}
+	// starting values
+	local p : word count `__names'
+	tempname th0 b V
+	matrix `th0' = J(1, `p', 0)
+	mata: st_local("__m", strofreal(ergm_vd_meany(__vd_M)))
+	if "`init'" != "" {
+		local __i = 0
+		foreach __x of local init {
+			local ++__i
+			if `__i' <= `p' matrix `th0'[1, `__i'] = `__x'
+		}
+	}
+	else {
+		local __i = 0
+		foreach __x of local __names {
+			local ++__i
+			if "`__x'" == "sum" & `__m' > 0 {
+				if `__rk' == 1 matrix `th0'[1, `__i'] = ln(`__m')
+				if `__rk' == 3 matrix `th0'[1, `__i'] = ln(`__m' / (1 + `__m'))
+				if `__rk' == 2 & `__m' < `__r1' matrix `th0'[1, `__i'] = ln((`__m' / `__r1') / (1 - `__m' / `__r1'))
+			}
+		}
+	}
+	if "`nolog'" == "" di as txt "Monte Carlo maximum likelihood: " `p' " statistics, " `__nd' " dyads, sample size " `samplesize' ", interval " `interval'
+	capture noisily mata: ergm_vd_fit(__vd_M, st_matrix("`th0'"), `burnin', `interval', `samplesize', `maxit', ("`nolog'" != ""), "`b'", "`V'")
+	local __rc = _rc
+	capture mata: mata drop __vd_Y __vd_M
+	forvalues __i = 1/`__k' {
+		capture matrix drop __vd_ec`__i'
+	}
+	if `__rc' {
+		capture matrix drop __vd_obs
+		exit `__rc'
+	}
+	matrix colnames `b' = `__names'
+	matrix colnames `V' = `__names'
+	matrix rownames `V' = `__names'
+	tempname obs
+	matrix `obs' = __vd_obs
+	matrix drop __vd_obs
+	local conv = scalar(__vd_conv)
+	local it = scalar(__vd_iter)
+	local mz = scalar(__vd_maxz)
+	scalar drop __vd_conv __vd_iter __vd_maxz
+	ereturn post `b' `V', obs(`__nd') properties("b V")
+	ereturn matrix obsstats = `obs'
+	ereturn scalar converged = `conv'
+	ereturn scalar iterations = `it'
+	ereturn scalar maxz = `mz'
+	ereturn scalar level = `level'
+	ereturn local cmd "nwergm"
+	ereturn local estimate "Valued MCMLE"
+	ereturn local method "mcmle"
+	ereturn local reference "`reference'"
+	ereturn local depvar "`net'"
+	ereturn local directed = cond(`__dir', "true", "false")
+	ereturn local title "ERGM for a network with valued ties"
+	di
+	di as txt "Valued ERGM, reference measure " as res "`reference'" as txt ", " as res `__nd' as txt " dyads"
+	_coef_table, level(`level')
+	if `conv' != 1 di as err "The estimation did not converge within " `maxit' " iterations; increase samplesize() or maxit()."
+end
+

@@ -1,0 +1,65 @@
+"model","term","rname","value"
+"dir","sum","sum",39
+"dir","sum(2)","sum2",71
+"dir","sum(.5)","sum0.5",31.0956473593183
+"dir","nonzero","nonzero",26
+"dir","atleast(2)","atleast.2",10
+"dir","atmost(1)","atmost.1",32
+"dir","greaterthan(1 2)","greaterthan.1",10
+"dir","greaterthan(1 2)","greaterthan.2",3
+"dir","smallerthan(2)","smallerthan.2",32
+"dir","equalto(2)","equalto.2.pm.0",7
+"dir","ininterval(1 3 0 1)","ininterval[1,3)",23
+"dir","cmp","CMP",10.2273086716038
+"dir","mutual","mutual.min",11
+"dir","mutual(nabsdiff)","mutual.nabsdiff",-17
+"dir","mutual(product)","mutual.product",22
+"dir","mutual(geometric)","mutual.geom.mean",12.5957541127251
+"dir","nodeicovar","nodeicovar",34
+"dir","nodeocovar","nodeocovar",33.2
+"dir","nodeicovar(center sqrt)","nodeicovar",-0.602222390696795
+"dir","nodeocovar(center)","nodeocovar",-3.01428571428571
+"dir","transitiveweights","transitiveweights.min.max.min",23
+"dir","transitiveweights(geomean sum geomean)","transitiveweights.geomean.sum.geomean",45.7800888899643
+"dir","cyclicalweights","cyclicalweights.min.max.min",21
+"dir","cyclicalweights(geomean sum geomean)","cyclicalweights.geomean.sum.geomean",36.473717805936
+"dir","nodecov(x)","nodecov.sum.x",201
+"dir","nodeicov(x)","nodeicov.sum.x",100
+"dir","nodeocov(x)","nodeocov.sum.x",101
+"dir","nodecov(x nonzero)","nodecov.nonzero.x",129
+"dir","edgecov(cov)","edgecov.sum.NULL",18.6745
+"dir","edgecov(cov nonzero)","edgecov.nonzero.NULL",12.4775
+"dir","absdiff(x)","absdiff.sum.x",83
+"dir","absdiff(x 2 nonzero)","absdiff.nonzero2.x",127
+"dir","nodematch(g)","nodematch.sum.g",16
+"dir","nodematch(g diff)","nodematch.sum.g.1",12
+"dir","nodematch(g diff)","nodematch.sum.g.2",4
+"dir","nodefactor(g)","nodefactor.sum.g.2",31
+"dir","sender","sender.sum2",6
+"dir","sender","sender.sum3",4
+"dir","sender","sender.sum4",5
+"dir","sender","sender.sum5",4
+"dir","sender","sender.sum6",8
+"dir","sender","sender.sum7",4
+"dir","receiver","receiver.sum2",7
+"dir","receiver","receiver.sum3",5
+"dir","receiver","receiver.sum4",6
+"dir","receiver","receiver.sum5",5
+"dir","receiver","receiver.sum6",3
+"dir","receiver","receiver.sum7",9
+"dir","diff(x)","diff.sum.t-h.x",1
+"dir","diff(x 2)","diff.sum2.t-h.x",231
+"und","sum","sum",25
+"und","nonzero","nonzero",15
+"und","atleast(2)","atleast.2",8
+"und","nodecovar","nodecovar",28.6
+"und","nodecovar(center)","nodecovar",-1.16190476190476
+"und","nodecovar(sqrt)","nodecovar",16.5825625445577
+"und","nodecovar(center sqrt)","nodecovar",-0.516442963921576
+"und","nodecov(x)","nodecov.sum.x",129
+"und","edgecov(cov)","edgecov.sum.NULL",10.8085
+"und","absdiff(x 2)","absdiff.sum2.x",105
+"und","nodematch(g diff)","nodematch.sum.g.1",7
+"und","nodematch(g diff)","nodematch.sum.g.2",3
+"und","nodefactor(g)","nodefactor.sum.g.2",21
+"und","cmp","CMP",7.74240202181578
