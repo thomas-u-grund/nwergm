@@ -108,6 +108,11 @@ program _nwergm_run, eclass
 		capture noisily _nwergm_temporal `0'
 		exit _rc
 	}
+	if `"`__ergm_t1'"' == "ergmito" & regexm(`"`0'"', "^ergmito[ ]+[^, ]+") {
+		gettoken __ergm_sub 0 : 0, parse(" ,")
+		capture noisily _nwergm_ergmito `0'
+		exit _rc
+	}
 	if `"`__ergm_t1'"' == "simulate" {
 		gettoken __ergm_sub 0 : 0, parse(" ,")
 		gettoken __ergm_first : 0, parse(" ,")
@@ -174,7 +179,7 @@ program _nwergm_fit, eclass
 		MCMLETERMination(string) MCMLECONFidence(real 0.99) MCMLESTEPLength(real 1) MCMLESTEPMargin(real 0.05) ///
 		MCMLEEFFectivesize(real -1) CDNSteps(integer 8) CDSAMPLEsize(integer 0) SABURNin(integer 16384) SAINTERval(integer 1024) SAPHASE3(integer 1000) SAGAIN(real 0.1) SANSUB(integer 4) ///
 		CONSTRAINTS(string asis) OBSCONSTRAINTS(string asis) MCMCMAXEDGES(integer 0) MCMCPROP(string asis) ///
-		EGOTARGET(string) EGONAMES(string) EGOVT(string) EGOSHIFT(real 0) BTDESIGN(string) TARGETstats(string) SAN(string) SANSTEPS(integer 200000) SANTAU(real 1) GODfather(string) * ]
+		EGOTARGET(string) EGONAMES(string) EGOVT(string) EGOSHIFT(real 0) BTDESIGN(string) TARGETstats(string) SAN(string) SANSTEPS(integer 200000) SANTAU(real 1) GODfather(string) ERGMITOENUM(string) * ]
 	// the target statistics of an egocentric fit (nwergm ego) must not outlive a refused call
 	capture mata: mata drop ergm_target
 	local __ego = ("`egotarget'" != "")
@@ -2370,6 +2375,16 @@ program _nwergm_fit, eclass
 
 	// nwergm ..., godfather(matname): statistics of the model after toggling the dyads of a change list (R ergm.godfather);
 	// matname has the columns time, tail, head; one row of statistics for each distinct time, e(godfather) (times in e(godfather_time))
+	// nwergm ergmito (_nwergm_ergmito): hand over the statistics of all networks of this size (with their counts) and the observed
+	// statistics of this network; nothing is estimated
+	if "`ergmitoenum'" != "" {
+		mata: `ergmitoenum' = ergm_enum_table(__nwergm_last_M, __nwergm_last_G.n, __nwergm_last_G.directed)
+		mata: `ergmitoenum'o = __nwergm_last_M.full_statistic(__nwergm_last_G)
+		global NWERGM_BT_NAMES `"`__ergm_coefnames'"'
+		mata: mata drop `__ergm_matatemps'
+		ereturn clear
+		exit
+	}
 	if "`godfather'" != "" {
 		tempname __gf
 		mata: ergm_godfather_run(__nwergm_last_M, __nwergm_last_G, "`godfather'", "`__gf'")
@@ -4825,6 +4840,10 @@ program _nwergm_replay
 		_nwergm_tdisplay, `options'
 		exit
 	}
+	if "`e(estimate)'" == "Ergmito" {
+		_nwergm_edisplay, `options'
+		exit
+	}
 	local m = cond("`e(method)'" == "mple", "MPLE", cond("`e(estimate)'" == "CD", "CD", cond("`e(estimate)'" == "SA", "SA", "MCMLE")))
 	nwergm_display "`e(depvar)'" "`=e(nodes)'" "`e(directed)'" "`m'" "`=e(converged)'" "`=e(mcmle_iterations)'" "`=e(mcmc_samplesize)'" "`options'"
 	if "`e(ll)'" != "" & "`e(ll_method)'" != "" {
@@ -5637,4 +5656,101 @@ program _nwergm_tdisplay
 	matrix colnames `M' = Estimate lower upper
 	matlist `M', format(%10.4f) names(rows) noblank
 	di as txt "(Standard errors are the root mean squared deviation of the bootstrap estimates from the estimate.)"
+end
+
+// ---- nwergm ergmito: exact likelihood of a sample of small networks (R: ergmito) ----
+capture program drop _nwergm_ergmito
+program _nwergm_ergmito, eclass
+	version 14
+	syntax anything(name=nets) [, Level(cilevel) NOLOG MAXIT(integer 50) * ]
+	nwunab __nets : `nets', min(1)
+	local T : word count `__nets'
+	local __n1 : word 1 of `__nets'
+	_nwsyntax `__n1', max(1)
+	local __dir `directed'
+	if "`is2mode'" == "true" {
+		di as err "{p 0 0 2}nwergm ergmito is for one-mode networks{p_end}"
+		exit 198
+	}
+	foreach __bad in method mcmcburnin mcmcinterval mcmcsamplesize offset init constraints obsconstraints {
+		if regexm(`"`options'"', "(^|[ ,])`__bad'[ ]*\(") {
+			di as err "{p 0 0 2}option {bf:`__bad'()} cannot be used with nwergm ergmito (the likelihood is exact){p_end}"
+			exit 198
+		}
+	}
+	foreach __x of local __nets {
+		_nwsyntax `__x', max(1)
+		if "`directed'" != "`__dir'" {
+			di as err "{p 0 0 2}the networks of an ergmito fit must have the same direction{p_end}"
+			exit 198
+		}
+	}
+	local __perstep = (strpos(`"`options'"', "@") > 0)
+	_nwergm_hold save
+	capture noisily {
+		forvalues __k = 1/`T' {
+			local __net : word `__k' of `__nets'
+			local __o = subinstr(`"`options'"', "@", "`__k'", .)
+			if "`nolog'" == "" di as txt "  network `__k' of `T': `__net'"
+			global NWERGM_BT_NAMES ""
+			if `__k' == 1 | `__perstep' {
+				quietly _nwergm_fit `__net', `__o' method(mple) ergmitoenum(__nwergm_it_tab)
+				mata: __nwergm_it_t`__k' = __nwergm_it_tab
+			}
+			else {
+				quietly _nwergm_fit `__net', `__o' method(mple) ergmitoenum(__nwergm_it_tab)
+			}
+			if `__k' == 1 {
+				local __names `"$NWERGM_BT_NAMES"'
+				mata: __nwergm_it_O = __nwergm_it_tabo
+			}
+			else mata: __nwergm_it_O = __nwergm_it_O \ __nwergm_it_tabo
+		}
+	}
+	local __rc = _rc
+	_nwergm_hold drop
+	if `__rc' {
+		capture mata: mata drop __nwergm_it_O __nwergm_it_tab __nwergm_it_tabo
+		exit `__rc'
+	}
+	tempname b V
+	mata: ergm_ergmito_fit(`T', `__perstep', `maxit', "`b'", "`V'")
+	local nok = scalar(__it_ok)
+	local ll = scalar(__it_ll)
+	local it = scalar(__it_iter)
+	scalar drop __it_ok __it_ll __it_iter
+	capture mata: mata drop __nwergm_it_O __nwergm_it_tab __nwergm_it_tabo
+	forvalues __k = 1/`T' {
+		capture mata: mata drop __nwergm_it_t`__k'
+	}
+	local p : word count `__names'
+	matrix colnames `b' = `__names'
+	matrix colnames `V' = `__names'
+	matrix rownames `V' = `__names'
+	ereturn post `b' `V', obs(`T') properties("b V")
+	ereturn scalar T = `T'
+	ereturn scalar ll = `ll'
+	ereturn scalar converged = `nok'
+	ereturn scalar iterations = `it'
+	ereturn scalar level = `level'
+	ereturn local cmd "nwergm"
+	ereturn local estimate "Ergmito"
+	ereturn local method "exact"
+	ereturn local depvar "`__nets'"
+	ereturn local directed "`__dir'"
+	ereturn local title "Exact ERGM likelihood of a sample of small networks"
+	_nwergm_edisplay
+end
+
+capture program drop _nwergm_edisplay
+program _nwergm_edisplay
+	version 14
+	syntax [, level(cilevel) *]
+	if "`level'" == "" local level = e(level)
+	di
+	di as txt "Exact ERGM likelihood (ergmito): " as res e(T) as txt " networks"
+	di as txt "Log-likelihood:  " as res %12.4f e(ll)
+	di
+	_coef_table, level(`level') `options'
+	if e(converged) != 1 di as err "The Newton iterations did not converge (" e(iterations) " iterations); the likelihood may have no finite maximum."
 end

@@ -16639,3 +16639,133 @@ void ergm_godfather_run(class ErgmModel scalar M, class ErgmGraph scalar G, stri
 }
 
 end
+
+mata:
+mata set matastrict off
+
+// nwergm ergmito: the statistics of all graphs of n nodes (Gray-code walk over every tie configuration) with their
+// multiplicities; returns the distinct statistic vectors and their counts, columns (statistics | count)
+real matrix ergm_enum_table(class ErgmModel scalar M, real scalar n, real scalar directed)
+{
+	class ErgmGraph scalar E
+	real matrix D, S, U
+	real rowvector s
+	real scalar m, i, j, k, a, b, d, nd, nrow
+	nd = directed ? n*(n-1) : n*(n-1)/2
+	if (nd > 22) {
+		errprintf("ergmito: a network of %g nodes has %g dyads, too many for exact enumeration (at most 22)\n", n, nd)
+		exit(198)
+	}
+	D = J(nd, 2, 0)
+	d = 0
+	for (a=1; a<=n; a++) for (b=1; b<=n; b++) {
+		if (a == b | (!directed & b < a)) continue
+		d++
+		D[d, .] = (a, b)
+	}
+	E = ErgmGraph()
+	E.init(n, directed)
+	s = M.full_statistic(E)
+	nrow = 2^nd
+	S = J(nrow, cols(s), 0)
+	S[1, .] = s
+	for (k=1; k<nrow; k++) {
+		// the dyad that changes between consecutive Gray codes: the lowest set bit of k
+		m = k
+		j = 1
+		while (mod(m, 2) == 0) {
+			m = m / 2
+			j++
+		}
+		s = s + M.full_change(E, D[j,1], D[j,2])
+		E.toggle(D[j,1], D[j,2])
+		S[k+1, .] = s
+	}
+	U = uniqrows(S, 1)
+	return(U)
+}
+
+// exact maximum likelihood for T networks: theta maximizes sum_i [theta s_i - log sum_u c_u exp(theta s_u)]
+// (tables __nwergm_it_t<i>; with perstep == 0 all networks use table 1; observed statistics in __nwergm_it_O)
+void ergm_ergmito_fit(real scalar T, real scalar perstep, real scalar maxit, string scalar bname, string scalar Vname)
+{
+	real matrix O, U, H, Hi
+	real rowvector th, g, es, so
+	real colvector w, st
+	real scalar p, it, i, ll, ll1, mx, z, ok, h
+	pointer(real matrix) rowvector tab
+	O = *findexternal("__nwergm_it_O")
+	p = cols(O)
+	tab = J(1, T, NULL)
+	for (i=1; i<=T; i++) {
+		if (perstep | i == 1) tab[i] = findexternal("__nwergm_it_t" + strofreal(i))
+		else tab[i] = tab[1]
+	}
+	th = J(1, p, 0)
+	ll = ergmito_ll(th, O, tab, T, p)
+	ok = 0
+	for (it=1; it<=maxit; it++) {
+		ergmito_gh(th, O, tab, T, p, g, H)
+		if (cols(g) == 0) break
+		st = invsym(H) * g'
+		if (any(st :>= .)) break
+		h = 1
+		while (h > 1e-10) {
+			ll1 = ergmito_ll(th + h*st', O, tab, T, p)
+			if (ll1 >= ll - 1e-12) break
+			h = h / 2
+		}
+		th = th + h*st'
+		if (max(abs(h*st)) < 1e-9) {
+			ll = ll1
+			ok = 1
+			break
+		}
+		ll = ll1
+	}
+	ergmito_gh(th, O, tab, T, p, g, H)
+	Hi = invsym(H)
+	st_matrix(bname, th)
+	st_matrix(Vname, Hi)
+	st_numscalar("__it_ok", ok)
+	st_numscalar("__it_ll", ll)
+	st_numscalar("__it_iter", it)
+}
+
+real scalar ergmito_ll(real rowvector th, real matrix O, pointer(real matrix) rowvector tab, real scalar T, real scalar p)
+{
+	real scalar i, ll, mx
+	real matrix U
+	real colvector e
+	ll = 0
+	for (i=1; i<=T; i++) {
+		U = *tab[i]
+		e = U[., 1..p] * th'
+		mx = max(e)
+		ll = ll + O[i, .] * th' - (mx + ln(sum(U[., p+1] :* exp(e :- mx))))
+	}
+	return(ll)
+}
+
+void ergmito_gh(real rowvector th, real matrix O, pointer(real matrix) rowvector tab, real scalar T, real scalar p, real rowvector g, real matrix H)
+{
+	real scalar i, mx
+	real matrix U, C
+	real colvector e, w
+	real rowvector m
+	g = J(1, p, 0)
+	H = J(p, p, 0)
+	for (i=1; i<=T; i++) {
+		U = *tab[i]
+		e = U[., 1..p] * th'
+		mx = max(e)
+		w = U[., p+1] :* exp(e :- mx)
+		w = w / sum(w)
+		m = w' * U[., 1..p]
+		C = cross(U[., 1..p] :- m, w, U[., 1..p] :- m)
+		g = g + O[i, .] - m
+		H = H + C
+	}
+}
+
+end

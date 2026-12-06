@@ -6,6 +6,7 @@ project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **`nwergm ergmito`: exact likelihood of a sample of small networks (R ergmito).** All graphs of the size are enumerated (up to 22 dyads); the maximum likelihood estimate and the exact standard errors equal a direct R computation (20 directed 4-node networks, edges + mutual).
 - **`nwergm ego ..., simpopsize() simname() simnsim()`: simulation at another population size (R `simulate()` of an ergm.ego fit with `popsize=`).** The network of the new size is built from the egos, annealed to the scaled statistics, and simulated with the network size adjustment. Mesa example: 420 mean ties over 5 networks of 410 nodes (R: 424.8, scaled target 406).
 - **`godfather()`: statistics after a list of tie changes (R `ergm.godfather()`).** `nwergm y, edges triangle godfather(ch)` with a matrix of time, tail, head gives the statistics after each time in `e(godfather)`.
 - **`san()`: simulated annealing to target statistics (R `san()`).** `nwergm y, edges mutual nodematch(g) san(ynew) targetstats(150 14 40)` creates the network `ynew` whose statistics are close to the targets (151 14 40 in the test). Runs in the native plugin (new annealing branch of the burn-in loop).
