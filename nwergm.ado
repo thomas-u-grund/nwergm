@@ -112,11 +112,14 @@ program _nwergm_run, eclass
 	if `"`__ergm_t1'"' == "stergm" & regexm(`"`0'"', "^stergm[ ]+[^, ]+[ ]+[^, ]+") {
 		gettoken __ergm_sub 0 : 0, parse(" ,")
 		capture noisily _nwergm_stergm `0'
+		exit _rc
+	}
 	// nwergm valued net, terms(...) reference(...): ERGM for a network with valued ties (R ergm with response=, ergm.count)
 	if `"`__ergm_t1'"' == "valued" & regexm(`"`0'"', "^valued[ ]+[^, ]+") {
 		gettoken __ergm_sub 0 : 0, parse(" ,")
 		capture noisily _nwergm_valued `0'
 		exit _rc
+	}
 	// nwergm multi net1 net2 ... [, terms ...]: ERGM for a sample of networks (R: ergm.multi, Networks())
 	if `"`__ergm_t1'"' == "multi" & regexm(`"`0'"', "^multi[ ]+[^, ]+") {
 		gettoken __ergm_sub 0 : 0, parse(" ,")
@@ -6265,6 +6268,35 @@ program _nwergm_valued, eclass
 	if `__rc' {
 		capture matrix drop __vd_obs
 		exit `__rc'
+	}
+	matrix colnames `b' = `__names'
+	matrix colnames `V' = `__names'
+	matrix rownames `V' = `__names'
+	tempname obs
+	matrix `obs' = __vd_obs
+	matrix drop __vd_obs
+	local conv = scalar(__vd_conv)
+	local it = scalar(__vd_iter)
+	local mz = scalar(__vd_maxz)
+	scalar drop __vd_conv __vd_iter __vd_maxz
+	ereturn post `b' `V', obs(`__nd') properties("b V")
+	ereturn matrix obsstats = `obs'
+	ereturn scalar converged = `conv'
+	ereturn scalar iterations = `it'
+	ereturn scalar maxz = `mz'
+	ereturn scalar level = `level'
+	ereturn local cmd "nwergm"
+	ereturn local estimate "Valued MCMLE"
+	ereturn local method "mcmle"
+	ereturn local reference "`reference'"
+	ereturn local depvar "`net'"
+	ereturn local directed = cond(`__dir', "true", "false")
+	ereturn local title "ERGM for a network with valued ties"
+	di
+	di as txt "Valued ERGM, reference measure " as res "`reference'" as txt ", " as res `__nd' as txt " dyads"
+	_coef_table, level(`level')
+	if `conv' != 1 di as err "The estimation did not converge within " `maxit' " iterations; increase samplesize() or maxit()."
+end
 
 // ---- nwergm multi: ERGM for a sample of networks (R: ergm.multi, Networks() and N()); the subprograms must live in this file (they call _nwergm_fit) ----
 // The networks are stacked into one network whose adjacency matrix is block diagonal. Terms written as options of nwergm are
@@ -6599,32 +6631,6 @@ program _nwergm_multi_n, eclass
 	matrix colnames `b' = `__names'
 	matrix colnames `V' = `__names'
 	matrix rownames `V' = `__names'
-	tempname obs
-	matrix `obs' = __vd_obs
-	matrix drop __vd_obs
-	local conv = scalar(__vd_conv)
-	local it = scalar(__vd_iter)
-	local mz = scalar(__vd_maxz)
-	scalar drop __vd_conv __vd_iter __vd_maxz
-	ereturn post `b' `V', obs(`__nd') properties("b V")
-	ereturn matrix obsstats = `obs'
-	ereturn scalar converged = `conv'
-	ereturn scalar iterations = `it'
-	ereturn scalar maxz = `mz'
-	ereturn scalar level = `level'
-	ereturn local cmd "nwergm"
-	ereturn local estimate "Valued MCMLE"
-	ereturn local method "mcmle"
-	ereturn local reference "`reference'"
-	ereturn local depvar "`net'"
-	ereturn local directed = cond(`__dir', "true", "false")
-	ereturn local title "ERGM for a network with valued ties"
-	di
-	di as txt "Valued ERGM, reference measure " as res "`reference'" as txt ", " as res `__nd' as txt " dyads"
-	_coef_table, level(`level')
-	if `conv' != 1 di as err "The estimation did not converge within " `maxit' " iterations; increase samplesize() or maxit()."
-end
-
 	ereturn repost b = `b' V = `V', rename
 	ereturn local ntermsinc "`__inc'"
 	local nadj 0
