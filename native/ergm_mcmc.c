@@ -3482,6 +3482,7 @@ static void fb_accept(double *cur, const double *chg, const long *tk, const doub
 
 #include "ergm_mcmc_e6.h"
 #include "ergm_bayes.h"
+#include "ergm_valued.h"
 
 /* mode 7: the graph back to the observed network (the auxiliary network of the exchange algorithm starts there) */
 static void bayes_graph_reset(graph_t *g, const char *obsmap, const long *oi, const long *oj, long no, long **ti, long **tj, long *tcap) {
@@ -3540,6 +3541,7 @@ STDLL stata_call(int argc, char *argv[]) {
 	   the Mata-side caller still sends as harmless placeholder zeros
 	   rather than requiring a second, divergent argstr format. */
 	mode          = (long)atof(strtok(argbuf, " \t"));
+	if (mode == 40 || mode == 41) { int vrc = vd_stata_call(mode, argbuf); free(argbuf); return vrc; }
 	SF_scal_save("__ergm_native_gen", (ST_double)ERGM_NATIVE_GEN);
 	g_cut_cur = 0; g_cut_viol = 0; g_cut_w = 0; g_cut_tc = 0;
 	n             = next_long();
