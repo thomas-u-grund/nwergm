@@ -16926,3 +16926,42 @@ real scalar ergm_trust_fred(real scalar beep, real colvector gq, real colvector 
 }
 
 end
+
+// ---- nwergm stergm (separable temporal ERGM, conditional MLE of the formation and persistence models; R tergm) ----
+mata:
+mata set matastrict off
+
+// network of one transition from the previous network P and the current network C (both 0/1, n x n):
+// "plus" formation network (union), "minus" persistence network (intersection), "free0" the dyads that can form (tie absent in P),
+// "free1" the dyads that can persist (tie present in P); the diagonal is empty
+real matrix ergm_st_derive(real matrix P, real matrix C, string scalar what)
+{
+	real matrix R
+	if (what == "plus") R = ((P :+ C) :> 0)
+	else if (what == "minus") R = P :* C
+	else if (what == "free0") R = 1 :- P
+	else R = P
+	_diag(R, 0)
+	return(R)
+}
+
+// number of missing off-diagonal entries
+real scalar ergm_st_nmiss(real matrix M)
+{
+	real matrix X
+	X = M
+	_diag(X, 0)
+	return(sum(X :>= .))
+}
+
+// put the n x n matrix B as block k of K into the block-diagonal matrix A (started with A = J(0, 0, .))
+real matrix ergm_st_put(real matrix A, real matrix B, real scalar k, real scalar K)
+{
+	real scalar n
+	n = rows(B)
+	if (rows(A) == 0) A = J(n * K, n * K, 0)
+	A[(k - 1) * n + 1 .. k * n, (k - 1) * n + 1 .. k * n] = B
+	return(A)
+}
+
+end

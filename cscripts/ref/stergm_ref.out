@@ -1,0 +1,82 @@
+== U1 Form edges, Diss edges 
+              Estimate Std. Error
+Form(1)~edges  -2.4179    0.11596
+Diss(1)~edges  -1.0116    0.15605
+== U2 Form edges nodematch nodecov; Persist edges nodematch 
+                       Estimate Std. Error
+Form(1)~edges          -3.01342    0.21202
+Form(1)~nodematch.x     1.10735    0.25245
+Form(1)~nodecov.z       0.09731    0.09945
+Persist(1)~edges        0.97078    0.23484
+Persist(1)~nodematch.x  0.07257    0.31428
+== D1 directed Form edges mutual nodeocov; Diss edges mutual 
+                   Estimate Std. Error
+Form(1)~edges      -2.31448    0.09298
+Form(1)~mutual      0.37418    0.18584
+Form(1)~nodeocov.z -0.00028    0.08941
+Diss(1)~edges      -1.21251    0.13323
+Diss(1)~mutual     -0.10624    0.32169
+Best valid proposal ‘staticDiscordTNT’ cannot take into account hint(s) ‘triadic’.
+Sampling ■■■■■                             14% |  ETA: 12s
+Sampling ■■■■■■■■■■■■                      35% |  ETA:  9s
+Sampling ■■■■■■■■■■■■■■■■■■                56% |  ETA:  6s
+Sampling ■■■■■■■■■■■■■■■■■■■■■■■■          77% |  ETA:  3s
+Sampling ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■    97% |  ETA:  0s
+Sampling ■■■■■                             15% |  ETA: 13s
+Sampling ■■■■■■■■■■■                       35% |  ETA: 10s
+Sampling ■■■■■■■■■■■■■■■■■■                55% |  ETA:  7s
+Sampling ■■■■■■■■■■■■■■■■■■■■■■■■          76% |  ETA:  4s
+Sampling ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■    98% |  ETA:  0s
+Estimating equations are not within tolerance region.
+Sampling ■■■■■■■■■■■                       32% |  ETA:  5s
+Sampling ■■■■■■■■■■■■■■■■■■■■■■■■          77% |  ETA:  2s
+Best valid proposal ‘staticDiscordTNT’ cannot take into account hint(s) ‘triadic’.
+== U3 MCMLE Form edges triangle; Persist edges 
+                 Estimate Std. Error
+Form(1)~edges    -2.32384    0.19999
+Form(1)~triangle -0.07175    0.12647
+Persist(1)~edges  1.00977    0.15690
+Best valid proposal ‘staticDiscordTNT’ cannot take into account hint(s) ‘triadic’.
+Sampling ■■■■■                             12% |  ETA: 21s
+Sampling ■■■■■■■■                          24% |  ETA: 18s
+Sampling ■■■■■■■■■■■■                      37% |  ETA: 15s
+Sampling ■■■■■■■■■■■■■■■                   48% |  ETA: 13s
+Sampling ■■■■■■■■■■■■■■■■■■■               60% |  ETA: 10s
+Sampling ■■■■■■■■■■■■■■■■■■■■■■■           72% |  ETA:  7s
+Sampling ■■■■■■■■■■■■■■■■■■■■■■■■■■        84% |  ETA:  4s
+Sampling ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■    96% |  ETA:  1s
+Estimating equations are not within tolerance region.
+Sampling ■■■■■                             13% |  ETA: 11s
+Sampling ■■■■■■■■■■■■                      38% |  ETA:  8s
+Sampling ■■■■■■■■■■■■■■■■■■■■              62% |  ETA:  5s
+Sampling ■■■■■■■■■■■■■■■■■■■■■■■■■■■       87% |  ETA:  2s
+Best valid proposal ‘staticDiscordTNT’ cannot take into account hint(s) ‘triadic’.
+== U4 MCMLE Form edges gwesp(.5); Persist edges triangle 
+                        Estimate Std. Error
+Form(1)~edges           -2.38761    0.22146
+Form(1)~gwesp.fixed.0.5 -0.01451    0.08992
+Persist(1)~edges         0.91913    0.19327
+Persist(1)~triangle      0.21261    0.26539
+Best valid proposal ‘staticDiscordTNT’ cannot take into account hint(s) ‘triadic’.
+Sampling ■■■■                              12% |  ETA: 22s
+Sampling ■■■■■■■■                          24% |  ETA: 19s
+Sampling ■■■■■■■■■■■■                      35% |  ETA: 16s
+Sampling ■■■■■■■■■■■■■■■                   47% |  ETA: 13s
+Sampling ■■■■■■■■■■■■■■■■■■■               59% |  ETA: 10s
+Sampling ■■■■■■■■■■■■■■■■■■■■■■            71% |  ETA:  7s
+Sampling ■■■■■■■■■■■■■■■■■■■■■■■■■■        83% |  ETA:  4s
+Sampling ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■    95% |  ETA:  1s
+Estimating equations are not within tolerance region.
+Sampling ■■■■                               9% |  ETA: 13s
+Sampling ■■■■■■■■■■                        30% |  ETA: 10s
+Sampling ■■■■■■■■■■■■■■■■                  50% |  ETA:  7s
+Sampling ■■■■■■■■■■■■■■■■■■■■■■            69% |  ETA:  5s
+Sampling ■■■■■■■■■■■■■■■■■■■■■■■■■■■       87% |  ETA:  2s
+Best valid proposal ‘staticDiscordTNT’ cannot take into account hint(s) ‘triadic’.
+== D2 MCMLE directed Form edges mutual gwesp; Persist edges mutual 
+                            Estimate Std. Error
+Form(1)~edges               -2.72916    0.20073
+Form(1)~mutual               0.34880    0.18592
+Form(1)~gwesp.OTP.fixed.0.5  0.20327    0.08752
+Persist(1)~edges             1.22394    0.13259
+Persist(1)~mutual            0.07976    0.32176
