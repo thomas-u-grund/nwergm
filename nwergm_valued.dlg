@@ -20,7 +20,7 @@ BEGIN
   TEXT      tx_h_terms 215 75 760 ., label("e.g. sum nonzero mutual(min) nodecov(x)")
   TEXT      tx_reference 10 98 200 ., label("reference()")
   EDIT      ed_reference 215 96 300 ., option(reference) nomem
-  TEXT      tx_h_reference 215 117 760 ., label("poisson (default), geometric, binomial #, discunif # #")
+  TEXT      tx_h_reference 215 117 760 ., label("poisson (default), geometric, bernoulli, binomial #, discunif # #")
   CHECKBOX  cx_summary 10 138 200 ., label("summary") default(0) nomem
   TEXT      tx_h_summary 220 140 765 ., label("only the observed statistics (e(stats)), no estimation")
 END

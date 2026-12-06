@@ -16,6 +16,7 @@
 
 typedef struct {
 	int kind, wtype, wattr;
+	int x;                   /* separable terms: Symmetrize rule (1 weak, 2 strong, 3 upper, 4 lower); transitiveweights: 1 = count ties (transitiveties) */
 	double p[4], wp1, wp2;
 	double *S, *Q, T;        /* covariance terms: row (or column) sums of z, of z^2 and total of z, of the uncentred values */
 	double cur;              /* current value of covariance terms */
@@ -121,6 +122,8 @@ static double vd_wval(const vd_t *V, const vd_term_t *t, long i, long j) {
 	case 13: return (double)(xj == t->wp1);                          /* b2factor */
 	case 14: return (double)(xi == t->wp1 && xj == t->wp2);          /* bipartite nodemix */
 	case 15: return (double)(i + 1 == (long)t->wp1) + (double)(j + 1 == (long)t->wp1);   /* sociality (undirected) */
+	case 16: return (double)(fabs(xi - xj) == t->wp1);                                    /* absdiffcat */
+	case 17: return (double)((xi == t->wp1 && xj == t->wp2) || (xi == t->wp2 && xj == t->wp1));   /* nodemix, mm (undirected) */
 	}
 	return 1.0;
 }
@@ -195,7 +198,10 @@ static void vd_cov_commit(const vd_t *V, vd_term_t *t, long a, long b, double o,
 static inline __attribute__((always_inline)) double vd_pfx(int PF, double a1, double a2) {
 	return PF ? (a1 < a2 ? a1 : a2) : sqrt(a1 * a2);
 }
+static int vd_xon = 0;        /* 1 while the weights term in hand is transitiveties(threshold): the affect is (min(f,c) > threshold) */
+static double vd_thr = 0.0;
 static inline __attribute__((always_inline)) double vd_affx(int AF, double f, double c) {
+	if (vd_xon) return ((f < c ? f : c) > vd_thr) ? 1.0 : 0.0;
 	return AF ? (f < c ? f : c) : sqrt(f * c);
 }
 /* aggregate of the two-paths i -> l -> j, with y[ra][rb] taken as rv */
@@ -221,6 +227,7 @@ static double vd_comb_ov(const vd_t *V, const vd_term_t *t, long i, long j, long
 static void vd_tw_init(const vd_t *V, vd_term_t *t) {
 	long i, j, n = V->n;
 	int AF = t->p[2] == 1.0;
+	vd_xon = (t->x == 1); vd_thr = t->p[3];
 	t->cur = 0.0;
 	for (i = 0; i < n; i++) for (j = 0; j < n; j++) {
 		double f;
@@ -309,6 +316,7 @@ static inline __attribute__((always_inline)) double vd_tw_deltau(vd_t *V, vd_ter
 }
 static double vd_tw_delta(vd_t *V, vd_term_t *t, long a, long b, double o, double v) {
 	int k5 = (t->kind == 105);
+	vd_xon = (t->x == 1); vd_thr = t->p[3];
 	if (!V->dir) {
 		int PF = t->p[0] == 1.0, CM = t->p[1] == 1.0, AF = t->p[2] == 1.0;
 		if (PF) { if (CM) return AF ? vd_tw_deltau(V, t, 1, 1, 1, a, b, o, v) : vd_tw_deltau(V, t, 1, 1, 0, a, b, o, v); return AF ? vd_tw_deltau(V, t, 1, 0, 1, a, b, o, v) : vd_tw_deltau(V, t, 1, 0, 0, a, b, o, v); }
@@ -430,9 +438,26 @@ static double vd_bin_delta(const vd_t *V, const vd_term_t *t, long a, long b, in
 }
 
 /* ---- leaf statistics ---- */
+/* value of the symmetrized network at the pair p < q from y[p][q] = a, y[q][p] = b */
+static double vd_symval(int rule, double a, double b) {
+	switch (rule) {
+	case 1: return a > b ? a : b;
+	case 2: return a < b ? a : b;
+	case 3: return a;
+	}
+	return b;
+}
+
 static double vd_leaf_full(const vd_t *V, const vd_term_t *t) {
 	long n = V->n, i, j;
 	double s = 0.0, w;
+	if (t->kind <= 10 && t->x) {   /* Symmetrize(): the terms of the symmetrized network, sum over the pairs i < j */
+		for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) {
+			w = vd_wval(V, t, i, j);
+			if (w != 0.0) s += w * vd_sepg(t, vd_symval(t->x, VY(V, i, j), VY(V, j, i)));
+		}
+		return s;
+	}
 	if (t->kind <= 10) {
 		for (i = 0; i < n; i++) for (j = V->dir ? 0 : i + 1; j < n; j++) {
 			if (i == j || !VVALID(V, i, j)) continue;
@@ -458,6 +483,12 @@ static double vd_leaf_full(const vd_t *V, const vd_term_t *t) {
 
 static double vd_leaf_delta(vd_t *V, vd_term_t *t, long i, long j, double o, double v) {
 	double w, x;
+	if (t->kind <= 10 && t->x) {
+		long p = i < j ? i : j, q = i < j ? j : i;
+		double a0 = VY(V, p, q), b0 = VY(V, q, p), a1 = (i == p) ? v : a0, b1 = (i == p) ? b0 : v;
+		w = vd_wval(V, t, p, q);
+		return w != 0.0 ? w * (vd_sepg(t, vd_symval(t->x, a1, b1)) - vd_sepg(t, vd_symval(t->x, a0, b0))) : 0.0;
+	}
 	if (t->kind <= 10) {
 		w = vd_wval(V, t, i, j);
 		return w != 0.0 ? w * (vd_sepg(t, v) - vd_sepg(t, o)) : 0.0;
@@ -610,7 +641,7 @@ static int vd_stata_call(long mode, char *argbuf) {
 		for (q = 0; q < 10; q++) SF_vdata((int)(4 + q), (int)(k + 1), &c[q]);
 		t->kind = (int)c[0];
 		t->p[0] = c[1]; t->p[1] = c[2]; t->p[2] = c[3]; t->p[3] = c[4];
-		t->wtype = (int)c[5]; t->wattr = (int)c[6]; t->wp1 = c[7]; t->wp2 = c[8];
+		t->wtype = (int)c[5]; t->wattr = (int)c[6]; t->wp1 = c[7]; t->wp2 = c[8]; t->x = (int)c[9];
 		if ((t->kind >= 102 && t->kind <= 104)) {
 			t->S = (double *)calloc((size_t)n, sizeof(double));
 			t->Q = (double *)calloc((size_t)n, sizeof(double));

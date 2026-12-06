@@ -31,7 +31,8 @@ tie value at a time; the standard errors come from the covariance of the sampled
 
 {phang}{opt terms(string)} the model terms, separated by blanks; arguments go in parentheses, separated by blanks or commas (see below).
 
-{phang}{opt reference(string)} the reference measure: {cmd:poisson} (default), {cmd:geometric}, {cmd:binomial} {it:trials}, or {cmd:discunif} {it:lo hi}
+{phang}{opt reference(string)} the reference measure: {cmd:poisson} (default), {cmd:geometric}, {cmd:bernoulli} (ties 0 or 1, the same as {cmd:discunif 0 1}; R's {cmd:~Bernoulli} works for binary
+networks only, and {cmd:~DiscUnif(0,1)} is its valued equivalent), {cmd:binomial} {it:trials}, or {cmd:discunif} {it:lo hi}
 (for example {cmd:reference(binomial 5)}, {cmd:reference(discunif 0 4)}). Tie values must be integers in its support. {cmd:stdnormal} (the standard normal density) and {cmd:unif} {it:lo hi} (uniform on the
 interval) are continuous reference measures for real-valued ties (R: {cmd:reference=~StdNormal}, {cmd:~Unif(lo,hi)}); {cmd:cmp} and {cmd:cmb} need integer values.
 
@@ -87,9 +88,21 @@ tie value over the dyads; add the word {cmd:nonzero} to count the ties that are 
 
 {pstd}Dyad-dependent terms: {cmd:mutual}[{cmd:(}{it:form}{cmd:)}] with form {cmd:min} (default), {cmd:nabsdiff}, {cmd:product} or {cmd:geometric} (directed);
 {cmd:nodecovar} (undirected), {cmd:nodeicovar} and {cmd:nodeocovar} (directed), optionally with the words {cmd:center} and {cmd:sqrt} (R: {cmd:center=TRUE}, {cmd:transform="sqrt"});
-{cmd:transitiveweights(}{it:twopath combine affect}{cmd:)} and {cmd:cyclicalweights(}{it:twopath combine affect}{cmd:)} (directed or undirected; in an undirected network the statistic sums over the pairs of nodes, and the two terms are equal, as in R),
+{cmd:transitiveweights(}{it:twopath combine affect}{cmd:)} and {cmd:cyclicalweights(}{it:twopath combine affect}{cmd:)} (directed or undirected; in an undirected network the statistic sums over the
+pairs of nodes, and the two terms are equal, as in R),
 with {it:twopath} {cmd:min} or {cmd:geomean},
 {it:combine} {cmd:max} or {cmd:sum}, {it:affect} {cmd:min} or {cmd:geomean}.
+
+{pstd}Further covariate terms (directed and undirected networks; each takes the word {cmd:nonzero} for the count of non-zero ties, and {cmd:levels(}{it:l1 l2 ...}{cmd:)} selects the levels):
+{cmd:nodemain(}{it:var}{cmd:)} (the same as {cmd:nodecov}), {cmd:match(}{it:var}{cmd:)} (the same as {cmd:nodematch}), {cmd:nodeifactor(}{it:var}{cmd:)} and {cmd:nodeofactor(}{it:var}{cmd:)} (directed; one statistic for each
+level except the first),
+{cmd:absdiffcat(}{it:var} [{cmd:base(}{it:k}{cmd:)}]{cmd:)} (one statistic for each distinct non-zero absolute difference of the variable; {cmd:base(}{it:k}{cmd:)} leaves out the {it:k}-th),
+{cmd:attrcov(}{it:var matname}{cmd:)} (the covariate of a pair of nodes is the entry of the Stata matrix {it:matname} at the levels of {it:var}, one row and column for each level),
+{cmd:mm(}{it:var}{cmd:)} and {cmd:nodemix(}{it:var}{cmd:)} (one statistic for each pair of levels, the first pair left out: ordered pairs, tail level before head level, in a directed network, pairs with the lower level first in an
+undirected one; the coefficients are named {cmd:mm_sum_}{it:var}{cmd:_}{it:l1}{cmd:_}{it:var}{cmd:_}{it:l2} and {cmd:mix_}{it:var}{cmd:_}{it:l1}{cmd:_}{it:l2}),
+{cmd:sociality(nodes(}{it:i j ...}{cmd:))} (undirected: the selected nodes only), {cmd:nodesqrtcovar} (undirected), {cmd:nodeisqrtcovar} and {cmd:nodeosqrtcovar} (directed; the same as {cmd:nodecovar}, {cmd:nodeicovar} and
+{cmd:nodeocovar} with {cmd:sqrt}), and {cmd:transitiveties(}{it:t}{cmd:)} (directed: the number of ties with value above {it:t} that are completed by a two-path whose weaker leg is above {it:t}; default {it:t} = 0).
+{cmd:transitiveties} is not available for undirected networks, because R's value for an undirected valued network depends on the order of the nodes; R's {cmd:cyclicalties} does not work for valued networks and is not available either.
 
 {pstd}Binary terms of the network of the non-zero ties and operators (R: the operator terms of ergm):
 
@@ -104,6 +117,27 @@ statistics pass through under the new label. Several sets of terms separated by 
 {p2col :{cmd:Prod(}{it:terms}{cmd:,} {it:label}[{cmd:,} {it:w}]{cmd:)}}the exponential of the sum (w = {cmd:prod}) or mean ({cmd:geomean}) of the logarithms of the statistics.{p_end}
 {p2col :{cmd:cdf}[{cmd:(}{it:min max by}{cmd:)}]}the number of dyads with a value up to each point of a grid (R: {cmd:cdf}); the default grid covers the observed values.{p_end}
 {p2colreset}{...}
+{pstd}More operators (R: the operator terms of ergm; each takes terms that are sums over the dyads, which are all the terms above except the dyad-dependent ones, and can be nested in the operators above):
+
+{p2colset 9 38 39 2}{...}
+{p2col :{cmd:S(}{it:terms}{cmd:,} {it:cond}[{cmd:~} {it:cond2}]{cmd:)}}the terms on the subgraph of the nodes for which the Stata condition {it:cond} (on the node variables, for example {cmd:(g==1)})
+is true; the levels of the variables are those of the subgraph. With
+{it:cond2} the terms count the ties from the nodes of {it:cond} to the nodes of {it:cond2} (disjoint sets). The coefficients are named {cmd:S(}{it:cond}{cmd:)~}{it:term}, so that {cmd:S(sum, (g==1))}
+has R's name {cmd:S((g==1))~sum}.{p_end}
+{p2col :{cmd:Symmetrize(}{it:terms}[{cmd:,} {it:rule}]{cmd:)}}the terms on the symmetrized (undirected) network, rule {cmd:weak} (the larger of the two values, default), {cmd:strong} (the smaller),
+{cmd:upper} or {cmd:lower}; directed networks only.{p_end}
+{p2col :{cmd:Label(}{it:terms}{cmd:,} {it:label}[{cmd:,} {it:pos}]{cmd:)}}renames the coefficients: {it:pos} {cmd:paren} (default: {it:label}{cmd:(}{it:name}{cmd:)}), {cmd:prepend}, {cmd:append} or {cmd:replace}.{p_end}
+{p2col :{cmd:I(}{it:terms}{cmd:)}, {cmd:Passthrough(}{it:terms}[{cmd:, label}]{cmd:)}}the terms unchanged (with {cmd:label} the names get the prefix {cmd:Passthrough~}).{p_end}
+{p2col :{cmd:For(}{it:terms}{cmd:,} {it:i}{cmd:=}{it:values} [{cmd:,} {it:j}{cmd:=}{it:values}]{cmd:)}}repeats the terms for every value of the counters (a range {it:a}{cmd:/}{it:b} or
+{it:a}{cmd::}{it:b}, or a list of numbers), the first counter being the outer loop; the counter is replaced as a whole word in the terms: {cmd:For(atleast(i), i=1:3)}.{p_end}
+{p2col :{cmd:Curve(}{it:terms}{cmd:,} {it:params}{cmd:,} {it:map}{cmd:)}}the coefficients of the terms are a linear function of the parameters {it:params} (names): {it:map} is {cmd:rep} (the
+parameters are repeated over the terms) or the name of a Stata matrix with one row for each
+statistic and one column for each parameter (R: {cmd:Curve()} with a numeric {cmd:map}). {cmd:Parametrize()} is the same. The statistics are those of the parameters, so that {cmd:summary} shows their sums.{p_end}
+{p2colreset}{...}
+S() and Symmetrize() are available for the terms that sum over the dyads ({cmd:sum}, {cmd:nonzero}, the threshold terms, {cmd:nodecov}, {cmd:nodematch}, {cmd:nodefactor}, {cmd:nodemix},
+{cmd:absdiff}, {cmd:edgecov}, {cmd:sociality}, ...), not for
+{cmd:mutual}, {cmd:nodecovar}, {cmd:transitiveweights} or the binary terms of {cmd:B()}.
+
 {pstd}Operators may be nested, for example {cmd:Exp(Sum(Log(sum nonzero), s, sum))}. Names follow R's ({cmd:B(nonzero)~mutual}, {cmd:Sum~tot}, {cmd:Exp~sum}, ...).
 
 {pstd}Statistics equal R's {cmd:summary()} exactly. Variable terms read the node variable from the first rows of the data in memory. Coefficient names follow R's with dots replaced by underscores
@@ -128,6 +162,11 @@ statistics pass through under the new label. Several sets of terms separated by 
 {phang2}{cmd:. nwergm valued trade, terms(sum nonzero nodeocov(gdp)) offset(nonzero -0.3)}{p_end}
 {phang2}{cmd:. nwergm valued membership, terms(sum nonzero b1cov(age) b2cov(size) nodemix(type)) reference(poisson)}{p_end}
 {phang2}{cmd:. nwergm valued friends, terms(sum nonzero transitiveweights) reference(geometric)}{p_end}
+{phang2}{cmd:. nwergm valued trade, terms(sum nonzero nodeifactor(region) nodeofactor(region) absdiffcat(rank))}{p_end}
+{phang2}{cmd:. nwergm valued trade, terms(sum nonzero mm(region levels(1 2 3)) transitiveties(1))}{p_end}
+{phang2}{cmd:. nwergm valued trade, terms(sum S(nonzero, (region==1)) Symmetrize(nonzero, strong))}{p_end}
+{phang2}{cmd:. nwergm valued trade, terms(sum Label(nonzero nodecov(gdp), t, prepend) For(atleast(i), i=2:3))}{p_end}
+{phang2}{cmd:. nwergm valued votes, terms(sum nonzero) reference(bernoulli)}{p_end}
 
 {hline}
 {pstd}{it:nwergm version 1.17.1, 1 December 2026}{p_end}{* nwversion}

@@ -66,7 +66,7 @@ CMDS = {
    title="nwergm valued - ERGM for valued (count) ties (R: ergm.count)",
    first=("net", "Network", "the valued network"),
    tabs=[("Model", [opt("terms", "terms", "e.g. sum nonzero mutual(min) nodecov(x)", 560),
-                    opt("reference", "reference", "poisson (default), geometric, binomial #, discunif # #", 300),
+                    opt("reference", "reference", "poisson (default), geometric, bernoulli, binomial #, discunif # #", 300),
                     chk("summary", "summary", "only the observed statistics (e(stats)), no estimation")]),
          ("MCMC", [opt("samplesize", "samplesize", "draws per iteration; default 1000"),
                    opt("interval", "interval", "proposals between draws"),
