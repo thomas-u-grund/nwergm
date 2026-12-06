@@ -74,7 +74,15 @@ CMDS = {
                    opt("maxit", "maxit", "iterations; default 25"),
                    opt("seed", "seed", "random-number seed"),
                    opt("level", "level", "confidence level; default 95"),
-                   chk("nolog", "nolog", "suppress the progress lines")])]),
+                   chk("nolog", "nolog", "suppress the progress lines")]),
+         ("Constraints", [opt("fixallbut", "fixallbut", "network: only its ties' dyads are free", 300),
+                          opt("fixed", "fixed", "network: its dyads keep their values", 300),
+                          opt("blockdiag", "blockdiag", "variable: ties only within the blocks", 300)]),
+         ("Simulate", [opt("simulate", "simulate", "simulate # networks from the fit (or from coef())"),
+                       opt("saving", "saving", "stub of the simulated networks", 300),
+                       opt("coef", "coef", "coefficients to simulate from, without fitting", 300),
+                       chk("gof", "gof", "goodness of fit: observed statistics against simulated"),
+                       opt("gofsims", "gofsims", "simulations for gof; default 100")])]),
 }
 
 def row_y(i): return 12 + 21 * i

@@ -49,6 +49,37 @@ BEGIN
   TEXT      tx_h_nolog 220 140 765 ., label("suppress the progress lines")
 END
 
+DIALOG t2, tabtitle("Constraints")
+BEGIN
+  TEXT      tx_fixallbut 10 14 200 ., label("fixallbut()")
+  EDIT      ed_fixallbut 215 12 300 ., option(fixallbut) nomem
+  TEXT      tx_h_fixallbut 215 33 760 ., label("network: only its ties' dyads are free")
+  TEXT      tx_fixed 10 56 200 ., label("fixed()")
+  EDIT      ed_fixed 215 54 300 ., option(fixed) nomem
+  TEXT      tx_h_fixed 215 75 760 ., label("network: its dyads keep their values")
+  TEXT      tx_blockdiag 10 98 200 ., label("blockdiag()")
+  EDIT      ed_blockdiag 215 96 300 ., option(blockdiag) nomem
+  TEXT      tx_h_blockdiag 215 117 760 ., label("variable: ties only within the blocks")
+END
+
+DIALOG t3, tabtitle("Simulate")
+BEGIN
+  TEXT      tx_simulate 10 14 200 ., label("simulate()")
+  EDIT      ed_simulate 215 12 110 ., option(simulate) nomem
+  TEXT      tx_h_simulate 335 14 700 ., label("simulate # networks from the fit (or from coef())")
+  TEXT      tx_saving 10 35 200 ., label("saving()")
+  EDIT      ed_saving 215 33 300 ., option(saving) nomem
+  TEXT      tx_h_saving 215 54 760 ., label("stub of the simulated networks")
+  TEXT      tx_coef 10 77 200 ., label("coef()")
+  EDIT      ed_coef 215 75 300 ., option(coef) nomem
+  TEXT      tx_h_coef 215 96 760 ., label("coefficients to simulate from, without fitting")
+  CHECKBOX  cx_gof 10 117 200 ., label("gof") default(0) nomem
+  TEXT      tx_h_gof 220 119 765 ., label("goodness of fit: observed statistics against simulated")
+  TEXT      tx_gofsims 10 140 200 ., label("gofsims()")
+  EDIT      ed_gofsims 215 138 110 ., option(gofsims) nomem
+  TEXT      tx_h_gofsims 335 140 700 ., label("simulations for gof; default 100")
+END
+
 PROGRAM command
 BEGIN
 	put "nwergm valued " main.ed_net
@@ -67,6 +98,16 @@ BEGIN
 		if t1.cx_nolog {
 			put " nolog"
 		}
+		optionarg t2.ed_fixallbut
+		optionarg t2.ed_fixed
+		optionarg t2.ed_blockdiag
+		optionarg t3.ed_simulate
+		optionarg t3.ed_saving
+		optionarg t3.ed_coef
+		if t3.cx_gof {
+			put " gof"
+		}
+		optionarg t3.ed_gofsims
 	endoptions
 	stata
 END
