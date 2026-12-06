@@ -42,11 +42,14 @@ BEGIN
   TEXT      tx_seed 10 98 200 ., label("seed()")
   EDIT      ed_seed 215 96 110 ., option(seed) nomem
   TEXT      tx_h_seed 335 98 700 ., label("random-number seed")
-  TEXT      tx_level 10 119 200 ., label("level()")
-  EDIT      ed_level 215 117 110 ., option(level) nomem
-  TEXT      tx_h_level 335 119 700 ., label("confidence level; default 95")
-  CHECKBOX  cx_nolog 10 138 200 ., label("nolog") default(0) nomem
-  TEXT      tx_h_nolog 220 140 765 ., label("suppress the progress lines")
+  TEXT      tx_parallel 10 119 200 ., label("parallel()")
+  EDIT      ed_parallel 215 117 110 ., option(parallel) nomem
+  TEXT      tx_h_parallel 335 119 700 ., label("chains in parallel processes (macOS, Linux)")
+  TEXT      tx_level 10 140 200 ., label("level()")
+  EDIT      ed_level 215 138 110 ., option(level) nomem
+  TEXT      tx_h_level 335 140 700 ., label("confidence level; default 95")
+  CHECKBOX  cx_nolog 10 159 200 ., label("nolog") default(0) nomem
+  TEXT      tx_h_nolog 220 161 765 ., label("suppress the progress lines")
 END
 
 DIALOG t2, tabtitle("Constraints")
@@ -97,6 +100,7 @@ BEGIN
 		optionarg t1.ed_burnin
 		optionarg t1.ed_maxit
 		optionarg t1.ed_seed
+		optionarg t1.ed_parallel
 		optionarg t1.ed_level
 		if t1.cx_nolog {
 			put " nolog"

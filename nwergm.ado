@@ -6147,7 +6147,7 @@ program _nwergm_valued, eclass
 	version 14
 	syntax anything(name=net) , TERMs(string) [REFerence(string) SUMmary SAMPLESize(integer 1000) INTerval(integer 0) BURNin(integer 0) ///
 		MAXit(integer 25) SEED(string) INIT(numlist) Level(cilevel) NOLOG FIXALLbut(string) FIXed(string) BLOCKDiag(string) ///
-		SIMulate(integer 0) SAVing(string) COEF(numlist) GOF GOFSIMs(integer 100) OFFset(string)]
+		SIMulate(integer 0) SAVing(string) COEF(numlist) GOF GOFSIMs(integer 100) OFFset(string) PARallel(integer 0)]
 	_nwsyntax `net', max(1)
 	// a two-mode network is held as one undirected network on the nodes of both modes (the first mode first)
 	local __bip 0
@@ -6199,6 +6199,13 @@ program _nwergm_valued, eclass
 		exit 198
 	}
 	if "`seed'" != "" set seed `seed'
+	// parallel(#): # chains in parallel processes for the sampling (macOS and Linux)
+	capture scalar drop __ergm_par_chains
+	if `parallel' < 0 | `parallel' > 256 {
+		di as err "parallel() must be between 0 and 256."
+		exit 198
+	}
+	if `parallel' > 1 scalar __ergm_par_chains = `parallel'
 	// edgecov() networks: their valued matrices go to Stata matrices __vd_ec1, __vd_ec2, ...
 	local __ecn ""
 	local __rest `"`terms'"'
