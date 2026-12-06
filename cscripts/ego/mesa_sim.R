@@ -1,0 +1,12 @@
+# simulation at another population size: simulate.ergm.ego(fit, popsize = 410, output = "stats"); means of the statistics
+suppressMessages({library(ergm.ego); library(egor)})
+data(faux.mesa.high)
+e <- as.egor(faux.mesa.high)
+f <- e ~ edges+degree(1:3)+nodefactor("Race")+nodematch("Race")+nodefactor("Sex")+nodematch("Sex")+absdiff("Grade")
+set.seed(1)
+fit <- ergm.ego(f, popsize=205, control=control.ergm.ego(ergm=control.ergm(seed=1, MCMLE.effectiveSize=400, MCMLE.maxit=60)))
+sim <- simulate(fit, nsim=100, popsize=410, output="stats", control=control.simulate.ergm.ego(simulate=control.simulate.formula(MCMC.burnin=50000, MCMC.interval=5000)))
+m <- colMeans(sim)
+print(round(m, 3))
+print(round(fit$target.stats/fit$ppopsize*410, 3))
+write.csv(data.frame(name=names(m), mean=round(m,4), target410=round(fit$target.stats/fit$ppopsize*410,4)), "fix/mesa_sim410.csv", row.names=FALSE)

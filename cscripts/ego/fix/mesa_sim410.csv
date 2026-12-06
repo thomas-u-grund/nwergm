@@ -1,0 +1,13 @@
+"name","mean","target410"
+"edges",424.81,406
+"degree1",98.84,102
+"degree2",59.16,60
+"degree3",55.46,56
+"nodefactor.Race.Hisp",362.51,356
+"nodefactor.Race.NatAm",328.85,312
+"nodefactor.Race.Other",1.87,2
+"nodefactor.Race.White",98.55,90
+"nodematch.Race",220.59,206
+"nodefactor.Sex.M",355.01,342
+"nodematch.Sex",281.02,264
+"absdiff.Grade",160.38,158

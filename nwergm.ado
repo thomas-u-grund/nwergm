@@ -5037,7 +5037,8 @@ program _nwergm_ego, eclass
 		EGOID(varname) ALTERS(string) ALTEREGOID(string) EGODEGREE(varname) WEIGHTS(varname) ///
 		POPSIZE(real 1) PPOPSIZE(string) PPOPMUL(real 1) PPOPWT(string) SEED(string) ///
 		MCMCBURNIN(integer -1) MCMCINTERVAL(integer 1024) MCMCSAMPLESIZE(integer -1) MCMLEITERATIONS(integer 60) ///
-		MCMLEEFFECTIVESIZE(real -1) MCMLETERMINATION(string) PROPOSAL(string) NONATIVE VERBOSE NOPPSAVE * ]
+		MCMLEEFFECTIVESIZE(real -1) MCMLETERMINATION(string) PROPOSAL(string) NONATIVE VERBOSE NOPPSAVE ///
+		SIMPOPsize(integer 0) SIMNAME(string) SIMNSIM(integer 1) * ]
 	set more off
 	if "`edges'" == "" {
 		di as err "option {bf:edges} is required, as in every nwergm model."
@@ -5339,6 +5340,71 @@ program _nwergm_ego, eclass
 	mata: st_matrix("`DD'", ergm_ego_degdist(`md'))
 	ereturn scalar maxdeg = `md'
 	ereturn matrix degdist = `DD'
+	// ---- simulation at a population size (R simulate.ergm.ego): a population of simpopsize() nodes is drawn from the egos in
+	// proportion to their weights, annealed to the target statistics scaled to that size, and networks are simulated from the
+	// fitted model with the network size adjustment -log(N / ppopsize)
+	if `simpopsize' > 0 {
+		if "`simname'" == "" local simname "egosim"
+		local NN = `simpopsize'
+		tempname __egoest __T2 __th
+		estimates store `__egoest'
+		mata: __ego_reps2 = ergm_ego_reps(`NN', ("`ppopwt'" == "sample"))
+		mata: st_numscalar("__ego_pp2", sum(__ego_reps2))
+		local pp2 = scalar(__ego_pp2)
+		matrix `__T2' = e(target) * (`pp2' / e(ppopsize))
+		local cn2 : colnames `__T2'
+		local tvals ""
+		forvalues __k = 1/`=colsof(`__T2')' {
+			local tvals "`tvals' `=`__T2'[1,`__k']'"
+		}
+		local shift2 = cond(`popsize' == 0, 0, -ln(`pp2' / e(ppopsize)))
+		matrix `__th' = e(b)
+		local thv ""
+		forvalues __k = 1/`=colsof(`__th')' {
+			local c : word `__k' of `cn2'
+			local bk = `__th'[1,`__k'] + cond("`c'" == "edges", `shift2', 0)
+			local thv "`thv' `bk'"
+		}
+		local dens2 = `=`__T2'[1, colnumb(`__T2', "edges")]' / (`pp2' * (`pp2' - 1) / 2)
+		preserve
+		quietly keep if `touse'
+		local keepattrs "`attrs'"
+		if "`keepattrs'" == "" {
+			tempvar __dummy2
+			quietly generate byte `__dummy2' = 1
+			local keepattrs "`__dummy2'"
+		}
+		quietly keep `keepattrs'
+		foreach v of local attrs {
+			capture confirm string variable `v', exact
+			if !_rc {
+				tempvar __c2
+				quietly generate double `__c2' = .
+				mata: st_store(., "`__c2'", ergm_ego_attrcol("`v'"))
+				quietly drop `v'
+				rename `__c2' `v'
+			}
+		}
+		tempvar __r2
+		quietly generate double `__r2' = .
+		mata: st_store(., "`__r2'", __ego_reps2)
+		quietly drop if `__r2' == 0
+		quietly expand `__r2'
+		quietly drop `__r2'
+		capture nwdrop _egosim
+		quietly nwrandom `pp2', prob(`dens2') name(_egosim) undirected
+		capture noisily nwergm _egosim, `termopts' method(mple) san(_egosim) targetstats(`tvals') sansteps(`=max(200000, 40 * `pp2')') `=cond(`"`seed'"' != "", "seed(`seed')", "")'
+		local rcs = _rc
+		if !`rcs' {
+			capture noisily nwergm simulate `pp2', `termopts' theta(`thv') basis(_egosim) nsim(`simnsim') generate(`simname') `=cond(`"`seed'"' != "", "seed(`seed')", "")' replace
+			local rcs = _rc
+		}
+		capture nwdrop _egosim
+		restore
+		capture mata: mata drop __ego_reps2
+		quietly estimates restore `__egoest'
+		if `rcs' exit `rcs'
+	}
 	capture mata: mata drop __ego_reps __ego_names
 	capture mata: mata drop __ego_n __ego_m __ego_key __ego_akey __ego_w __ego_degv __ego_deg __ego_aidx __ego_Ev __ego_Av __ego_lev __ego_attrs __ego_ahas __ego_H
 	_nwergm_egodisplay, tabopts(`"`__tabopts'"')

@@ -42,6 +42,10 @@
 {syntab:Population}
 {synopt:{opt popsize(#)}}number of nodes of the population; default 1; 0 switches the network size adjustment off{p_end}
 {synopt:{opt ppopsize(auto|samp|pop|#)}}size of the pseudopopulation; default {cmd:auto}{p_end}
+{synopt:{opt simpopsize(#)}}after the fit, simulate networks of # nodes (R's {cmd:simulate()} of an ergm.ego fit with {cmd:popsize=}): a population of # nodes is drawn from the egos in proportion to their weights, its network is
+annealed to the statistics of the egos scaled to that size, and networks are simulated with the fitted coefficients and the edges coefficient adjusted by -log(#/ppopsize){p_end}
+{synopt:{opt simname(name)}}name of the simulated networks (default {cmd:egosim}; with several draws {it:name}{cmd:_1}, {it:name}{cmd:_2}, ...){p_end}
+{synopt:{opt simnsim(#)}}number of simulated networks; default 1{p_end}
 {synopt:{opt ppopmul(#)}}multiplier of the pseudopopulation size; default 1{p_end}
 {synopt:{opt ppopwt(round|sample)}}how the egos are copied into the pseudopopulation; default {cmd:round}{p_end}
 {syntab:Estimation}
