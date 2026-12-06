@@ -13,7 +13,8 @@
 
 {p 8 16 2}
 {cmd:nwergm valued} {it:net} {cmd:,} {opt terms(string)} [{opt ref:erence(string)} {opt summary} {opt samples:ize(#)} {opt int:erval(#)} {opt burnin(#)}
-{opt maxit(#)} {opt seed(#)} {opt init(numlist)} {opt level(#)} {opt nolog}]
+{opt maxit(#)} {opt seed(#)} {opt init(numlist)} {opt level(#)} {opt nolog}
+{opt fixallbut(net)} {opt fixed(net)} {opt blockd:iag(var)} {opt coef(numlist)} {opt sim:ulate(#)} {opt sav:ing(name)} {opt gof} {opt gofsims(#)}]
 
 {pstd}{it:net} is a one-mode network, directed or undirected, whose tie values are the counts (or bounded integers) to be modelled; a missing tie is a value of 0.
 
@@ -22,20 +23,33 @@
 {pstd}
 {cmd:nwergm valued} fits an exponential-family random graph model to the {it:values} of the ties, as {cmd:ergm(..., response=, reference=)} does in R with the package ergm.count. The density of the network is
 proportional to {it:prod h(y_ij) * exp(theta * s(y))}, where {it:h} is the reference measure and {it:s} the statistics of the terms. Estimation is by Monte Carlo maximum likelihood with a Metropolis sampler that changes one
-tie value at a time; the standard errors come from the covariance of the sampled statistics at the estimate. All computation is native Mata.
+tie value at a time; the standard errors come from the covariance of the sampled statistics at the estimate. The statistics and the sampler are native code (the plugin that
+{cmd:nwergm} uses for binary networks), so that networks of 100 nodes and more can be fitted.
 
 {title:Options}
 
 {phang}{opt terms(string)} the model terms, separated by blanks; arguments go in parentheses, separated by blanks or commas (see below).
 
 {phang}{opt reference(string)} the reference measure: {cmd:poisson} (default), {cmd:geometric}, {cmd:binomial} {it:trials}, or {cmd:discunif} {it:lo hi}
-(for example {cmd:reference(binomial 5)}, {cmd:reference(discunif 0 4)}). Tie values must be integers in its support.
+(for example {cmd:reference(binomial 5)}, {cmd:reference(discunif 0 4)}). Tie values must be integers in its support. {cmd:stdnormal} (the standard normal density) and {cmd:unif} {it:lo hi} (uniform on the
+interval) are continuous reference measures for real-valued ties (R: {cmd:reference=~StdNormal}, {cmd:~Unif(lo,hi)}); {cmd:cmp} and {cmd:cmb} need integer values.
 
 {phang}{opt summary} only evaluates the statistics of the terms for the observed network (R: {cmd:summary()}) and stores them in {cmd:e(stats)}; nothing is estimated.
 
 {phang}{opt samplesize(#)}, {opt interval(#)} and {opt burnin(#)} set the number of sampled networks per iteration (default 1000), the number of proposals between two samples (default twice the number of
 dyads) and the burn-in (default ten times the number of dyads). {opt maxit(#)} is the maximum number of iterations (default 25); {opt seed(#)} sets the seed; {opt init(numlist)} gives starting values (the default
 starts the {cmd:sum} coefficient at the value that fits the mean tie value of the reference measure and the others at 0).
+
+{phang}{opt fixallbut(net)}, {opt fixed(net)} and {opt blockdiag(var)} are constraints (R: {cmd:constraints=~fixallbut(...)}, {cmd:~fixedas(...)}, {cmd:~blockdiag(...)}). With {cmd:fixallbut()} only the dyads in
+which the network {it:net} has a non-zero tie are sampled, with {cmd:fixed()} the dyads in which {it:net} has a non-zero tie are held at their observed values, with {cmd:blockdiag()} only the dyads between
+nodes with the same value of the node variable are sampled. Held dyads keep their observed values and still count in the statistics.
+
+{phang}{opt coef(numlist)} gives the coefficients of the model, one per statistic, and skips the estimation: use it with {opt simulate()} or {opt gof} to simulate from a given model.
+
+{phang}{opt simulate(#)} draws {it:#} networks from the model at the estimate (or at {opt coef()}) and stores the statistics of the draws in {cmd:e(simstats)} ({it:#} times the number of statistics);
+{opt saving(name)} also saves the networks as {it:name}1, ..., {it:name}{it:#}. {opt burnin()} and {opt interval()} apply. {opt gof} compares the observed network with {opt gofsims(#)} (default 100) simulated networks,
+for the statistics of the model and for the cumulative distribution of the tie values (the number of dyads with a value up to each point of a grid, term {cmd:cdf}); the tables are stored in {cmd:e(gof_model)} and
+{cmd:e(gof_cdf)} (observed, minimum, mean, maximum, Monte Carlo p-value).
 
 {title:Terms}
 
@@ -51,6 +65,21 @@ tie value over the dyads; add the word {cmd:nonzero} to count the ties that are 
 {cmd:transitiveweights(}{it:twopath combine affect}{cmd:)} and {cmd:cyclicalweights(}{it:twopath combine affect}{cmd:)} (directed), with {it:twopath} {cmd:min} or {cmd:geomean},
 {it:combine} {cmd:max} or {cmd:sum}, {it:affect} {cmd:min} or {cmd:geomean}.
 
+{pstd}Binary terms of the network of the non-zero ties and operators (R: the operator terms of ergm):
+
+{p2colset 9 38 39 2}{...}
+{p2col :{cmd:B(}{it:terms}[{cmd:,} {it:form}]{cmd:)}}binary terms on the valued network. With form {cmd:nonzero} the terms are evaluated on the network of the non-zero ties: {cmd:edges}, {cmd:mutual}, {cmd:triangle}
+(undirected), {cmd:ttriple}, {cmd:ctriple}, {cmd:twopath}, {cmd:istar(}{it:k}{cmd:)}, {cmd:ostar(}{it:k}{cmd:)}, {cmd:kstar(}{it:k}{cmd:)} (undirected), {cmd:degree(}{it:d1 d2 ...}{cmd:)} (undirected), {cmd:idegree()}, {cmd:odegree()},
+{cmd:isolates}, {cmd:concurrent} (undirected), and the dyad-independent {cmd:nodecov}, {cmd:nodeicov}, {cmd:nodeocov}, {cmd:nodematch}, {cmd:nodefactor}, {cmd:absdiff}, {cmd:diff}, {cmd:edgecov}, {cmd:sender}, {cmd:receiver}.
+With form {cmd:sum} (default) only the dyad-independent terms are available and each tie counts with its value. Example: {cmd:B(mutual, nonzero)}.{p_end}
+{p2col :{cmd:Sum(}{it:terms}{cmd:,} {it:label}[{cmd:,} {it:w}]{cmd:)}}linear combinations of statistics: {it:w} is {cmd:sum}, {cmd:mean}, or one weight per statistic (one number scales all); without {it:w} the
+statistics pass through under the new label. Several sets of terms separated by {cmd:|} are added. Example: {cmd:Sum(nonzero atleast(3), tot, sum)}.{p_end}
+{p2col :{cmd:Exp(}{it:terms}{cmd:)}, {cmd:Log(}{it:terms}[{cmd:,} {it:log0}]{cmd:)}}exponential and natural logarithm of each statistic (the logarithm of 0 is {it:log0}, default -1/sqrt(2.2e-16) as in R).{p_end}
+{p2col :{cmd:Prod(}{it:terms}{cmd:,} {it:label}[{cmd:,} {it:w}]{cmd:)}}the exponential of the sum (w = {cmd:prod}) or mean ({cmd:geomean}) of the logarithms of the statistics.{p_end}
+{p2col :{cmd:cdf}[{cmd:(}{it:min max by}{cmd:)}]}the number of dyads with a value up to each point of a grid (R: {cmd:cdf}); the default grid covers the observed values.{p_end}
+{p2colreset}{...}
+{pstd}Operators may be nested, for example {cmd:Exp(Sum(Log(sum nonzero), s, sum))}. Names follow R's ({cmd:B(nonzero)~mutual}, {cmd:Sum~tot}, {cmd:Exp~sum}, ...).
+
 {pstd}Statistics equal R's {cmd:summary()} exactly. Variable terms read the node variable from the first rows of the data in memory. Coefficient names follow R's with dots replaced by underscores
 ({cmd:sum}, {cmd:nonzero}, {cmd:mutual_min}, {cmd:nodecov_sum_x}, {cmd:transwt_min_max_min} for {cmd:transitiveweights}, ...).
 
@@ -65,6 +94,11 @@ tie value over the dyads; add the word {cmd:nonzero} to count the ties that are 
 {phang2}{cmd:. nwergm valued trade, terms(sum nodecov(gdp) transitiveweights) reference(geometric)}{p_end}
 {phang2}{cmd:. nwergm valued ratings, terms(sum nodematch(group) atleast(3)) reference(binomial 5)}{p_end}
 {phang2}{cmd:. nwergm valued trade, terms(sum nonzero mutual) summary}{p_end}
+{phang2}{cmd:. nwergm valued trade, terms(sum B(mutual, nonzero) B(ttriple, nonzero)) reference(poisson)}{p_end}
+{phang2}{cmd:. nwergm valued trade, terms(sum nonzero) gof gofsims(200)}{p_end}
+{phang2}{cmd:. nwergm valued trade, terms(sum nonzero) coef(0.2 -0.3) simulate(100) saving(sim)}{p_end}
+{phang2}{cmd:. nwergm valued scores, terms(sum mutual(product)) reference(stdnormal)}{p_end}
+{phang2}{cmd:. nwergm valued trade, terms(sum nonzero) blockdiag(region)}{p_end}
 
 {hline}
 {pstd}{it:nwergm version 1.17.1, 1 December 2026}{p_end}{* nwversion}

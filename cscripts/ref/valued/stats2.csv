@@ -1,0 +1,86 @@
+"model","term","rname","value"
+"dir","B(edges, nonzero)","B(nonzero)~edges",26
+"dir","B(edges)","B(sum)~edges",39
+"dir","B(mutual, nonzero)","B(nonzero)~mutual",8
+"dir","B(ttriple, nonzero)","B(nonzero)~ttriple",48
+"dir","B(ctriple, nonzero)","B(nonzero)~ctriple",12
+"dir","B(twopath, nonzero)","B(nonzero)~twopath",75
+"dir","B(istar(2), nonzero)","B(nonzero)~istar2",40
+"dir","B(ostar(2), nonzero)","B(nonzero)~ostar2",39
+"dir","B(istar(3), nonzero)","B(nonzero)~istar3",32
+"dir","B(idegree(0 1 2), nonzero)","B(nonzero)~idegree0",0
+"dir","B(idegree(0 1 2), nonzero)","B(nonzero)~idegree1",0
+"dir","B(idegree(0 1 2), nonzero)","B(nonzero)~idegree2",2
+"dir","B(odegree(1 2), nonzero)","B(nonzero)~odegree1",0
+"dir","B(odegree(1 2), nonzero)","B(nonzero)~odegree2",1
+"dir","B(isolates, nonzero)","B(nonzero)~isolates",0
+"dir","B(nodematch(g), nonzero)","B(nonzero)~nodematch.g",12
+"dir","B(nodecov(x))","B(sum)~nodecov.x",201
+"dir","B(nodeicov(x))","B(sum)~nodeicov.x",100
+"dir","B(nodeocov(x), nonzero)","B(nonzero)~nodeocov.x",64
+"dir","B(absdiff(x))","B(sum)~absdiff.x",83
+"dir","B(nodefactor(g), nonzero)","B(nonzero)~nodefactor.g.2",22
+"dir","B(sender, nonzero)","B(nonzero)~sender2",5
+"dir","B(sender, nonzero)","B(nonzero)~sender3",4
+"dir","B(sender, nonzero)","B(nonzero)~sender4",3
+"dir","B(sender, nonzero)","B(nonzero)~sender5",3
+"dir","B(sender, nonzero)","B(nonzero)~sender6",4
+"dir","B(sender, nonzero)","B(nonzero)~sender7",2
+"dir","B(edges nodematch(g), nonzero)","B(nonzero)~edges",26
+"dir","B(edges nodematch(g), nonzero)","B(nonzero)~nodematch.g",12
+"dir","Sum(sum nonzero, tot)","Sum~tot1",39
+"dir","Sum(sum nonzero, tot)","Sum~tot2",26
+"dir","Sum(sum nonzero, tot, sum)","Sum~tot",65
+"dir","Sum(sum nonzero, tot, mean)","Sum~tot",32.5
+"dir","Sum(sum nonzero, w, 2 3)","Sum~w1",78
+"dir","Sum(sum nonzero, w, 2 3)","Sum~w2",78
+"dir","Sum(sum | nonzero, tot)","Sum~tot",65
+"dir","Sum(atleast(1) atleast(2) atleast(3), a b c)","Sum~a",26
+"dir","Sum(atleast(1) atleast(2) atleast(3), a b c)","Sum~b",10
+"dir","Sum(atleast(1) atleast(2) atleast(3), a b c)","Sum~c",3
+"dir","Exp(sum)","Exp~sum",86593400423993744
+"dir","Exp(nonzero mutual)","Exp~nonzero",195729609428.839
+"dir","Exp(nonzero mutual)","Exp~mutual.min",59874.1417151978
+"dir","Log(sum nonzero)","Log~sum",3.66356164612965
+"dir","Log(sum nonzero)","Log~nonzero",3.25809653802148
+"dir","Log(atleast(7))","Log~atleast.7",-67108864
+"dir","Log(atleast(7), -5)","Log~atleast.7",-5
+"dir","Prod(sum nonzero, p)","Prod~p1",39
+"dir","Prod(sum nonzero, p)","Prod~p2",26
+"dir","Prod(sum nonzero, p, prod)","Prod~p",1014
+"dir","Prod(sum nonzero, p, geomean)","Prod~p",31.8433666561813
+"dir","Exp(Sum(Log(sum nonzero), s, sum))","Exp~Sum~s",1014
+"dir","Sum(Exp(sum) nonzero, mix, sum)","Sum~mix",86593400423993760
+"dir","cdf",".gof.cdf#0",16
+"dir","cdf",".gof.cdf#1",32
+"dir","cdf",".gof.cdf#2",39
+"dir","cdf",".gof.cdf#3",42
+"dir","cdf",".gof.cdf#4",42
+"dir","cdf(0 6 2)",".gof.cdf#0",16
+"dir","cdf(0 6 2)",".gof.cdf#2",39
+"dir","cdf(0 6 2)",".gof.cdf#4",42
+"dir","cdf(0 6 2)",".gof.cdf#6",42
+"und","B(edges, nonzero)","B(nonzero)~edges",15
+"und","B(triangle, nonzero)","B(nonzero)~triangle",12
+"und","B(twopath, nonzero)","B(nonzero)~twopath",52
+"und","B(kstar(2), nonzero)","B(nonzero)~kstar2",52
+"und","B(kstar(3), nonzero)","B(nonzero)~kstar3",47
+"und","B(degree(0 1 2 3), nonzero)","B(nonzero)~degree0",0
+"und","B(degree(0 1 2 3), nonzero)","B(nonzero)~degree1",0
+"und","B(degree(0 1 2 3), nonzero)","B(nonzero)~degree2",0
+"und","B(degree(0 1 2 3), nonzero)","B(nonzero)~degree3",1
+"und","B(isolates, nonzero)","B(nonzero)~isolates",0
+"und","B(concurrent, nonzero)","B(nonzero)~concurrent",7
+"und","B(nodematch(g diff), nonzero)","B(nonzero)~nodematch.g.1",4
+"und","B(nodematch(g diff), nonzero)","B(nonzero)~nodematch.g.2",2
+"und","B(nodecov(x))","B(sum)~nodecov.x",129
+"und","B(edgecov(cov), nonzero)","B(nonzero)~edgecov.Cc",6.3505
+"und","Sum(sum nonzero, tot)","Sum~tot1",25
+"und","Sum(sum nonzero, tot)","Sum~tot2",15
+"und","Exp(nodecovar)","Exp~nodecovar",2635252187043.1
+"und","Log(sum)","Log~sum",3.21887582980113
+"und","cdf",".gof.cdf#0",6
+"und","cdf",".gof.cdf#1",13
+"und","cdf",".gof.cdf#2",19
+"und","cdf",".gof.cdf#3",21
+"und","cdf",".gof.cdf#4",21

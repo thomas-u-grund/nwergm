@@ -6146,7 +6146,8 @@ capture program drop _nwergm_valued
 program _nwergm_valued, eclass
 	version 14
 	syntax anything(name=net) , TERMs(string) [REFerence(string) SUMmary SAMPLESize(integer 1000) INTerval(integer 0) BURNin(integer 0) ///
-		MAXit(integer 25) SEED(string) INIT(numlist) Level(cilevel) NOLOG]
+		MAXit(integer 25) SEED(string) INIT(numlist) Level(cilevel) NOLOG FIXALLbut(string) FIXed(string) BLOCKDiag(string) ///
+		SIMulate(integer 0) SAVing(string) COEF(numlist) GOF GOFSIMs(integer 100)]
 	_nwsyntax `net', max(1)
 	if "`is2mode'" == "true" {
 		di as err "{p 0 0 2}nwergm valued is for one-mode networks{p_end}"
@@ -6177,8 +6178,18 @@ program _nwergm_valued, eclass
 			exit 198
 		}
 	}
+	else if "`__rw'" == "stdnormal" local __rk 5
+	else if "`__rw'" == "unif" {
+		local __rk 6
+		local __r1 = real(word(`"`reference'"', 2))
+		local __r2 = real(word(`"`reference'"', 3))
+		if `__r1' >= . | `__r2' >= . | `__r1' >= `__r2' {
+			di as err "{p 0 0 2}reference(unif # #) needs the lower and the upper bound, lower < upper{p_end}"
+			exit 198
+		}
+	}
 	else {
-		di as err "{p 0 0 2}reference() takes poisson, geometric, binomial # or discunif # #{p_end}"
+		di as err "{p 0 0 2}reference() takes poisson, geometric, binomial #, discunif # #, stdnormal or unif # #{p_end}"
 		exit 198
 	}
 	if "`seed'" != "" set seed `seed'
@@ -6219,11 +6230,52 @@ program _nwergm_valued, eclass
 		di as err "{p 0 0 2}the tie values of {bf:`net'} are not in the support of the reference measure (`reference'); values must be integers, and for binomial and discunif within the range{p_end}"
 		exit 198
 	}
+	local __cleanup `"capture mata: mata drop __vd_Y __vd_M __vd_M2"'
+	// constraints: the free dyads
+	capture noisily {
+		foreach __c in fixallbut fixed {
+			if `"``__c''"' != "" {
+				_nwsyntax ``__c'', max(1) other(vdfx)
+				if `vdfxnodes' != `__n' {
+					di as err "{p 0 0 2}the network in `__c'() has a different number of nodes than {bf:`net'}{p_end}"
+					exit 198
+				}
+				mata: st_matrix("__vd_fm", editmissing(*(`vdfxnetobj'->get_matrix_mod(1, `__dir')), 0))
+				mata: ergm_vd_setfree(__vd_M, "__vd_fm", ("`__c'" == "fixallbut"))
+				capture matrix drop __vd_fm
+			}
+		}
+		if `"`blockdiag'"' != "" mata: ergm_vd_blockfree(__vd_M, st_local("blockdiag"))
+		mata: __vd_M.usenat = (__vd_M.needsnat > 0 | ErgmNativeAvailable())
+		mata: st_local("__needn", strofreal(__vd_M.needsnat > 0))
+		mata: st_local("__hasn", strofreal(ErgmNativeAvailable()))
+		if `__needn' & !`__hasn' {
+			di as err "{p 0 0 2}this model (operator terms, continuous reference, constraints or binary terms of the nonzero network) needs the native plugin, which could not be loaded; compile it with {bf:nwinstall, buildplugin(nwergm)}{p_end}"
+			exit 198
+		}
+	}
+	local __rc = _rc
+	if `__rc' {
+		capture mata: mata drop __vd_Y __vd_M
+		capture matrix drop __vd_fm
+		forvalues __i = 1/`__k' {
+			capture matrix drop __vd_ec`__i'
+		}
+		exit `__rc'
+	}
 	mata: st_local("__nd", strofreal(__vd_M.nd))
 	mata: st_local("__names", invtokens(ergm_vd_cleannames(__vd_M.names)))
 	if `interval' <= 0 local interval = 2 * `__nd'
 	if `burnin' <= 0 local burnin = 10 * `__nd'
-	mata: st_matrix("__vd_obs", __vd_M.stat())
+	capture noisily mata: st_matrix("__vd_obs", ergm_vd_obs(__vd_M))
+	if _rc {
+		local __rc = _rc
+		capture mata: mata drop __vd_Y __vd_M
+		forvalues __i = 1/`__k' {
+			capture matrix drop __vd_ec`__i'
+		}
+		exit `__rc'
+	}
 	matrix colnames __vd_obs = `__names'
 	if "`summary'" != "" {
 		matrix list __vd_obs, noheader format(%12.6g)
@@ -6262,14 +6314,59 @@ program _nwergm_valued, eclass
 			}
 		}
 	}
+	if "`coef'" != "" {
+		if `: word count `coef'' != `p' {
+			di as err "{p 0 0 2}coef() needs `p' numbers, one for each statistic of the model{p_end}"
+			capture mata: mata drop __vd_Y __vd_M
+			capture matrix drop __vd_obs
+			forvalues __i = 1/`__k' {
+				capture matrix drop __vd_ec`__i'
+			}
+			exit 198
+		}
+		local __i = 0
+		foreach __x of local coef {
+			local ++__i
+			matrix `th0'[1, `__i'] = `__x'
+		}
+		if `simulate' <= 0 & "`gof'" == "" {
+			di as err "{p 0 0 2}coef() is for simulation or goodness of fit: add simulate(#) or gof{p_end}"
+			capture mata: mata drop __vd_Y __vd_M
+			capture matrix drop __vd_obs
+			forvalues __i = 1/`__k' {
+				capture matrix drop __vd_ec`__i'
+			}
+			exit 198
+		}
+		matrix colnames `th0' = `__names'
+		matrix `b' = `th0'
+		tempname obs0
+		matrix `obs0' = __vd_obs
+		matrix drop __vd_obs
+		ereturn clear
+		ereturn post `b', obs(`__nd')
+		ereturn matrix obsstats = `obs0'
+		ereturn local cmd "nwergm"
+		ereturn local estimate "Valued model, coefficients given"
+		ereturn local reference "`reference'"
+		ereturn local depvar "`net'"
+		ereturn local directed = cond(`__dir', "true", "false")
+		capture noisily _nwergm_vdextra, net(`net') terms(`terms') dir(`__dir') rk(`__rk') r1(`__r1') r2(`__r2') ecn(`__ecn') simulate(`simulate') saving(`saving') `gof' gofsims(`gofsims') burnin(`burnin') interval(`interval') names(`__names')
+		local __rc = _rc
+		capture mata: mata drop __vd_Y __vd_M __vd_M2
+		forvalues __i = 1/`__k' {
+			capture matrix drop __vd_ec`__i'
+		}
+		exit `__rc'
+	}
 	if "`nolog'" == "" di as txt "Monte Carlo maximum likelihood: " `p' " statistics, " `__nd' " dyads, sample size " `samplesize' ", interval " `interval'
 	capture noisily mata: ergm_vd_fit(__vd_M, st_matrix("`th0'"), `burnin', `interval', `samplesize', `maxit', ("`nolog'" != ""), "`b'", "`V'")
 	local __rc = _rc
-	capture mata: mata drop __vd_Y __vd_M
-	forvalues __i = 1/`__k' {
-		capture matrix drop __vd_ec`__i'
-	}
 	if `__rc' {
+		capture mata: mata drop __vd_Y __vd_M
+		forvalues __i = 1/`__k' {
+			capture matrix drop __vd_ec`__i'
+		}
 		capture matrix drop __vd_obs
 		exit `__rc'
 	}
@@ -6300,6 +6397,16 @@ program _nwergm_valued, eclass
 	di as txt "Valued ERGM, reference measure " as res "`reference'" as txt ", " as res `__nd' as txt " dyads"
 	_coef_table, level(`level')
 	if `conv' != 1 di as err "The estimation did not converge within " `maxit' " iterations; increase samplesize() or maxit()."
+	if `simulate' > 0 | "`gof'" != "" {
+		capture noisily _nwergm_vdextra, net(`net') terms(`terms') dir(`__dir') rk(`__rk') r1(`__r1') r2(`__r2') ecn(`__ecn') simulate(`simulate') saving(`saving') `gof' gofsims(`gofsims') burnin(`burnin') interval(`interval') names(`__names')
+		local __rc = _rc
+	}
+	else local __rc 0
+	capture mata: mata drop __vd_Y __vd_M __vd_M2
+	forvalues __i = 1/`__k' {
+		capture matrix drop __vd_ec`__i'
+	}
+	if `__rc' exit `__rc'
 end
 
 // ---- nwergm multi: ERGM for a sample of networks (R: ergm.multi, Networks() and N()); the subprograms must live in this file (they call _nwergm_fit) ----
@@ -7072,4 +7179,58 @@ program _nwergm_stergm_joint, eclass
 	ereturn local directed "`__dir'"
 	ereturn local title "Separable temporal ERGM (conditional maximum likelihood)"
 	_nwergm_sdisplay
+end
+
+// nwergm valued: simulation from the model at the estimated (or given) coefficients and goodness of fit; uses the Mata objects of _nwergm_valued
+capture program drop _nwergm_vdextra
+program _nwergm_vdextra, eclass
+	version 14
+	syntax , net(string) terms(string) dir(integer) rk(integer) r1(string) r2(string) [ecn(string) simulate(integer 0) saving(string) GOF gofsims(integer 100) burnin(integer 0) interval(integer 0) names(string)]
+	tempname th
+	matrix `th' = e(b)
+	local p = colsof(`th')
+	if `simulate' > 0 {
+		mata: ergm_vd_simulate(__vd_M, st_matrix("`th'"), `simulate', `burnin', `interval', st_local("saving"))
+		tempname sim
+		matrix `sim' = __vd_sim
+		matrix drop __vd_sim
+		matrix colnames `sim' = `names'
+		ereturn matrix simstats = `sim'
+		di as txt "Simulated " as res `simulate' as txt " networks from the model" cond("`saving'" != "", "; saved as `saving'1 ... `saving'`simulate'", "; the statistics are in e(simstats)")
+	}
+	if "`gof'" != "" {
+		mata: __vd_M2 = ErgmVd()
+		mata: __vd_M2.setup(__vd_Y, `dir', `rk', `r1', `r2')
+		mata: ergm_vd_build(__vd_M2, st_local("terms") + " cdf", tokens(st_local("ecn")))
+		mata: __vd_M2.freem = __vd_M.freem
+		mata: __vd_M2.usenat = 1
+		mata: st_local("__p2", strofreal(cols(__vd_M2.outs)))
+		mata: st_local("__cn", invtokens(ergm_vd_cleannames(__vd_M2.names)))
+		mata: ergm_vd_gof(__vd_M2, st_matrix("`th'"), `gofsims', `burnin', `interval')
+		tempname gm gc
+		matrix `gm' = __vd_gofm
+		matrix `gc' = __vd_gofc
+		capture matrix drop __vd_gofm __vd_gofc
+		local nc = rowsof(`gc')
+		local mn ""
+		forvalues i = 1/`p' {
+			local mn "`mn' `: word `i' of `__cn''"
+		}
+		local cn ""
+		forvalues i = 1/`nc' {
+			local cn "`cn' `: word `=`p'+`i'' of `__cn''"
+		}
+		matrix rownames `gm' = `mn'
+		matrix rownames `gc' = `cn'
+		matrix colnames `gm' = obs min mean max MC_p-value
+		matrix colnames `gc' = obs min mean max MC_p-value
+		di
+		di as txt "Goodness of fit for model statistics (" as res `gofsims' as txt " simulated networks)"
+		matrix list `gm', noheader format(%10.4g)
+		di
+		di as txt "Goodness of fit for the cumulative distribution of the tie values (number of dyads with value at most the label)"
+		matrix list `gc', noheader format(%10.4g)
+		ereturn matrix gof_model = `gm'
+		ereturn matrix gof_cdf = `gc'
+	}
 end
