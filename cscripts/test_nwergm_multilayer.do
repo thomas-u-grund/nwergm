@@ -126,7 +126,7 @@ capture nwergm multi la lb lc, layers lterms(L(edges, ls(!la))) method(mple) nol
 assert _rc != 0
 capture nwergm multi la lb lc, layers lterms(mutualL(ls(la))) method(mple) nolog
 assert _rc == 198
-capture nwergm multi la lb lc, layers lterms(twostarL(ls(la ; lb))) method(mple) nolog
+capture nwergm multi la lb lc, layers lterms(twostarL(ls(la))) method(mple) nolog
 assert _rc == 198
 capture nwergm multi la lb lc, layers edges method(mple) nolog
 assert _rc == 198

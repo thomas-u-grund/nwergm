@@ -2802,7 +2802,10 @@ static double walk_change(const con_t *k, int lvl, ctx_t *last, graph_t *gp, lon
 	return tot;
 }
 
+#include "ergm_layersp.h"
+
 static double con_change(const con_t *k, graph_t *g, long n, double delta, long i, long j) {
+	if (k->code >= LSP_CODE_D && k->code <= LSP_CODE_TS) return lsp_change(k, g, i, j);
 	if (k->ctx == 0) return change_term(g, k->code, k->p1, k->p2, ATTRP(k->attr), COVP(k->cov), n, delta, i, j);
 	return walk_change(k, 0, &g_ctx[k->ctx - 1], g, i, j);
 }
@@ -3367,6 +3370,7 @@ static void ops_free(void) {
 	}
 	free(g_ctx); g_ctx = NULL; g_nctx = 0;
 	free(g_con); g_con = NULL; g_ncon = 0;
+	lsp_free();
 	g_main = NULL; g_attrp = NULL; g_covp = NULL;
 	fb_free();
 }
@@ -3948,6 +3952,10 @@ STDLL stata_call(int argc, char *argv[]) {
 			if (c->kind == 4 && !pg->bipartite) { SF_error("ergm_mcmc: Project needs a bipartite network\n"); ops_free(); return(198); }
 			if (c->kind == 2 && !pg->directed) { SF_error("ergm_mcmc: Symmetrize needs a directed network\n"); ops_free(); return(198); }
 			for (t = 0; t < g_ncon; t++) if (g_con[t].ctx == c->id) term_needs(g_con[t].code, cdir, &na, &no, &nd);
+			for (t = 0; t < g_ncon; t++) if (g_con[t].code >= LSP_CODE_D && g_con[t].code <= LSP_CODE_TS) {
+				long pk = (long)g_con[t].p1;
+				if (g_con[t].attr == c->id || g_con[t].cov == c->id || (int)(pk >> 6) == c->id) { if (cdir) nd = 1; else na = 1; }
+			}
 			for (r = 0; r < g_nctx; r++) if (g_ctx[r].parent == c->id) {
 				if (g_ctx[r].kind == 4) na = 1;
 				if (g_ctx[r].kind == 1) term_needs(g_ctx[r].fcode, cdir, &na, &no, &nd);

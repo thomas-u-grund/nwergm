@@ -6705,6 +6705,20 @@ program _nwergm_multi_layers, eclass
 	forvalues c = 1/`ncall' {
 		mata: st_local("cname", strlower(__nwm_c[`c', 1]))
 		mata: st_local("cargs", __nwm_c[`c', 2])
+		if regexm("`cname'", "^(twostarl|d?espl|d?dspl|d?nspl|d?gwespl|d?gwdspl|d?gwnspl)$") {
+			// layer-aware shared partner and two-star terms (R ergm.multi): see _nwergm_lsp.ado
+			mata: __a = ergm_ops_split1(st_local("cargs"))
+			mata: st_local("lspfirst", __a[1])
+			mata: st_local("lspopts", __a[2])
+			if "`cname'" == "twostarl" {
+				local lspopts `"`lspfirst' `lspopts'"'
+				local lspfirst ""
+			}
+			_nwergm_lsp_call `lspfirst', cname(`cname') names(`names') nl(`nl') k(`K') dir(`dir') `lspopts'
+			local ops `"`ops' `s(op)'"'
+			local pnames `pnames' `s(pnames)'
+			continue
+		}
 		mata: __a = ergm_ops_split1(st_local("cargs"))
 		mata: st_local("first", __a[1])
 		mata: st_local("copts", __a[2])
