@@ -6184,6 +6184,12 @@ program _nwergm_valued, eclass
 			exit 198
 		}
 	}
+	else if "`__rw'" == "bernoulli" {
+		// R: reference=~Bernoulli: ties are 0 or 1 (the discrete uniform on {0, 1})
+		local __rk 4
+		local __r1 0
+		local __r2 1
+	}
 	else if "`__rw'" == "stdnormal" local __rk 5
 	else if "`__rw'" == "unif" {
 		local __rk 6
@@ -6195,7 +6201,7 @@ program _nwergm_valued, eclass
 		}
 	}
 	else {
-		di as err "{p 0 0 2}reference() takes poisson, geometric, binomial #, discunif # #, stdnormal or unif # #{p_end}"
+		di as err "{p 0 0 2}reference() takes poisson, geometric, bernoulli, binomial #, discunif # #, stdnormal or unif # #{p_end}"
 		exit 198
 	}
 	if "`seed'" != "" set seed `seed'

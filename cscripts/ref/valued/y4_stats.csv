@@ -1,0 +1,167 @@
+"model","term","rname","value"
+"dir","absdiffcat(x)","absdiff.sum.x.1",19
+"dir","absdiffcat(x)","absdiff.sum.x.2",24
+"dir","absdiffcat(x)","absdiff.sum.x.3",36
+"dir","absdiffcat(x)","absdiff.sum.x.5",7
+"dir","absdiffcat(x)","absdiff.sum.x.6",10
+"dir","absdiffcat(x base(2))","absdiff.sum.x.1",19
+"dir","absdiffcat(x base(2))","absdiff.sum.x.3",36
+"dir","absdiffcat(x base(2))","absdiff.sum.x.5",7
+"dir","absdiffcat(x base(2))","absdiff.sum.x.6",10
+"dir","absdiffcat(x levels(2 3))","absdiff.sum.x.2",24
+"dir","absdiffcat(x levels(2 3))","absdiff.sum.x.3",36
+"dir","absdiffcat(x nonzero)","absdiff.nonzero.x.1",14
+"dir","absdiffcat(x nonzero)","absdiff.nonzero.x.2",12
+"dir","absdiffcat(x nonzero)","absdiff.nonzero.x.3",15
+"dir","absdiffcat(x nonzero)","absdiff.nonzero.x.5",4
+"dir","absdiffcat(x nonzero)","absdiff.nonzero.x.6",6
+"dir","attrcov(g M3)","attrcov.sum.g",548
+"dir","attrcov(g M3 nonzero)","attrcov.nonzero.g",285
+"dir","match(g)","nodematch.sum.g",28
+"dir","match(g diff)","nodematch.sum.g.1",13
+"dir","match(g diff)","nodematch.sum.g.2",8
+"dir","match(g diff)","nodematch.sum.g.3",7
+"dir","mm(g)","mm.sum[g=2,g=1]",20
+"dir","mm(g)","mm.sum[g=3,g=1]",20
+"dir","mm(g)","mm.sum[g=1,g=2]",17
+"dir","mm(g)","mm.sum[g=2,g=2]",8
+"dir","mm(g)","mm.sum[g=3,g=2]",7
+"dir","mm(g)","mm.sum[g=1,g=3]",18
+"dir","mm(g)","mm.sum[g=2,g=3]",12
+"dir","mm(g)","mm.sum[g=3,g=3]",7
+"dir","mm(g levels(2 3))","mm.sum[g=3,g=2]",7
+"dir","mm(g levels(2 3))","mm.sum[g=2,g=3]",12
+"dir","mm(g levels(2 3))","mm.sum[g=3,g=3]",7
+"dir","mm(g nonzero)","mm.nonzero[g=2,g=1]",10
+"dir","mm(g nonzero)","mm.nonzero[g=3,g=1]",9
+"dir","mm(g nonzero)","mm.nonzero[g=1,g=2]",10
+"dir","mm(g nonzero)","mm.nonzero[g=2,g=2]",4
+"dir","mm(g nonzero)","mm.nonzero[g=3,g=2]",5
+"dir","mm(g nonzero)","mm.nonzero[g=1,g=3]",9
+"dir","mm(g nonzero)","mm.nonzero[g=2,g=3]",5
+"dir","mm(g nonzero)","mm.nonzero[g=3,g=3]",4
+"dir","nodemix(g)","mix.g.2.1",20
+"dir","nodemix(g)","mix.g.3.1",20
+"dir","nodemix(g)","mix.g.1.2",17
+"dir","nodemix(g)","mix.g.2.2",8
+"dir","nodemix(g)","mix.g.3.2",7
+"dir","nodemix(g)","mix.g.1.3",18
+"dir","nodemix(g)","mix.g.2.3",12
+"dir","nodemix(g)","mix.g.3.3",7
+"dir","nodemix(g nonzero)","mix.g.2.1",10
+"dir","nodemix(g nonzero)","mix.g.3.1",9
+"dir","nodemix(g nonzero)","mix.g.1.2",10
+"dir","nodemix(g nonzero)","mix.g.2.2",4
+"dir","nodemix(g nonzero)","mix.g.3.2",5
+"dir","nodemix(g nonzero)","mix.g.1.3",9
+"dir","nodemix(g nonzero)","mix.g.2.3",5
+"dir","nodemix(g nonzero)","mix.g.3.3",4
+"dir","nodemix(g levels(2 3))","mix.g.3.2",7
+"dir","nodemix(g levels(2 3))","mix.g.2.3",12
+"dir","nodemix(g levels(2 3))","mix.g.3.3",7
+"dir","nodeifactor(g)","nodeifactor.sum.g.2",32
+"dir","nodeifactor(g)","nodeifactor.sum.g.3",37
+"dir","nodeofactor(g)","nodeofactor.sum.g.2",40
+"dir","nodeofactor(g)","nodeofactor.sum.g.3",34
+"dir","nodeifactor(g nonzero)","nodeifactor.nonzero.g.2",19
+"dir","nodeifactor(g nonzero)","nodeifactor.nonzero.g.3",18
+"dir","nodeofactor(g levels(1 2))","nodeofactor.sum.g.1",48
+"dir","nodeofactor(g levels(1 2))","nodeofactor.sum.g.2",40
+"dir","nodemain(x)","nodecov.sum.x",696
+"dir","nodemain(x nonzero)","nodecov.nonzero.x",351
+"dir","nodeisqrtcovar","nodeicovar",79.6707987859074
+"dir","nodeosqrtcovar","nodeocovar",80.4088076950887
+"dir","transitiveties","transitiveties",64
+"dir","transitiveties(1)","transitiveties",27
+"dir","transitiveties(2)","transitiveties",3
+"dir","Label(sum nonzero, foo)","foo(sum)",122
+"dir","Label(sum nonzero, foo)","foo(nonzero)",65
+"dir","Label(sum nonzero, foo, prepend)","foosum",122
+"dir","Label(sum nonzero, foo, prepend)","foononzero",65
+"dir","Label(sum nonzero, foo, append)","sumfoo",122
+"dir","Label(sum nonzero, foo, append)","nonzerofoo",65
+"dir","Label(sum, foo, replace)","foo",122
+"dir","Label(nodecov(x), q)","q(nodecov.sum.x)",696
+"dir","I(sum nonzero)","sum",122
+"dir","I(sum nonzero)","nonzero",65
+"dir","Passthrough(sum nonzero)","sum",122
+"dir","Passthrough(sum nonzero)","nonzero",65
+"dir","Passthrough(sum, label)","Passthrough~sum",122
+"dir","For(atleast(i), i=1:3)","atleast.1",65
+"dir","For(atleast(i), i=1:3)","atleast.2",35
+"dir","For(atleast(i), i=1:3)","atleast.3",17
+"dir","For(equalto(i j), i=0:2, j=0:1)","equalto.0.pm.0",25
+"dir","For(equalto(i j), i=0:2, j=0:1)","equalto.0.pm.1",55
+"dir","For(equalto(i j), i=0:2, j=0:1)","equalto.1.pm.0",30
+"dir","For(equalto(i j), i=0:2, j=0:1)","equalto.1.pm.1",73
+"dir","For(equalto(i j), i=0:2, j=0:1)","equalto.2.pm.0",18
+"dir","For(equalto(i j), i=0:2, j=0:1)","equalto.2.pm.1",60
+"dir","S(sum nonzero, (g==1))","S((g==1))~sum",13
+"dir","S(sum nonzero, (g==1))","S((g==1))~nonzero",9
+"dir","S(nodecov(x), (x>1))","S((x>1))~nodecov.sum.x",396
+"dir","S(sum, (g==1)~(g==2))","S((g==1),(g==2))~sum",17
+"dir","S(nodematch(g), (g!=3))","S((g!=3))~nodematch.sum.g",21
+"dir","S(nodemix(g), (g!=3))","S((g!=3))~mix.g.2.1",20
+"dir","S(nodemix(g), (g!=3))","S((g!=3))~mix.g.1.2",17
+"dir","S(nodemix(g), (g!=3))","S((g!=3))~mix.g.2.2",8
+"dir","S(sum, g==1)","S(g==1)~sum",13
+"dir","S(nodeifactor(g), (x>1))","S((x>1))~nodeifactor.sum.g.2",17
+"dir","S(nodeifactor(g), (x>1))","S((x>1))~nodeifactor.sum.g.3",14
+"dir","S(atleast(2), (g!=1))","S((g!=1))~atleast.2",9
+"dir","Symmetrize(sum)","Symmetrize(weak)~sum",88
+"dir","Symmetrize(sum nonzero, strong)","Symmetrize(strong)~sum",34
+"dir","Symmetrize(sum nonzero, strong)","Symmetrize(strong)~nonzero",25
+"dir","Symmetrize(nonzero, upper)","Symmetrize(upper)~nonzero",34
+"dir","Symmetrize(nodecov(x), lower)","Symmetrize(lower)~nodecov.sum.x",293
+"dir","Symmetrize(atleast(2), strong)","Symmetrize(strong)~atleast.2",6
+"dir","Symmetrize(sociality, weak)","Symmetrize(weak)~sociality.sum2",14
+"dir","Symmetrize(sociality, weak)","Symmetrize(weak)~sociality.sum3",21
+"dir","Symmetrize(sociality, weak)","Symmetrize(weak)~sociality.sum4",16
+"dir","Symmetrize(sociality, weak)","Symmetrize(weak)~sociality.sum5",16
+"dir","Symmetrize(sociality, weak)","Symmetrize(weak)~sociality.sum6",21
+"dir","Symmetrize(sociality, weak)","Symmetrize(weak)~sociality.sum7",22
+"dir","Symmetrize(sociality, weak)","Symmetrize(weak)~sociality.sum8",17
+"dir","Symmetrize(sociality, weak)","Symmetrize(weak)~sociality.sum9",15
+"dir","Symmetrize(sociality, weak)","Symmetrize(weak)~sociality.sum10",16
+"dir","Symmetrize(nodematch(g), max)","Symmetrize(weak)~nodematch.sum.g",22
+"und","absdiffcat(x)","absdiff.sum.x.1",13
+"und","absdiffcat(x)","absdiff.sum.x.2",9
+"und","absdiffcat(x)","absdiff.sum.x.3",19
+"und","absdiffcat(x)","absdiff.sum.x.5",5
+"und","absdiffcat(x)","absdiff.sum.x.6",6
+"und","absdiffcat(x base(1) nonzero)","absdiff.nonzero.x.2",8
+"und","absdiffcat(x base(1) nonzero)","absdiff.nonzero.x.3",11
+"und","absdiffcat(x base(1) nonzero)","absdiff.nonzero.x.5",2
+"und","absdiffcat(x base(1) nonzero)","absdiff.nonzero.x.6",2
+"und","attrcov(g M3)","attrcov.sum.g",274
+"und","match(g)","nodematch.sum.g",16
+"und","mm(g)","mm.sum[g=1,g=2]",27
+"und","mm(g)","mm.sum[g=2,g=2]",5
+"und","mm(g)","mm.sum[g=1,g=3]",10
+"und","mm(g)","mm.sum[g=2,g=3]",8
+"und","mm(g)","mm.sum[g=3,g=3]",4
+"und","mm(g levels(2 3))","mm.sum[g=2,g=3]",8
+"und","mm(g levels(2 3))","mm.sum[g=3,g=3]",4
+"und","nodemix(g)","mix.g.1.2",27
+"und","nodemix(g)","mix.g.2.2",5
+"und","nodemix(g)","mix.g.1.3",10
+"und","nodemix(g)","mix.g.2.3",8
+"und","nodemix(g)","mix.g.3.3",4
+"und","nodemix(g nonzero)","mix.g.1.2",11
+"und","nodemix(g nonzero)","mix.g.2.2",3
+"und","nodemix(g nonzero)","mix.g.1.3",9
+"und","nodemix(g nonzero)","mix.g.2.3",6
+"und","nodemix(g nonzero)","mix.g.3.3",2
+"und","nodemain(x)","nodecov.sum.x",359
+"und","nodesqrtcovar","nodecovar",45.7111687005481
+"und","sociality(nodes(2 3 4))","sociality.sum2",15
+"und","sociality(nodes(2 3 4))","sociality.sum3",13
+"und","sociality(nodes(2 3 4))","sociality.sum4",14
+"und","sociality(nodes(2 3) nonzero)","sociality.nonzero2",9
+"und","sociality(nodes(2 3) nonzero)","sociality.nonzero3",8
+"und","S(sum, (g==1))","S((g==1))~sum",7
+"und","S(sum, (g==1)~(g==2))","S((g==1),(g==2))~sum",27
+"und","S(nodecov(x), (x>1))","S((x>1))~nodecov.sum.x",204
+"und","S(sociality(nodes(2 3 4)), (g!=3))","S((g!=3))~sociality.sum2",12
+"und","S(sociality(nodes(2 3 4)), (g!=3))","S((g!=3))~sociality.sum3",9
+"und","S(sociality(nodes(2 3 4)), (g!=3))","S((g!=3))~sociality.sum4",12

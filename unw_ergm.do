@@ -17188,7 +17188,7 @@ class ErgmVd {
 	real rowvector outs
 	real colvector ixs, sws
 	real scalar nopout, usenat, needsnat, nec
-	real scalar bip, hasmiss
+	real scalar bip, hasmiss, nxec
 	real matrix missm
 	real rowvector offm
 	void new()
@@ -17230,6 +17230,7 @@ void ErgmVd::new()
 	nec = 0
 	freem = J(0, 0, .)
 	bip = 0
+	nxec = 0
 	hasmiss = 0
 	missm = J(0, 0, .)
 	offm = J(1, 0, .)
@@ -17681,7 +17682,18 @@ real colvector ergm_vd_nodevar(string scalar v, real scalar n)
 		errprintf("the data in memory have fewer observations than the network has nodes\n")
 		exit(198)
 	}
-	return(st_data((1::n), j))
+	return(ergm_vd_selx(st_data((1::n), j), n))
+}
+
+// inside S(): the nodes that are not selected take the value of the first selected node, so that the levels of an attribute are those of the subgraph
+real colvector ergm_vd_selx(real colvector x, real scalar n)
+{
+	real colvector sel
+	real scalar f
+	if (st_numscalar("__vd_selon") != 1) return(x)
+	sel = st_matrix("__vd_sel")
+	f = min(select((1::n), sel))
+	return(x :* sel :+ x[f] :* (1 :- sel))
 }
 
 string scalar ergm_vd_num(real scalar x)
@@ -17716,6 +17728,7 @@ void ergm_vd_build_body(class ErgmVd scalar M, string scalar txt, string rowvect
 		nmo = (j > 0 ? substr(t, 1, j - 1) : t)
 		arg = subinstr(arg, ",", " ", .)
 		a = tokens(arg)
+		if (ergm_vd_y4(M, t, nm, nmo, arg0, ecnames)) continue
 		if (nmo == "Sum" | nm == "exp" | nm == "log" | nm == "prod" | nm == "b" | nm == "cdf" | nm == "opsum") {
 			ergm_vd_oper(M, nmo, arg0, ecnames)
 			continue
@@ -17933,12 +17946,13 @@ void ergm_vd_build_body(class ErgmVd scalar M, string scalar txt, string rowvect
 // builds the model object from the terms text (leaf terms and the operators B, Sum, Exp, Log, Prod, cdf)
 void ergm_vd_build(class ErgmVd scalar M, string scalar txt, string rowvector ecnames)
 {
+	st_numscalar("__vd_selon", 0)
 	ergm_vd_build_body(M, txt, ecnames)
 	if (M.nt == 0 | cols(M.outs) == 0) {
 		errprintf("the model has no terms\n")
 		exit(198)
 	}
-	M.nec = cols(ecnames)
+	M.nec = cols(ecnames) + M.nxec
 	if (M.nopout > 0) M.needsnat = M.needsnat + 1
 	if (M.refk >= 5) M.needsnat = M.needsnat + 1
 }
@@ -18339,6 +18353,7 @@ void ergm_vd_nat_prep(class ErgmVd scalar M, real matrix TT, real matrix OP, rea
 	TT[., 1] = M.tkind
 	TT[., 2..5] = M.tpar[., 1..4]
 	TT[., 6..9] = M.wspec
+	TT[., 10] = M.tpar[., 5]
 	OP = M.ops
 	if (rows(OP) > 0) OP[., 3] = L :- OP[., 3] :- 1
 	IX = (M.ixs :> 0) :* (M.ixs :- 1) + (M.ixs :< 0) :* (L :- M.ixs :- 1)
@@ -18786,6 +18801,463 @@ void ergm_vd_fit2(class ErgmVd scalar M, real rowvector theta0, real scalar burn
 	st_matrix("__vd_obs", obs)
 	M.Y = Y0
 	M.freem = Forig
+}
+
+end
+
+// ---- nwergm valued: further covariate terms (nodemain, nodeifactor, nodeofactor, absdiffcat, attrcov, mm, nodemix of one-mode networks,
+// sociality(nodes), the sqrt covariance terms, transitiveties) and the operators S, Symmetrize, Label, I, Passthrough, For, Curve, Parametrize ----
+mata:
+mata set matastrict off
+
+// the text inside key(...) of arg ("" when the key is absent)
+string scalar ergm_vd_key(string scalar arg, string scalar key)
+{
+	real scalar p, i, depth, st
+	string scalar c, la, mt
+	la = strlower(arg)
+	if (!ustrregexm(la, "(^|[ ,])" + key + "\(")) return("")
+	mt = ustrregexs(0)
+	st = strpos(la, mt) + strlen(mt)
+	depth = 1
+	for (i=st; i<=strlen(arg); i++) {
+		c = substr(arg, i, 1)
+		if (c == "(") depth++
+		else if (c == ")") {
+			depth--
+			if (depth == 0) return(strtrim(substr(arg, st, i - st)))
+		}
+	}
+	return("")
+}
+
+real scalar ergm_vd_haskey(string scalar arg, string scalar key)
+{
+	return(ustrregexm(strlower(arg), "(^|[ ,])" + key + "\("))
+}
+
+// a list of numbers: tokens, ranges a/b and a:b
+real rowvector ergm_vd_nlist(string scalar s)
+{
+	string rowvector tk
+	real rowvector out, r
+	real scalar i, p, lo, hi
+	out = J(1, 0, .)
+	tk = tokens(subinstr(s, ",", " ", .))
+	for (i=1; i<=cols(tk); i++) {
+		p = strpos(tk[i], "/")
+		if (p == 0) p = strpos(tk[i], ":")
+		if (p > 1) {
+			lo = strtoreal(substr(tk[i], 1, p - 1)); hi = strtoreal(substr(tk[i], p + 1, .))
+			if (lo >= . | hi >= .) {
+				errprintf("%s is not a list of numbers\n", s)
+				exit(198)
+			}
+			out = out, (lo .. hi)
+		}
+		else {
+			if (strtoreal(tk[i]) >= .) {
+				errprintf("%s is not a list of numbers\n", s)
+				exit(198)
+			}
+			out = out, strtoreal(tk[i])
+		}
+	}
+	return(out)
+}
+
+// the n x n weight matrix of the separable term k
+real matrix ergm_vd_wmat(class ErgmVd scalar M, real scalar k)
+{
+	real scalar n, i, j
+	real matrix W
+	n = M.n
+	if (M.C[k] != NULL) return(*M.C[k])
+	if (M.wspec[k, 1] == 0) return(J(n, n, 1))
+	if (M.wspec[k, 1] == 15) {
+		j = M.wspec[k, 3]
+		W = J(n, n, 0)
+		W[j, .] = J(1, n, 1)
+		W[., j] = W[., j] :+ 1
+		return(W)
+	}
+	errprintf("this term cannot be used inside S()\n")
+	exit(198)
+}
+
+// registers the matrix W as a weight matrix of the native evaluator and returns its number
+real scalar ergm_vd_addec(class ErgmVd scalar M, real matrix W, string rowvector ecnames)
+{
+	real scalar idx
+	idx = cols(ecnames) + M.nxec + 1
+	if (idx > 64) {
+		errprintf("the model needs more than 64 weight matrices (edgecov networks and terms inside S())\n")
+		exit(198)
+	}
+	M.nxec = idx - cols(ecnames)
+	st_matrix("__vd_ec" + strofreal(idx), W)
+	return(idx)
+}
+
+// the nodes for which the Stata condition is true
+real colvector ergm_vd_cond(string scalar cond, real scalar n)
+{
+	real colvector z
+	real scalar rc
+	stata("capture drop __vd_sel")
+	if (st_nobs() < n) {
+		errprintf("the data in memory have fewer observations than the network has nodes\n")
+		exit(198)
+	}
+	rc = _stata("quietly generate byte __vd_sel = (" + cond + ") in 1/" + strofreal(n))
+	if (rc) {
+		errprintf("S(): the condition %s cannot be evaluated on the node variables\n", cond)
+		exit(198)
+	}
+	z = st_data((1::n), "__vd_sel")
+	stata("capture drop __vd_sel")
+	return((z :!= 0) :& (z :< .))
+}
+
+// levels of the attribute: the levels() given, or all levels but the first
+real rowvector ergm_vd_levsel(real rowvector lev, string scalar arg, real scalar droplast)
+{
+	string scalar s
+	real rowvector out
+	s = ergm_vd_key(arg, "levels")
+	if (s != "") return(ergm_vd_nlist(s))
+	if (cols(lev) < 2) return(J(1, 0, .))
+	return(lev[2..cols(lev)])
+}
+
+// handles the terms and operators of this block; returns 1 when the term was built
+real scalar ergm_vd_y4(class ErgmVd scalar M, string scalar t, string scalar nm, string scalar nmo, string scalar arg0, string rowvector ecnames)
+{
+	string rowvector a, parts, nms, newn, grp, tl, cl
+	string scalar form, lab, pos, cond, name1, v, rule, mname, sbody, cn, vv
+	real scalar nn, isdir, nz, j, l, i, k, ii, thr, idx, base, r, q, p, m
+	real rowvector lev, ids, o, ds, vals
+	real colvector x, T, H
+	real matrix W, X, Mt, Mask, L
+	string matrix cnt
+	nn = M.n
+	isdir = M.dir
+	a = tokens(subinstr(arg0, ",", " ", .))
+	nz = any(strlower(a) :== "nonzero")
+	form = (nz ? "nonzero" : "sum")
+
+	// ---- operators ----
+	if (nm == "label") {
+		parts = ergm_vd_splitsep(arg0, ",")
+		if (cols(parts) < 2) {
+			errprintf("Label() needs terms and a label\n")
+			exit(198)
+		}
+		ergm_vd_group(M, parts[1], ecnames, ids, nms)
+		lab = ergm_vd_unquote(parts[2])
+		pos = (cols(parts) >= 3 ? strlower(strtrim(parts[3])) : "paren")
+		if (pos == "paren" | pos == "(") newn = lab :+ "(" :+ nms :+ ")"
+		else if (pos == "prepend") newn = lab :+ nms
+		else if (pos == "append") newn = nms :+ lab
+		else if (pos == "replace") newn = J(1, cols(nms), lab)
+		else {
+			errprintf("Label(): the position must be paren, prepend, append or replace\n")
+			exit(198)
+		}
+		M.outs = M.outs, ids
+		M.names = M.names, newn
+		return(1)
+	}
+	if (nm == "i" | nm == "passthrough") {
+		parts = ergm_vd_splitsep(arg0, ",")
+		if (cols(parts) < 1) {
+			errprintf("%s() needs terms\n", nmo)
+			exit(198)
+		}
+		ergm_vd_group(M, parts[1], ecnames, ids, nms)
+		if (nm == "passthrough") if (cols(parts) >= 2) if (strlower(strtrim(parts[2])) == "label") nms = "Passthrough~" :+ nms
+		M.outs = M.outs, ids
+		M.names = M.names, nms
+		return(1)
+	}
+	if (nm == "for") {
+		parts = ergm_vd_splitsep(arg0, ",")
+		sbody = ""
+		cl = J(1, 0, "")
+		for (i=1; i<=cols(parts); i++) {
+			k = strpos(parts[i], "=")
+			j = strpos(parts[i], "(")
+			if (k > 1 & (j == 0 | k < j)) cl = cl, parts[i]
+			else if (sbody == "") sbody = parts[i]
+			else {
+				errprintf("For(): exactly one argument (the terms) must not be a counter\n")
+				exit(198)
+			}
+		}
+		if (sbody == "" | cols(cl) == 0) {
+			errprintf("For() needs the terms and at least one counter, for example For(atleast(i), i=1:3)\n")
+			exit(198)
+		}
+		tl = ergm_vd_split(sbody)
+		for (i=cols(cl); i>=1; i--) {
+			cn = strtrim(substr(cl[i], 1, strpos(cl[i], "=") - 1))
+			vals = ergm_vd_nlist(substr(cl[i], strpos(cl[i], "=") + 1, .))
+			if (cols(vals) == 0) {
+				errprintf("For(): the counter %s has no values\n", cn)
+				exit(198)
+			}
+			grp = J(1, 0, "")
+			for (j=1; j<=cols(vals); j++) for (k=1; k<=cols(tl); k++) grp = grp, ustrregexra(tl[k], "\b" + cn + "\b", ergm_vd_num(vals[j]))
+			tl = grp
+		}
+		ergm_vd_group(M, invtokens(tl, " "), ecnames, ids, nms)
+		M.outs = M.outs, ids
+		M.names = M.names, nms
+		return(1)
+	}
+	if (nm == "curve" | nm == "parametrize" | nm == "parametrise") {
+		parts = ergm_vd_splitsep(arg0, ",")
+		if (cols(parts) < 3) {
+			errprintf("%s() needs terms, the parameter names and the map (rep or the name of a matrix), for example Curve(sum nonzero, a, rep)\n", nmo)
+			exit(198)
+		}
+		ergm_vd_group(M, parts[1], ecnames, ids, nms)
+		nms = tokens(parts[2])
+		q = cols(nms)
+		p = cols(ids)
+		mname = strtrim(parts[3])
+		if (strlower(mname) == "rep") {
+			W = J(q, p, 0)
+			for (i=1; i<=p; i++) W[mod(i - 1, q) + 1, i] = 1
+		}
+		else {
+			L = st_matrix(mname)
+			if (rows(L) != p | cols(L) != q) {
+				errprintf("%s(): the matrix %s must have %g rows (statistics) and %g columns (parameters)\n", nmo, mname, p, q)
+				exit(198)
+			}
+			W = L'
+		}
+		o = ergm_vd_mkop(M, 1, ids, q, 0, W)
+		M.outs = M.outs, o
+		M.names = M.names, nms
+		return(1)
+	}
+	if (nm == "s") {
+		if (M.bip > 0) {
+			errprintf("S() is not available for two-mode networks\n")
+			exit(198)
+		}
+		parts = ergm_vd_splitsep(arg0, ",")
+		if (cols(parts) < 2) {
+			errprintf("S() needs terms and a condition on the node variables, for example S(sum, (g==1))\n")
+			exit(198)
+		}
+		cl = ergm_vd_splitsep(parts[2], "~")
+		cl = select(cl, cl :!= "")
+		if (cols(cl) < 1 | cols(cl) > 2) {
+			errprintf("S(): the selection is one condition, or two conditions separated by ~ (tail nodes ~ head nodes)\n")
+			exit(198)
+		}
+		if (cols(cl) == 2) if (cl[1] == cl[2]) cl = cl[1]
+		T = ergm_vd_cond(cl[1], nn)
+		H = (cols(cl) == 2 ? ergm_vd_cond(cl[2], nn) : T)
+		if (sum(T) == 0 | sum(H) == 0) {
+			errprintf("S(): empty subgraph selected\n")
+			exit(198)
+		}
+		if (cols(cl) == 2 & any(T :& H)) {
+			errprintf("S(): the two sets of nodes must be disjoint\n")
+			exit(198)
+		}
+		if (cols(cl) == 1) Mask = T * T'
+		else if (isdir) Mask = T * H'
+		else Mask = (T * H') :+ (H * T')
+		st_matrix("__vd_sel", (T :| H))
+		st_numscalar("__vd_selon", 1)
+		ergm_vd_group(M, parts[1], ecnames, ids, nms)
+		st_numscalar("__vd_selon", 0)
+		for (i=1; i<=cols(ids); i++) {
+			k = ids[i]
+			if (k <= 0) {
+				errprintf("S() takes the terms themselves, not operator terms\n")
+				exit(198)
+			}
+			if (M.tkind[k] > 10) {
+				errprintf("S() is available for terms that are sums over the dyads (sum, nonzero, nodecov, nodematch, edgecov, ...); %s is not\n", nms[i])
+				exit(198)
+			}
+			W = ergm_vd_wmat(M, k) :* Mask
+			idx = ergm_vd_addec(M, W, ecnames)
+			M.C[k] = &(W :+ 0)
+			M.wspec[k, .] = (1, idx, 0, 0)
+		}
+		M.outs = M.outs, ids
+		M.names = M.names, ("S(" + strtrim(invtokens(cl, ",")) + ")~") :+ nms
+		return(1)
+	}
+	if (nm == "symmetrize") {
+		if (!isdir | M.bip > 0) {
+			errprintf("Symmetrize() is for directed networks\n")
+			exit(198)
+		}
+		parts = ergm_vd_splitsep(arg0, ",")
+		rule = (cols(parts) >= 2 ? strlower(strtrim(parts[2])) : "weak")
+		r = (rule == "weak" | rule == "max" ? 1 : (rule == "strong" | rule == "min" ? 2 : (rule == "upper" ? 3 : (rule == "lower" ? 4 : 0))))
+		if (r == 0) {
+			errprintf("Symmetrize(): the rule must be weak, strong, upper or lower\n")
+			exit(198)
+		}
+		if (rule == "max") rule = "weak"
+		if (rule == "min") rule = "strong"
+		M.dir = 0
+		ergm_vd_group(M, parts[1], ecnames, ids, nms)
+		M.dir = 1
+		for (i=1; i<=cols(ids); i++) {
+			k = ids[i]
+			if (k <= 0 | (k > 0 ? M.tkind[k] > 10 : 0)) {
+				errprintf("Symmetrize() is available for terms that are sums over the dyads (sum, nonzero, nodecov, nodematch, edgecov, sociality, ...)\n")
+				exit(198)
+			}
+			M.tpar[k, 5] = r
+		}
+		M.needsnat = M.needsnat + 1
+		M.outs = M.outs, ids
+		M.names = M.names, ("Symmetrize(" + rule + ")~") :+ nms
+		return(1)
+	}
+
+	// ---- covariate terms ----
+	if (nm == "nodemain") {
+		ergm_vd_build_body(M, "nodecov(" + arg0 + ")", ecnames)
+		return(1)
+	}
+	if (nm == "nodesqrtcovar" | nm == "nodeisqrtcovar" | nm == "nodeosqrtcovar") {
+		ergm_vd_build_body(M, "node" + (nm == "nodesqrtcovar" ? "" : substr(nm, 5, 1)) + "covar(" + arg0 + " sqrt)", ecnames)
+		return(1)
+	}
+	if (nm == "sociality" & M.bip == 0 & !isdir & ergm_vd_haskey(arg0, "nodes")) {
+		ds = ergm_vd_nlist(ergm_vd_key(arg0, "nodes"))
+		for (i=1; i<=cols(ds); i++) {
+			j = ds[i]
+			if (j < 1 | j > nn | j != floor(j)) {
+				errprintf("sociality(): the nodes must be between 1 and %g\n", nn)
+				exit(198)
+			}
+			M.addterm((nz ? 2 : 1), 1, "sociality." + form + strofreal(j), J(0, 0, .))
+			M.setw(15, 0, j, 0)
+		}
+		return(1)
+	}
+	if (nm == "transitiveties") {
+		if (M.bip > 0 | !isdir) {
+			errprintf("transitiveties is for directed networks (R's value for an undirected valued network depends on the order of the nodes)\n")
+			exit(198)
+		}
+		thr = (cols(a) ? strtoreal(a[1]) : 0)
+		if (thr >= .) {
+			errprintf("transitiveties() needs a numeric threshold\n")
+			exit(198)
+		}
+		M.addterm(105, (1, 1, 1, thr, 1), "transitiveties", J(0, 0, .))
+		M.needsnat = M.needsnat + 1
+		return(1)
+	}
+	if (nm == "nodeifactor" | nm == "nodeofactor") {
+		if (!isdir | M.bip > 0) {
+			errprintf("%s is for directed networks\n", nm)
+			exit(198)
+		}
+		if (cols(a) == 0) {
+			errprintf("%s() needs a variable\n", nm)
+			exit(198)
+		}
+		x = ergm_vd_nodevar(a[1], nn)
+		X = x * J(1, nn, 1)
+		lev = ergm_vd_levsel(uniqrows(x)', arg0, 1)
+		for (j=1; j<=cols(lev); j++) {
+			M.addterm((nz ? 2 : 1), 1, nm + "." + form + "." + a[1] + "." + ergm_vd_num(lev[j]), (nm == "nodeifactor" ? (X' :== lev[j]) : (X :== lev[j])))
+			M.setw((nm == "nodeifactor" ? 13 : 12), M.attrid(x), lev[j], 0)
+		}
+		return(1)
+	}
+	if (nm == "absdiffcat") {
+		if (cols(a) == 0) {
+			errprintf("absdiffcat() needs a variable\n")
+			exit(198)
+		}
+		x = ergm_vd_nodevar(a[1], nn)
+		X = x * J(1, nn, 1)
+		if (ergm_vd_haskey(arg0, "levels")) lev = ergm_vd_nlist(ergm_vd_key(arg0, "levels"))
+		else {
+			lev = uniqrows(select(vec(abs(X - X')), vec(abs(X - X')) :> 0))'
+			if (ergm_vd_haskey(arg0, "base")) {
+				base = strtoreal(ergm_vd_key(arg0, "base"))
+				if (base >= 1 & base <= cols(lev)) lev = (base > 1 ? lev[1..(base-1)] : J(1, 0, .)), (base < cols(lev) ? lev[(base+1)..cols(lev)] : J(1, 0, .))
+			}
+		}
+		for (j=1; j<=cols(lev); j++) {
+			M.addterm((nz ? 2 : 1), 1, "absdiff." + form + "." + a[1] + "." + ergm_vd_num(lev[j]), (abs(X - X') :== lev[j]))
+			M.setw(16, M.attrid(x), lev[j], 0)
+		}
+		return(1)
+	}
+	if (nm == "attrcov") {
+		if (cols(a) < 2) {
+			errprintf("attrcov() needs a variable and the name of a matrix\n")
+			exit(198)
+		}
+		if (M.bip > 0) {
+			errprintf("attrcov is not available for two-mode networks\n")
+			exit(198)
+		}
+		x = ergm_vd_nodevar(a[1], nn)
+		lev = uniqrows(x)'
+		Mt = st_matrix(a[2])
+		if (rows(Mt) != cols(lev) | cols(Mt) != cols(lev)) {
+			errprintf("attrcov(): the matrix %s must be %g x %g (one row and column per level of %s)\n", a[2], cols(lev), cols(lev), a[1])
+			exit(198)
+		}
+		ii = J(nn, 1, 0)
+		for (j=1; j<=nn; j++) ii[j] = sum(lev :<= x[j])
+		W = J(nn, nn, 0)
+		for (i=1; i<=nn; i++) for (j=1; j<=nn; j++) W[i, j] = Mt[ii[i], ii[j]]
+		idx = ergm_vd_addec(M, W, ecnames)
+		M.addterm((nz ? 2 : 1), 1, "attrcov." + form + "." + a[1], W)
+		M.setw(1, idx, 0, 0)
+		return(1)
+	}
+	if (nm == "mm" | (nm == "nodemix" & M.bip == 0)) {
+		if (cols(a) == 0) {
+			errprintf("%s() needs a variable\n", nm)
+			exit(198)
+		}
+		if (M.bip > 0) {
+			errprintf("mm is not available for two-mode networks; use nodemix\n")
+			exit(198)
+		}
+		x = ergm_vd_nodevar(a[1], nn)
+		X = x * J(1, nn, 1)
+		lev = (ergm_vd_haskey(arg0, "levels") ? ergm_vd_nlist(ergm_vd_key(arg0, "levels")) : uniqrows(x)')
+		m = cols(lev)
+		k = 0
+		for (l=1; l<=m; l++) for (j=(isdir ? 1 : 1); j<=(isdir ? m : l); j++) {
+			k++
+			if (k == 1) continue
+			if (nm == "mm") name1 = "mm." + form + "[" + a[1] + "=" + ergm_vd_num(lev[j]) + "," + a[1] + "=" + ergm_vd_num(lev[l]) + "]"
+			else name1 = "mix." + a[1] + "." + ergm_vd_num(lev[j]) + "." + ergm_vd_num(lev[l])
+			if (isdir) {
+				M.addterm((nz ? 2 : 1), 1, name1, (X :== lev[j]) :* (X' :== lev[l]))
+				M.setw(14, M.attrid(x), lev[j], lev[l])
+			}
+			else {
+				M.addterm((nz ? 2 : 1), 1, name1, ((X :== lev[j]) :* (X' :== lev[l])) :| ((X :== lev[l]) :* (X' :== lev[j])))
+				M.setw(17, M.attrid(x), lev[j], lev[l])
+			}
+		}
+		return(1)
+	}
+	return(0)
 }
 
 end
