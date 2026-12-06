@@ -88,6 +88,15 @@ assert abs(_b[N(1)~edges] - (-.94738)) < 2e-5 & abs(_se[N(1)~edges] - .1911) < 2
 assert abs(e(ll) - (-199.0941)) < 2e-4
 di "PASS N() with subset() equals R"
 
+* 3b. one set of coefficients per network (R: ByNetDStats(~edges + nodematch("x")))
+nwergm multi u1 u2 u3 u4, nterms(edges nodematch(x)) bynet method(mple) nolog
+local cn : colnames e(b)
+assert "`cn'" == "N_1~edges N_1~nodematch_x N_2~edges N_2~nodematch_x N_3~edges N_3~nodematch_x N_4~edges N_4~nodematch_x"
+assert abs(_b[N_1~edges] - (-1.04982)) < 2e-5 & abs(_se[N_1~edges] - .43916) < 2e-5
+assert abs(_b[N_3~nodematch_x] - (-.63431)) < 2e-5 & abs(_se[N_3~nodematch_x] - .67452) < 2e-5
+assert abs(_b[N_4~edges] - (-.99040)) < 2e-5 & abs(e(ll) - (-170.2261)) < 2e-4
+di "PASS per-network coefficients equal R"
+
 * 4. MCMLE, pooled and N() with lm (R's: -1.222 .109 -.110 (se .282 .134 .264); -1.276 .030 .102 .059)
 set seed 11
 nwergm multi u1 u2 u3 u4, edges gwesp(0.5) nodematch(x) method(mcmle) mcmcsamplesize(5000) mcmcinterval(1000) nolog

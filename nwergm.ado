@@ -5778,11 +5778,40 @@ end
 capture program drop _nwergm_multi
 program _nwergm_multi, eclass
 	version 14
-	syntax anything(name=nets) [, NTerms(string asis) LM(varlist) SUBSet(string asis) EDGEcov(string) NOLOG Level(cilevel) * ]
+	syntax anything(name=nets) [, NTerms(string asis) LM(varlist) SUBSet(string asis) EDGEcov(string) LAYers LTerms(string asis) BYnet NOLOG Level(cilevel) * ]
 	nwunab __nets : `nets'
 	local T : word count `__nets'
 	local __opts `"`options'"'
+	if "`layers'" != "" | `"`lterms'"' != "" {
+		if "`layers'" == "" | `"`lterms'"' == "" | `"`nterms'`lm'`subset'`edgecov'"' != "" {
+			di as err "{p 0 0 2}options layers and lterms() go together and cannot be combined with nterms(), lm(), subset() or edgecov(){p_end}"
+			exit 198
+		}
+		if regexm(`"`__opts'"', "(^|[ ,])(edges|mutual|triangle|ctriple|concurrent|sender|receiver)([ ,]|$)") {
+			di as err "{p 0 0 2}write the terms of a multilayer model inside lterms(){p_end}"
+			exit 198
+		}
+		global NWERGM_MULTIOK 1
+		global NWERGM_MOPTS `"`__opts'"'
+		preserve
+		capture noisily _nwergm_multi_layers `__nets', lterms(`lterms') `nolog'
+		local __rc = _rc
+		global NWERGM_MULTIOK ""
+		global NWERGM_MOPTS ""
+		restore
+		if `__rc' {
+			capture nwdrop __nwm_union
+			exit `__rc'
+		}
+		if "`nolog'" == "" di as txt "Multilayer network of " as res `T' as txt " layers: " as res "`__nets'"
+		_nwergm_replay, level(`level')
+		exit
+	}
 	local __isn = (`"`nterms'"' != "")
+	if "`bynet'" != "" & (`"`nterms'"' == "" | "`lm'" != "") {
+		di as err "{p 0 0 2}option bynet belongs to nterms() and cannot be combined with lm(){p_end}"
+		exit 198
+	}
 	if `"`nterms'"' == "" & ("`lm'" != "" | "`subset'" != "") {
 		di as err "{p 0 0 2}options lm() and subset() belong to nterms(), which holds the terms evaluated on each network{p_end}"
 		exit 198
@@ -5880,7 +5909,7 @@ program _nwergm_multi, eclass
 			local __nadj 0
 		}
 		else {
-			_nwergm_multi_n `__uname', netv(`__netv') tot(`__tot') offs(`__offs') sizes(`__sizes') dir(`__dir') nterms(`nterms') lm(`lm') subset(`subset')
+			_nwergm_multi_n `__uname', netv(`__netv') tot(`__tot') offs(`__offs') sizes(`__sizes') dir(`__dir') nterms(`nterms') lm(`lm') subset(`subset') `bynet'
 		}
 	}
 	local __rc = _rc
@@ -5950,7 +5979,7 @@ end
 capture program drop _nwergm_multi_n
 program _nwergm_multi_n, eclass
 	version 14
-	syntax anything(name=uname), NETV(string) TOT(integer) OFFs(string) SIZEs(string) DIR(string) NTerms(string asis) [LM(string) SUBset(string)]
+	syntax anything(name=uname), NETV(string) TOT(integer) OFFs(string) SIZEs(string) DIR(string) NTerms(string asis) [LM(string) SUBset(string) BYnet]
 	local T : word count `sizes'
 	// the networks that count (subset) and the covariate value of each network
 	if `"`subset'"' != "" {
@@ -5993,30 +6022,47 @@ program _nwergm_multi_n, eclass
 	local __names ""
 	forvalues w = 1/`nw' {
 		mata: st_local("word", __nwm_w[`w'])
-		if "`word'" == "edges" local __tn "edges"
+		local word`w' `"`word'"'
+		if "`word'" == "edges" local __tn`w' "edges"
 		else {
 			quietly _nwergm_fit `uname', edges `word' method(mple)
-			local __tn : colnames e(b)
+			local __tn`w' : colnames e(b)
 			local __rm "edges"
-			local __tn : list __tn - __rm
-			if "`__tn'" == "" {
+			local __tn`w' : list __tn`w' - __rm
+			if "`__tn`w''" == "" {
 				di as err "{p 0 0 2}term {bf:`word'} gave no statistic{p_end}"
 				exit 198
 			}
 		}
-		foreach c of local __cols {
-			local __w1 ""
-			foreach k of local __inc {
-				local wt 1
-				if "`c'" != "1" local wt = `val_`c'_`k''
-				local __w1 `"`__w1'`=cond("`__w1'"=="", "", " | ")'`=strofreal(`wt', "%21.15g")': S(`word', attrs(`netv'==`k'))"'
+	}
+	if "`bynet'" != "" {
+		foreach k of local __inc {
+			forvalues w = 1/`nw' {
+				local __lab ""
+				foreach t of local __tn`w' {
+					local __lab `__lab' N_`k'~`t'
+				}
+				local __ops `"`__ops' Sum(1: S(`word`w'', attrs(`netv'==`k')), label(`__lab'))"'
+				local __names `__names' `__lab'
 			}
-			local __lab ""
-			foreach t of local __tn {
-				local __lab `__lab' N(`c')~`t'
+		}
+	}
+	else {
+		forvalues w = 1/`nw' {
+			foreach c of local __cols {
+				local __w1 ""
+				foreach k of local __inc {
+					local wt 1
+					if "`c'" != "1" local wt = `val_`c'_`k''
+					local __w1 `"`__w1'`=cond("`__w1'"=="", "", " | ")'`=strofreal(`wt', "%21.15g")': S(`word`w'', attrs(`netv'==`k'))"'
+				}
+				local __lab ""
+				foreach t of local __tn`w' {
+					local __lab `__lab' N(`c')~`t'
+				}
+				local __ops `"`__ops' Sum(`__w1', label(`__lab'))"'
+				local __names `__names' `__lab'
 			}
-			local __ops `"`__ops' Sum(`__w1', label(`__lab'))"'
-			local __names `__names' `__lab'
 		}
 	}
 	mata: mata drop __nwm_w
@@ -6071,4 +6117,225 @@ program _nwergm_multi_n, eclass
 		ereturn scalar bic = -2 * e(ll) + `p' * ln(e(N))
 	}
 	c_local __nadj `nadj'
+end
+
+
+// Multilayer network (R ergm.multi: Layer(...), L(), mutualL(), CMBL()): the networks are layers of the same actors, held as k stacked
+// layers of nl nodes; a logical layer is a derived network (operator Layer) that follows the layers through every toggle
+capture program drop _nwergm_multi_layers
+program _nwergm_multi_layers, eclass
+	version 14
+	syntax anything(name=nets), LTerms(string asis) [NOLOG]
+	local K : word count `nets'
+	if `K' < 1 | `K' > 5 {
+		di as err "{p 0 0 2}a multilayer network has between 1 and 5 layers{p_end}"
+		exit 198
+	}
+	local first 1
+	foreach x of local nets {
+		_nwsyntax `x', max(1)
+		if "`is2mode'" == "true" {
+			di as err "{p 0 0 2}nwergm multi is for one-mode networks{p_end}"
+			exit 198
+		}
+		if `first' {
+			local nl `nodes'
+			local dir `directed'
+			local first 0
+		}
+		else if `nodes' != `nl' | "`directed'" != "`dir'" {
+			di as err "{p 0 0 2}the layers of a multilayer network have the same nodes and the same direction; {bf:`x'} does not{p_end}"
+			exit 198
+		}
+		local sizes `sizes' `nodes'
+		local offs `offs' `=`nl' * (`: word count `offs'')'
+	}
+	local dirword = cond("`dir'" == "true", "directed", "undirected")
+	if _N == 0 quietly set obs `nl'
+	if _N != `nl' {
+		di as err "{p 0 0 2}the data in memory must have one row per node of the layers (`nl' rows); there are `=_N'{p_end}"
+		exit 198
+	}
+	// the node data once for each layer
+	capture drop _nw*
+	tempvar ord lay
+	quietly generate long `ord' = _n
+	quietly expand `K'
+	quietly bysort `ord': generate long `lay' = _n
+	quietly sort `lay' `ord'
+	local uname "__nwm_union"
+	capture nwdrop `uname'
+	local tot = `nl' * `K'
+	_nwergm_multi_union `nets', name(`uname') `dirword' tot(`tot') offs(`offs') sizes(`sizes')
+	local names `nets'
+	// the model: the calls of lterms()
+	mata: __nwm_c = ergm_ops_calls(st_local("lterms"))
+	mata: st_local("ncall", strofreal(rows(__nwm_c)))
+	local ops ""
+	local pnames ""
+	local dd = cond("`dir'" == "true", 1, 2)
+	forvalues c = 1/`ncall' {
+		mata: st_local("cname", strlower(__nwm_c[`c', 1]))
+		mata: st_local("cargs", __nwm_c[`c', 2])
+		mata: __a = ergm_ops_split1(st_local("cargs"))
+		mata: st_local("first", __a[1])
+		mata: st_local("copts", __a[2])
+		if inlist("`cname'", "mutuall", "cmbl", "twostarl") {
+			local first ""
+			local copts `"`cargs'"'
+		}
+		mata: __ok = 0
+		mata: st_local("ls", ergm_ops_getopt(st_local("copts"), "ls", __ok))
+		mata: st_local("badopt", ergm_ops_badopts(st_local("copts"), "ls"))
+		if "`badopt'" != "" {
+			di as err "{p 0 0 2}`cname'(): unknown suboption {bf:`badopt'}; the suboption is ls(){p_end}"
+			exit 198
+		}
+		// the logical layers
+		mata: __ll = ergm_ops_split(st_local("ls"), ";")
+		mata: st_local("nll", strofreal(cols(__ll)))
+		if `"`ls'"' == "" local nll 0
+		local logics ""
+		local tabs ""
+		forvalues q = 1/`nll' {
+			mata: st_local("lg", __ll[`q'])
+			local lg = strtrim(`"`lg'"')
+			if `"`lg'"' == "." {
+				foreach nm of local names {
+					mata: st_local("tb", strofreal(ergm_ll_table(st_local("nm"), tokens(st_local("names"))), "%21.0f"))
+					local tabs `tabs' `tb'
+				}
+				local logics `"`logics';."'
+			}
+			else {
+				mata: st_local("tb", strofreal(ergm_ll_table(st_local("lg"), tokens(st_local("names"))), "%21.0f"))
+				local lgc = subinstr(`"`lg'"', " ", "", .)
+				local logics `"`logics';`lgc'"'
+				local tabs `tabs' `tb'
+			}
+		}
+		mata: mata drop __ll
+		local logics = substr(`"`logics'"', 2, .)
+		local nlog : word count `tabs'
+		if "`cname'" == "l" {
+			if `nlog' == 0 {
+				local tabs ""
+				foreach nm of local names {
+					mata: st_local("tb", strofreal(ergm_ll_table(st_local("nm"), tokens(st_local("names"))), "%21.0f"))
+					local tabs `tabs' `tb'
+				}
+				local logics "."
+				local nlog : word count `tabs'
+			}
+			local lname = subinstr(`"`logics'"', ";", ",", .)
+			if strpos(`"`logics'"', ";") local lname "(`lname')"
+			mata: __w = ergm_ops_words(st_local("first"))
+			mata: st_local("nw", strofreal(cols(__w)))
+			forvalues w = 1/`nw' {
+				mata: st_local("word", __w[`w'])
+				local tn "edges"
+				if "`word'" != "edges" {
+					quietly _nwergm_fit `uname', edges `word' method(mple)
+					local tn : colnames e(b)
+					local rm "edges"
+					local tn : list tn - rm
+				}
+				local sm ""
+				local tbi 0
+				foreach tb of local tabs {
+					local ++tbi
+					mata: st_local("sg", strofreal(ergm_ll_single(`tb', `K')))
+					local sm `"`sm'`=cond("`sm'"=="", "", " | ")'1: Layer(`word', nl(`nl') k(`K') t1(`tb') mode(0) dir(`=("`dir'"=="true")') dep(`=!`sg''))"'
+				}
+				local lab ""
+				foreach t of local tn {
+					local lab `lab' L(`lname')~`t'
+				}
+				local ops `"`ops' Sum(`sm', label(`lab'))"'
+				local pnames `pnames' `lab'
+			}
+			mata: mata drop __w
+		}
+		else if "`cname'" == "mutuall" {
+			if "`dir'" != "true" {
+				di as err "{p 0 0 2}mutualL() is for directed networks{p_end}"
+				exit 198
+			}
+			if `nlog' != 2 {
+				di as err "{p 0 0 2}mutualL() needs two logical layers: mutualL(ls(a ; b)){p_end}"
+				exit 198
+			}
+			local t1 : word 1 of `tabs'
+			local t2 : word 2 of `tabs'
+			local lname = subinstr(`"`logics'"', ";", ",", .)
+			local ops `"`ops' Sum(1: Layer(edges, nl(`nl') k(`K') t1(`t1') t2(`t2') mode(1) dir(1) dep(1)), label(L(`lname')~mutual))"'
+			local pnames `pnames' L(`lname')~mutual
+		}
+		else if "`cname'" == "cmbl" {
+			if `nlog' == 0 | `"`logics'"' == "." {
+				local logics = subinstr("`names'", " ", ";", .)
+				local tabs ""
+				foreach nm of local names {
+					mata: st_local("tb", strofreal(ergm_ll_table(st_local("nm"), tokens(st_local("names"))), "%21.0f"))
+					local tabs `tabs' `tb'
+				}
+				local nlog : word count `tabs'
+			}
+			if `nlog' < 2 {
+				di as err "{p 0 0 2}CMBL() needs at least two layers{p_end}"
+				exit 198
+			}
+			// sum over dyads of g(E) = log(E! (R-E)! / R!) is a weighted sum of the numbers of dyads in which all layers of a subset have a tie
+			mata: __lg = ergm_ops_split(st_local("logics"), ";")
+			mata: st_local("cmb", ergm_cmbl_ops(__lg, st_local("names"), `nl', `K', ("`dir'" == "true")))
+			mata: mata drop __lg
+			local cmname "CMBL(~.)"
+			if "`ls'" != "" & `"`ls'"' != "." {
+				local cmname = subinstr(`"`logics'"', ";", ",~", .)
+				local cmname "CMBL(list(~`cmname'))"
+			}
+			local ops `"`ops' Sum(`cmb', label(`cmname'))"'
+			local pnames `pnames' `cmname'
+		}
+		else {
+			di as err "{p 0 0 2}lterms(): unknown call {bf:`cname'}; the calls are L(), mutualL() and CMBL(){p_end}"
+			exit 198
+		}
+	}
+	mata: mata drop __nwm_c
+	// the sample space contains the dyads between layers, on which no statistic depends
+	local ntot = `tot' * (`tot' - 1) / `dd'
+	local nall = `K' * `nl' * (`nl' - 1) / `dd'
+	local nd = `ntot' - `nall'
+	local __o `"$NWERGM_MOPTS"'
+	local __meth ""
+	if regexm(`"`__o'"', "method[ ]*\(([A-Za-z]+)\)") local __meth = lower(regexs(1))
+	if `"`__meth'"' == "" & regexm(`"`__o'"', "estimate[ ]*\(([A-Za-z]+)\)") local __meth = lower(regexs(1))
+	if !regexm(`"`__o'"', "mcmcinterval[ ]*\(") local __o `"`__o' mcmcinterval(`=ceil(1024 * `ntot' / `nall')')"'
+	if "`__meth'" != "mple" & "`__meth'" != "" local __o `"`__o' nologlik"'
+	quietly _nwergm_fit `uname', operators(`ops') `__o'
+	tempname b V
+	matrix `b' = e(b)
+	matrix `V' = e(V)
+	local p : word count `pnames'
+	if colsof(`b') != `p' {
+		di as err "internal error: `=colsof(`b')' coefficients for `p' names"
+		exit 498
+	}
+	matrix colnames `b' = `pnames'
+	matrix colnames `V' = `pnames'
+	matrix rownames `V' = `pnames'
+	ereturn repost b = `b' V = `V', rename
+	if "`e(method)'" == "mple" & "`e(ll)'" != "" {
+		local nn = e(N)
+		ereturn scalar N = `nn' - `nd'
+		ereturn scalar ll = e(ll) + `nd' * ln(2)
+		ereturn scalar deviance = e(deviance) - 2 * `nd' * ln(2)
+		ereturn scalar deviance_0 = e(deviance_0) - 2 * `nd' * ln(2)
+		ereturn scalar aic = -2 * e(ll) + 2 * `p'
+		ereturn scalar bic = -2 * e(ll) + `p' * ln(e(N))
+	}
+	ereturn scalar T = `K'
+	ereturn local networks "`nets'"
+	ereturn local multi "layers"
 end

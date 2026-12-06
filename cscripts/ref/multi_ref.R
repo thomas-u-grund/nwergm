@@ -35,6 +35,7 @@ for (tag in c("u", "d")) {
   fitp(paste(tag, "mple pooled"), Ns ~ edges + nodematch("x"), estimate = "MPLE")
   fitp(paste(tag, "mple N lm"), Ns ~ N(~edges + nodematch("x"), lm = ~z), estimate = "MPLE")
   fitp(paste(tag, "mple N subset"), Ns ~ N(~edges, subset = ~I(z > 0)), estimate = "MPLE")
+  fitp(paste(tag, "mple ByNetDStats"), Ns ~ ByNetDStats(~edges + nodematch("x")), estimate = "MPLE")
   set.seed(7)
   if (tag == "u") {
     fitp("u mcmle pooled", Ns ~ edges + gwesp(0.5, fixed = TRUE) + nodematch("x"), control = control.ergm(MCMC.samplesize = 5000, MCMC.interval = 1000, seed = 1))

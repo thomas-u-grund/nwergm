@@ -21,6 +21,17 @@ ll -171.3471 df 4 nobs 307
                [,1]   [,2]
 N(1)~edges -0.94738 0.1911
 ll -199.0941 df 1 nobs 307 
+## u mple ByNetDStats 
+                    [,1]    [,2]
+N#1~edges       -1.04982 0.43916
+N#1~nodematch.x -0.01489 0.57214
+N#2~edges       -1.29928 0.32567
+N#2~nodematch.x -0.19237 0.49211
+N#3~edges       -0.51083 0.51640
+N#3~nodematch.x -0.63431 0.67452
+N#4~edges       -0.99040 0.32480
+N#4~nodematch.x  0.04132 0.47020
+ll -170.2261 df 8 nobs 307 
 ## u mcmle pooled 
                     [,1]    [,2]
 edges           -1.22206 0.28235
@@ -57,6 +68,17 @@ ll -338.8287 df 4 nobs 614
                [,1]    [,2]
 N(1)~edges -1.09861 0.14003
 ll -390.0115 df 1 nobs 614 
+## d mple ByNetDStats 
+                    [,1]    [,2]
+N#1~edges       -0.86222 0.27359
+N#1~nodematch.x -0.48770 0.40596
+N#2~edges       -1.05154 0.21571
+N#2~nodematch.x -0.37346 0.33440
+N#3~edges       -1.94591 0.53452
+N#3~nodematch.x  1.37951 0.60030
+N#4~edges       -1.15497 0.23912
+N#4~nodematch.x -0.03896 0.34975
+ll -335.2745 df 8 nobs 614 
 ## d mcmle pooled 
                         [,1]    [,2]
 edges               -1.46675 0.21381

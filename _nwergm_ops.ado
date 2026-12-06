@@ -26,7 +26,7 @@ program _nwergm_ops, rclass
 		if inlist("`opname'", "sum", "prod") {
 			_nwergm_ops_sumprod `netname', args(`"`opargs'"') nodes(`nodes') directed(`directed') twomode(`twomode') nebase(`ne') type(`type') kind(`opname')
 		}
-		else if inlist("`opname'", "s", "f", "nodematchfilter", "symmetrize", "project", "proj1", "proj2") {
+		else if inlist("`opname'", "s", "f", "nodematchfilter", "symmetrize", "project", "proj1", "proj2", "layer") {
 			_nwergm_ops_derived `netname', args(`"`opargs'"') nodes(`nodes') directed(`directed') twomode(`twomode') nebase(`ne') type(`type') kind(`opname')
 		}
 		else if inlist("`opname'", "curve", "parametrise", "parametrize") {
@@ -346,6 +346,33 @@ program _nwergm_ops_derived, rclass
 		local restrict "keep if `sel' == 1"
 		local prefix = "S(" + subinstr(`"`attrs'"', " ", "", .) + ")~"
 	}
+	else if "`kind'" == "layer" {
+		// Layer(terms, nl() k() t1() t2() mode() dir() dep()): the derived network of a logical layer of a multilayer network held as
+		// k stacked layers of nl nodes (used by nwergm multi); t1 and t2 are the packed truth tables of the layer logic
+		mata: st_local("bad", ergm_ops_badopts(st_local("opts"), "nl k t1 t2 mode dir dep"))
+		if "`bad'" != "" {
+			di "{err}Layer(): unknown suboption {bf:`bad'}."
+			error 198
+		}
+		foreach o in nl k t1 t2 mode dir dep {
+			mata: __ok = 0
+			mata: st_local("lay_`o'", ergm_ops_getopt(st_local("opts"), "`o'", __ok))
+		}
+		if "`lay_nl'" == "" | "`lay_k'" == "" | "`lay_t1'" == "" {
+			di "{err}Layer(): nl(), k() and t1() are required."
+			error 198
+		}
+		if "`lay_t2'" == "" local lay_t2 0
+		if "`lay_mode'" == "" local lay_mode 0
+		if "`lay_dir'" == "" local lay_dir 0
+		mata: `td'.opkind = "layer"
+		mata: `td'.opnum = (`lay_nl', `lay_k', `lay_t1', `lay_t2', `lay_mode', `lay_dir')
+		local subnodes `lay_nl'
+		local subdir = cond(`lay_dir', "true", "false")
+		local restrict "keep in 1/`lay_nl'"
+		local prefix "Layer~"
+		if "`lay_dep'" != "0" local dep 1
+	}
 	else {
 		// project, proj1, proj2
 		mata: st_local("bad", ergm_ops_badopts(st_local("opts"), "mode"))
@@ -383,7 +410,7 @@ program _nwergm_ops_derived, rclass
 		local prefix "Proj`mode'~"
 		local dep 1
 	}
-	if inlist("`kind'", "s", "project", "proj1", "proj2") {
+	if inlist("`kind'", "s", "project", "proj1", "proj2", "layer") {
 		foreach dc in edgecov hamming dyadcov attrcov {
 			if strpos(lower(`"`first'"'), "`dc'(") > 0 {
 				di "{p 0 0 2}{err}`=upper(substr("`kind'", 1, 1))'`=substr("`kind'", 2, .)'(): the dyadic covariate term {bf:`dc'()} cannot be used where the set of nodes changes.{p_end}"
