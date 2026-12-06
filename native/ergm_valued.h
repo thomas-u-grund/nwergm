@@ -195,17 +195,22 @@ static void vd_cov_commit(const vd_t *V, vd_term_t *t, long a, long b, double o,
 
 /* ---- transitive / cyclical weights ---- */
 #define VYT(V, i, j) ((V)->YT[(j) * (V)->n + (i)])   /* = y[i][j], read from the transpose */
-static inline __attribute__((always_inline)) double vd_pfx(int PF, double a1, double a2) {
+#if defined(_MSC_VER)
+#define VD_AINLINE __forceinline
+#else
+#define VD_AINLINE inline __attribute__((always_inline))
+#endif
+static VD_AINLINE double vd_pfx(int PF, double a1, double a2) {
 	return PF ? (a1 < a2 ? a1 : a2) : sqrt(a1 * a2);
 }
 static int vd_xon = 0;        /* 1 while the weights term in hand is transitiveties(threshold): the affect is (min(f,c) > threshold) */
 static double vd_thr = 0.0;
-static inline __attribute__((always_inline)) double vd_affx(int AF, double f, double c) {
+static VD_AINLINE double vd_affx(int AF, double f, double c) {
 	if (vd_xon) return ((f < c ? f : c) > vd_thr) ? 1.0 : 0.0;
 	return AF ? (f < c ? f : c) : sqrt(f * c);
 }
 /* aggregate of the two-paths i -> l -> j, with y[ra][rb] taken as rv */
-static inline __attribute__((always_inline)) double vd_comb_ovx(const vd_t *V, int PF, int CM, long i, long j, long ra, long rb, double rv, long *cnt) {
+static VD_AINLINE double vd_comb_ovx(const vd_t *V, int PF, int CM, long i, long j, long ra, long rb, double rv, long *cnt) {
 	long l, n = V->n, nc = 0;
 	double c = 0.0, a1, a2, p;
 	const double *yi = V->Y + i * n, *yj = V->YT + j * n;   /* y[i][.] and y[.][j] */
@@ -238,7 +243,7 @@ static void vd_tw_init(const vd_t *V, vd_term_t *t) {
 	}
 }
 /* new aggregate (and, for combine max, the number of maxima nc) of dyad (i,j) when one of its two-paths goes from pold to pnew (pold != pnew) */
-static inline __attribute__((always_inline)) double vd_comb_updx(const vd_t *V, int PF, int CM, double c, long cn, double pold, double pnew, long i, long j, long a, long b, double v, long *nc) {
+static VD_AINLINE double vd_comb_updx(const vd_t *V, int PF, int CM, double c, long cn, double pold, double pnew, long i, long j, long a, long b, double v, long *nc) {
 	if (!CM) return c + pnew - pold;
 	if (pnew > c) { *nc = 1; return pnew; }
 	if (pnew == c) { *nc = cn + 1; return c; }       /* pold < c here, as pold != pnew */
@@ -246,7 +251,7 @@ static inline __attribute__((always_inline)) double vd_comb_updx(const vd_t *V, 
 	if (cn > 1) { *nc = cn - 1; return c; }          /* another two-path attains the maximum */
 	return vd_comb_ovx(V, PF, 1, i, j, a, b, v, nc);
 }
-static inline __attribute__((always_inline)) double vd_tw_deltax(vd_t *V, vd_term_t *t, int PF, int CM, int AF, int KIND5, long a, long b, double o, double v) {
+static VD_AINLINE double vd_tw_deltax(vd_t *V, vd_term_t *t, int PF, int CM, int AF, int KIND5, long a, long b, double o, double v) {
 	long n = V->n, j, i;
 	double d = 0.0, pold, pnew, c, w0, w1, f, tj;
 	const double *yb = V->Y + b * n, *ya_row = V->Y + a * n, *ycol_a = V->YT + a * n, *ycol_b = V->YT + b * n;
@@ -283,7 +288,7 @@ static inline __attribute__((always_inline)) double vd_tw_deltax(vd_t *V, vd_ter
 }
 /* undirected network (Y symmetric): the statistic sums over the unordered pairs {i,j}; toggling {a,b} changes the aggregates of the pairs {a,j}
    (two-path a-b-j) and {b,j} (b-a-j) and the focus of {a,b}; same counters as the directed case */
-static inline __attribute__((always_inline)) double vd_tw_deltau(vd_t *V, vd_term_t *t, int PF, int CM, int AF, long a, long b, double o, double v) {
+static VD_AINLINE double vd_tw_deltau(vd_t *V, vd_term_t *t, int PF, int CM, int AF, long a, long b, double o, double v) {
 	long n = V->n, j;
 	double d = 0.0, pold, pnew, c, f, tj;
 	const double *ya = V->Y + a * n, *yb = V->Y + b * n;
