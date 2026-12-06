@@ -2615,6 +2615,13 @@ static long next_long(void) {
        kind 4  Project              the one-mode projection of a bipartite
                                     network onto one mode (a tie when the two
                                     nodes share at least one partner)
+       kind 5  Layer                the parent holds K layers of nl nodes each
+                                    (layer l is the node block l*nl+1 .. (l+1)*nl);
+                                    the derived network on nl nodes has a tie (a,b)
+                                    when a logical function of the K layer bits at (a,b)
+                                    (mode 0: truth table ltab1) or of the bits at (a,b)
+                                    and at (b,a) (mode 1: ltab1[bits(a,b)] and ltab2[bits(b,a)])
+                                    is true (R ergm.multi: logical layers)
    Contexts may be nested (a context's parent is another context).  A toggle
    of a dyad in the parent graph is mapped (ctx_map()) onto zero or more
    toggles of the derived graph; the statistic change of a constituent is
@@ -2645,6 +2652,8 @@ typedef struct ctx_s {
 	int pmode;
 	long *rank;
 	long *tbi, *tbj, tcap;
+	int lk, lmode, ldir;
+	unsigned long ltab1, ltab2;
 } ctx_t;
 
 static graph_t *g_main = NULL;
@@ -2725,6 +2734,37 @@ static int ctx_map(ctx_t *c, graph_t *gp, long i, long j) {
 				}
 			}
 			return (int)m;
+		}
+		case 5: {
+			long nl = c->n, K = c->lk, i0 = i - 1, j0 = j - 1, lay, ai, aj, l;
+			long xs[2], ys[2];
+			int q, nd = 1, m = 0;
+			if (i0 / nl != j0 / nl) return 0;
+			lay = i0 / nl; ai = i0 % nl + 1; aj = j0 % nl + 1;
+			if (ai == aj) return 0;
+			xs[0] = ai; ys[0] = aj;
+			if (c->lmode == 1) { xs[1] = aj; ys[1] = ai; nd = 2; }
+			for (q = 0; q < nd; q++) {
+				unsigned long b1 = 0, b2 = 0, f1, f2;
+				int dold, dnew;
+				for (l = 0; l < K; l++) {
+					if (has_edge(gp, l * nl + xs[q], l * nl + ys[q])) b1 |= (1UL << l);
+					if (has_edge(gp, l * nl + ys[q], l * nl + xs[q])) b2 |= (1UL << l);
+				}
+				f1 = b1; f2 = b2;
+				if ((xs[q] == ai && ys[q] == aj) || (!gp->directed && xs[q] == aj && ys[q] == ai)) f1 ^= (1UL << lay);
+				if ((ys[q] == ai && xs[q] == aj) || (!gp->directed && ys[q] == aj && xs[q] == ai)) f2 ^= (1UL << lay);
+				if (c->lmode == 1) {
+					dold = ((c->ltab1 >> b1) & 1UL) && ((c->ltab2 >> b2) & 1UL);
+					dnew = ((c->ltab1 >> f1) & 1UL) && ((c->ltab2 >> f2) & 1UL);
+				}
+				else {
+					dold = (int)((c->ltab1 >> b1) & 1UL);
+					dnew = (int)((c->ltab1 >> f1) & 1UL);
+				}
+				if (dold != dnew) { c->tbi[m] = xs[q]; c->tbj[m] = ys[q]; m++; }
+			}
+			return m;
 		}
 	}
 	return 0;
@@ -3688,6 +3728,7 @@ STDLL stata_call(int argc, char *argv[]) {
 			c->fcode = (int)v[0]; c->fattr = (int)v[1]; c->fcov = (int)v[2]; c->fp1 = v[3]; c->fp2 = v[4]; c->fcmp = (int)v[5]; c->fval = v[6];
 			c->rule = (int)v[0]; c->pmode = (int)v[0];
 			c->mapattr = (int)v[0];
+			c->lk = (int)v[0]; c->ltab1 = (unsigned long)v[1]; c->ltab2 = (unsigned long)v[2]; c->lmode = (int)v[3]; c->ldir = (int)v[4];
 		}
 		for (q = 0; q < g_ncon; q++) if (g_con[q].ctx == 0) term_needs(g_con[q].code, directed, &need_adj, &need_outin, &need_dirsp);
 		for (q = 0; q < g_nctx; q++) if (g_ctx[q].parent == 0) {
@@ -3901,7 +3942,7 @@ STDLL stata_call(int argc, char *argv[]) {
 			ctx_t *c = &g_ctx[q];
 			graph_t *pg = c->parent ? &g_ctx[c->parent - 1].g : &g;
 			int na = 0, no = 0, nd = 0, cdir, cbip;
-			cdir = (c->kind == 2 || c->kind == 4) ? 0 : pg->directed;
+			cdir = (c->kind == 2 || c->kind == 4) ? 0 : (c->kind == 5 ? c->ldir : pg->directed);
 			cbip = (c->kind == 1) ? pg->bipartite : 0;
 			if (c->kind == 1 || c->kind == 2) c->n = pg->n;
 			if (c->kind == 4 && !pg->bipartite) { SF_error("ergm_mcmc: Project needs a bipartite network\n"); ops_free(); return(198); }

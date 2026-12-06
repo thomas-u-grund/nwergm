@@ -8144,6 +8144,43 @@ class ErgmGraph scalar ergm_op_derive(class ErgmGraph scalar G, class ErgmTermDa
 			}
 		}
 	}
+	else if (kd == "layer") {
+		// the parent holds K layers of nl nodes (layer l: nodes l*nl+1 .. (l+1)*nl); a tie (a,b) of the derived network
+		// when the logic table is true for the layer bits at (a,b) (mode 0) or ltab1 at (a,b) and ltab2 at (b,a) (mode 1)
+		real scalar nl, KL, lmode, ldir, ai, aj, x, y, qq, ndq, vv, l1, l2
+		real matrix seen
+		real colvector xs, ys
+		nl = td.opnum[1]
+		KL = td.opnum[2]
+		lmode = td.opnum[5]
+		ldir = td.opnum[6]
+		H.init(nl, ldir)
+		seen = J(nl, nl, 0)
+		for (k=1; k<=rows(ties); k++) {
+			ai = mod(ties[k,1] - 1, nl) + 1
+			aj = mod(ties[k,2] - 1, nl) + 1
+			if (ai == aj) continue
+			xs = (ai \ aj)
+			ys = (aj \ ai)
+			ndq = (lmode == 1 ? 2 : 1)
+			for (qq=1; qq<=ndq; qq++) {
+				x = xs[qq]
+				y = ys[qq]
+				if (!ldir & x > y) continue
+				if (seen[x,y]) continue
+				seen[x,y] = 1
+				l1 = 0
+				l2 = 0
+				for (r=0; r<KL; r++) {
+					if (G.has_edge(r*nl + x, r*nl + y)) l1 = l1 + 2^r
+					if (G.has_edge(r*nl + y, r*nl + x)) l2 = l2 + 2^r
+				}
+				if (lmode == 1) vv = (mod(floor(td.opnum[3] / 2^l1), 2) == 1) & (mod(floor(td.opnum[4] / 2^l2), 2) == 1)
+				else vv = (mod(floor(td.opnum[3] / 2^l1), 2) == 1)
+				if (vv) H.toggle(x, y)
+			}
+		}
+	}
 	else _error("unknown operator " + kd)
 	return(H)
 }
@@ -8359,6 +8396,9 @@ real scalar ergm_op_flatten(class ErgmModel scalar M, real scalar t, class ErgmT
 	else if (kd == "proj") {
 		ctxrows = ctxrows \ (X, 0, 4, 0, td.opnum[1], 0, 0, 0, 0, 0, 0, 0)
 	}
+	else if (kd == "layer") {
+		ctxrows = ctxrows \ (X, 0, 5, td.opnum[1], td.opnum[2], td.opnum[3], td.opnum[4], td.opnum[5], td.opnum[6], 0, 0, 0)
+	}
 	else return(0)
 	if (!ergm_op_merge(S1, X, attrmat, covstack, ctxrows, aoff, coff, ctxoff, samenodes)) return(0)
 	for (m=1; m<=P; m++) {
@@ -8565,7 +8605,7 @@ string scalar ergm_ops_wrapop(string scalar w)
 	string scalar nm
 	if (regexm(w, "^([A-Za-z0-9_]+)[(]")) {
 		nm = strlower(regexs(1))
-		if (any(nm :== ("sum", "prod", "s", "f", "nodematchfilter", "symmetrize", "project", "proj1", "proj2", "i", "for", "label"))) return("operators(" + w + ")")
+		if (any(nm :== ("sum", "prod", "s", "f", "nodematchfilter", "symmetrize", "project", "proj1", "proj2", "i", "for", "label", "layer"))) return("operators(" + w + ")")
 	}
 	return(w)
 }
@@ -16767,6 +16807,192 @@ void ergmito_gh(real rowvector th, real matrix O, pointer(real matrix) rowvector
 		g = g + O[i, .] - m
 		H = H + C
 	}
+}
+
+
+/* ===================================================================
+   Layer logic (nwergm multi, layers): a logical layer is a Boolean expression of the layers, written with the layer
+   names and ! (not), & (and), | (or), ^ (exclusive or) and parentheses, as in R's ergm.multi.
+   =================================================================== */
+// tokens of a layer logic expression: names and the symbols & | ! ^ ( )
+string rowvector ergm_ll_tokens(string scalar s)
+{
+	string rowvector out
+	string scalar c, cur
+	real scalar i
+	out = J(1, 0, "")
+	cur = ""
+	for (i=1; i<=strlen(s); i++) {
+		c = substr(s, i, 1)
+		if (c == " ") {
+			if (cur != "") out = (out, cur)
+			cur = ""
+		}
+		else if (strpos("&|!^()", c) > 0) {
+			if (cur != "") out = (out, cur)
+			cur = ""
+			out = (out, c)
+		}
+		else cur = cur + c
+	}
+	if (cur != "") out = (out, cur)
+	return(out)
+}
+
+// value of the expression (from token position pos on) when the layers in the bit vector have a tie
+real scalar ergm_ll_expr(string rowvector tok, real scalar pos, real rowvector val, string rowvector nm)
+{
+	real scalar v, w
+	v = ergm_ll_term(tok, pos, val, nm)
+	while (pos <= cols(tok)) {
+		if (tok[pos] == "|") {
+			pos++
+			w = ergm_ll_term(tok, pos, val, nm)
+			v = (v | w)
+		}
+		else if (tok[pos] == "^") {
+			pos++
+			w = ergm_ll_term(tok, pos, val, nm)
+			v = (v != w)
+		}
+		else break
+	}
+	return(v)
+}
+
+real scalar ergm_ll_term(string rowvector tok, real scalar pos, real rowvector val, string rowvector nm)
+{
+	real scalar v, w
+	v = ergm_ll_factor(tok, pos, val, nm)
+	while (pos <= cols(tok)) {
+		if (tok[pos] == "&") {
+			pos++
+			w = ergm_ll_factor(tok, pos, val, nm)
+			v = (v & w)
+		}
+		else break
+	}
+	return(v)
+}
+
+real scalar ergm_ll_factor(string rowvector tok, real scalar pos, real rowvector val, string rowvector nm)
+{
+	real scalar v, q
+	if (pos > cols(tok)) {
+		errprintf("layer logic: the expression ends too early\n")
+		_error(198)
+	}
+	if (tok[pos] == "!") {
+		pos++
+		return(!ergm_ll_factor(tok, pos, val, nm))
+	}
+	if (tok[pos] == "(") {
+		pos++
+		v = ergm_ll_expr(tok, pos, val, nm)
+		if (pos > cols(tok)) {
+			errprintf("layer logic: a closing parenthesis is missing\n")
+			_error(198)
+		}
+		if (tok[pos] != ")") {
+			errprintf("layer logic: a closing parenthesis is missing\n")
+			_error(198)
+		}
+		pos++
+		return(v)
+	}
+	if (strpos("&|^)", tok[pos]) > 0) {
+		errprintf("layer logic: unexpected %s\n", tok[pos])
+		_error(198)
+	}
+	for (q=1; q<=cols(nm); q++) {
+		if (nm[q] == tok[pos]) {
+			pos++
+			return(val[q])
+		}
+	}
+	errprintf("layer logic: %s is not the name of a layer (the layers are: %s)\n", tok[pos], invtokens(nm))
+	_error(198)
+	return(0)
+}
+
+// truth table of a layer logic: bit index (sum of 2^(l-1) over the layers with a tie) -> value, packed into one number
+real scalar ergm_ll_table(string scalar expr, string rowvector nm)
+{
+	string rowvector tok
+	real rowvector val
+	real scalar K, idx, pos, f, tab, q
+	tok = ergm_ll_tokens(expr)
+	K = cols(nm)
+	if (K > 5) {
+		errprintf("layer logic: at most 5 layers\n")
+		_error(198)
+	}
+	if (cols(tok) == 0) {
+		errprintf("layer logic: the expression is empty\n")
+		_error(198)
+	}
+	tab = 0
+	for (idx=0; idx<2^K; idx++) {
+		val = J(1, K, 0)
+		for (q=1; q<=K; q++) val[q] = (mod(floor(idx / 2^(q-1)), 2) == 1)
+		pos = 1
+		f = ergm_ll_expr(tok, pos, val, nm)
+		if (pos <= cols(tok)) {
+			errprintf("layer logic: unexpected %s\n", tok[pos])
+			_error(198)
+		}
+		if (f) tab = tab + 2^idx
+	}
+	if (mod(tab, 2) == 1) {
+		errprintf("layer logic: %s is true for a dyad without a tie in any layer; such logical layers are not supported (as in R)\n", expr)
+		_error(198)
+	}
+	return(tab)
+}
+
+// Layer terms (wire text for Sum()) of R's CMBL: the sum over dyads of g(E) = log(E! (R-E)! / R!), E the number of the R logical layers with a
+// tie in the dyad, is sum_S alpha_|S| * (dyads in which all layers of S have a tie), alpha_s = sum_e (-1)^(s-e) C(s,e) g(e)
+string scalar ergm_cmbl_ops(string rowvector lg, string scalar names, real scalar nl, real scalar K, real scalar dir)
+{
+	real scalar R, e, s, m, q, cnt, tab, w, bin
+	real rowvector g, alpha
+	string rowvector nm
+	string scalar expr, out
+	nm = tokens(names)
+	R = cols(lg)
+	g = J(1, R+1, 0)
+	for (e=0; e<=R; e++) g[e+1] = ln(factorial(e) * factorial(R-e) / factorial(R))
+	alpha = J(1, R, 0)
+	for (s=1; s<=R; s++) {
+		for (e=0; e<=s; e++) alpha[s] = alpha[s] + (-1)^(s-e) * comb(s, e) * g[e+1]
+	}
+	out = ""
+	for (m=1; m<2^R; m++) {
+		expr = ""
+		cnt = 0
+		for (q=1; q<=R; q++) {
+			if (mod(floor(m / 2^(q-1)), 2) == 1) {
+				expr = expr + (cnt > 0 ? "&" : "") + "(" + lg[q] + ")"
+				cnt++
+			}
+		}
+		tab = ergm_ll_table(expr, nm)
+		w = alpha[cnt]
+		out = out + (out == "" ? "" : " | ") + strofreal(w, "%21.15g") + ": Layer(edges, nl(" + strofreal(nl) + ") k(" + strofreal(K) + ") t1(" + strofreal(tab, "%21.0f") + ") mode(0) dir(" + strofreal(dir) + ") dep(1))"
+	}
+	return(out)
+}
+
+// 1 when the truth table is that of a single layer (the logical layer is one layer of the multilayer network)
+real scalar ergm_ll_single(real scalar tab, real scalar K)
+{
+	real scalar l, idx, t
+	for (l=0; l<K; l++) {
+		t = 0
+		for (idx=0; idx<2^K; idx++) if (mod(floor(idx / 2^l), 2) == 1) t = t + 2^idx
+		if (t == tab) return(1)
+	}
+	return(0)
 }
 
 end

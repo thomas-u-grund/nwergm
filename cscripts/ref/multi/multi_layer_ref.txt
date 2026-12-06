@@ -1,0 +1,81 @@
+=== directed layers
+ L(la&!lb)~edges L(la&!lb)~mutual 
+               8                0 
+L(la|lb)~edges 
+            36 
+ L(.)~edges L(.)~mutual 
+         77           8 
+L((la,lb&lc))~edges 
+                 32 
+L(la,lb)~mutual 
+              4 
+ CMBL(~.) 
+-46.14172 
+CMBL(list(~la,~lb)) 
+          -14.55609 
+L(la&lb)~gwesp.OTP.fixed.0.5 
+                           1 
+## ld mple L per layer 
+                [,1]    [,2]
+L(la)~edges -1.93341 0.22308
+L(lb)~edges -1.70475 0.20544
+L(lc)~edges -1.79176 0.21183
+ll -221.835 df 3 nobs 546 
+## ld mple a&b 
+                    [,1]    [,2]
+L(la)~edges     -2.80691 0.32617
+L(lb)~edges     -2.94790 0.35111
+L(lb)~mutual     2.55740 0.61611
+L(la&lb)~edges   3.45791 0.41424
+L(la,lb)~mutual -1.42068 0.56685
+ll -227.8373 df 5 nobs 546 
+## ld mple L(.) 
+                [,1]    [,2]
+L(.)~edges  -1.90039 0.13727
+L(.)~mutual  0.56211 0.31263
+ll -220.6207 df 2 nobs 546 
+## ld mple CMBL 
+               [,1]    [,2]
+L(.)~edges -0.94566 0.15549
+CMBL(~.)    1.48200 0.17168
+ll -181.3572 df 2 nobs 546 
+## ld mple CMBL list 
+                           [,1]    [,2]
+L(.)~edges             -1.61479 0.13222
+CMBL(list(~la,~lb&lc))  2.62444 0.37719
+ll -191.3343 df 2 nobs 546 
+## ld mcmle 
+                    [,1]    [,2]
+L(la)~edges     -1.95663 0.24808
+L(lb)~edges     -1.73049 0.21904
+L(lc)~edges     -1.78604 0.21212
+L(la,lb)~mutual  0.16272 0.59031
+ll -221.7958 df 4 nobs 546 
+## ld mcmle CMBL 
+                [,1]    [,2]
+L(.)~edges  -1.02094 0.13968
+L(.)~mutual  0.43521 0.38447
+CMBL(~.)     1.47276 0.19867
+ll -198.7883 df 3 nobs 546 
+=== undirected layers
+   L(la&lb)~edges L(la&lb)~triangle 
+                5                 0 
+L(la|lb|lc)~edges 
+               26 
+ CMBL(~.) 
+-24.16947 
+## lu mple 
+                      [,1]    [,2]
+L(la)~edges       -1.98685 0.45108
+L(lb)~edges       -0.84541 0.36040
+L(lc)~edges       -0.11448 0.46812
+L(lc)~nodematch.x -0.47152 0.60103
+CMBL(~.)           1.48441 0.27420
+ll -86.9894 df 5 nobs 273 
+## lu mcmle 
+                [,1]    [,2]
+L(la)~edges -2.09018 0.44222
+L(lb)~edges -0.79419 0.36442
+L(lc)~edges -0.31002 0.36578
+CMBL(~.)     1.53118 0.32771
+ll -94.0152 df 4 nobs 273 
