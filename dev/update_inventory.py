@@ -77,6 +77,36 @@ for r in rows:
             r['validated_against_ergm'] = 'yes | R ergm 4.12.0: curved MPLE (coefficients/SE to 1e-6), curved MCMLE for the degree terms within Monte Carlo noise | repo tests: test_nwergm_bipcurved; generator dev/gen_test_bipcurved.R'
         if t in ('b1nodematch', 'b2nodematch'):
             r['notes'] = ''
+# ---- version 1.18.0: valued terms (nwergm valued), ergm.count, ergm.multi (nwergm multi) and tergm (nwergm stergm) ----
+multi_done = set('CMBL L N ddspL despL dgwdspL dgwespL dgwnspL dnspL mutualL twostarL'.split())   # b1dspL b2dspL gwb1dspL gwb2dspL are not available
+tergm_done = set('Form Persist Diss Cross Change'.split())   # the edge-age terms need tergm's simulation bookkeeping
+for r in rows:
+    t = r['term']; pk = r['package']
+    if pk == 'ergm' and r['R_term_kind'] == 'valued':
+        r['nwergm_status'] = 'IMPLEMENTED'
+        r['nwergm_syntax'] = 'nwergm valued net, terms(%s)' % t
+        r['validated_against_ergm'] = 'yes | statistics equal summary() of ergm 4.12.0; fits within Monte Carlo error of ergm.count 4.1.3 | repo tests: test_nwergm_valued, test_nwergm_valued2, test_nwergm_valued_y1'
+        r['notes'] = ''
+    elif pk == 'ergm.count':
+        r['nwergm_status'] = 'IMPLEMENTED'
+        r['nwergm_syntax'] = 'nwergm valued net, terms(%s)' % t.lower()
+        r['validated_against_ergm'] = 'yes | ergm.count 4.1.3 | repo test: test_nwergm_valued'
+        r['notes'] = ''
+    elif pk == 'ergm.multi' and t in multi_done:
+        r['nwergm_status'] = 'IMPLEMENTED'
+        r['nwergm_syntax'] = 'nwergm multi (Networks, N); nwergm multi ..., layers lterms(...)'
+        r['validated_against_ergm'] = 'yes | ergm.multi 0.3.0: statistics equal summary(), pseudolikelihood fits equal | repo tests: test_nwergm_multi, test_nwergm_multilayer, test_nwergm_multilsp'
+        r['notes'] = ''
+    elif pk == 'ergm.multi':
+        r['notes'] = 'Bipartite layer term: nwergm multi holds one-mode layers only.'
+    elif pk == 'tergm' and t in tergm_done:
+        r['nwergm_status'] = 'IMPLEMENTED'
+        r['nwergm_syntax'] = 'nwergm stergm y1 ... yT, form() persist() diss() cross() change()'
+        r['validated_against_ergm'] = 'yes | tergm 4.2.2 estimate="CMLE" | repo tests: test_nwergm_stergm, test_nwergm_stergm_cross, test_nwergm_stergm_cov'
+        r['notes'] = ''
+    elif pk == 'tergm':
+        r['nwergm_status'] = 'NOT PLANNED'
+        r['notes'] = 'Edge-age term of tergm: needs the edge-age bookkeeping of its simulation.'
 rows_out = rows
 w = csv.DictWriter(open(path, 'w', newline=''), fieldnames=fields)
 w.writeheader()
@@ -91,3 +121,5 @@ binary = [r for r in E if r['category'] not in ('valued only',)]
 print('terms usable on binary networks (all but the 13 valued-only terms): %d, implemented or partial: %d = %.1f%%' % (len(binary), sum(1 for r in binary if r['nwergm_status'] in ('IMPLEMENTED', 'PARTIAL')), 100.0 * sum(1 for r in binary if r['nwergm_status'] in ('IMPLEMENTED', 'PARTIAL')) / len(binary)))
 print('NOT PLANNED:', [r['term'] for r in E if r['nwergm_status'] == 'NOT PLANNED'])
 print('NOT IMPLEMENTED:', [r['term'] for r in E if r['nwergm_status'] == 'NOT IMPLEMENTED'])
+A = rows
+print('all %d documented terms: implemented or partial %d (%.1f%%)' % (len(A), sum(1 for r in A if r['nwergm_status'] in ('IMPLEMENTED', 'PARTIAL')), 100.0 * sum(1 for r in A if r['nwergm_status'] in ('IMPLEMENTED', 'PARTIAL')) / len(A)))
