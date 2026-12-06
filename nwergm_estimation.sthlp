@@ -88,7 +88,8 @@ step length off), {opt mcmleeff:ectivesize(#)} ({cmd:MCMLE.effectiveSize}, 64),
 {opt mcmcburnin()}, {opt mcmcinterval()} and {opt mcmcsamplesize()} ({cmd:MCMLE.burnin}, {cmd:MCMLE.interval}, {cmd:MCMLE.samplesize}).{p_end}
 
 {phang}
-{opt par:allel(#)} ({cmd:parallel}) draws the MCMC sample with # chains in separate processes, each with its own burn-in and random-number stream and a share of the draws, started from the current network; the last chain's final network starts the next iteration. Available on macOS and Linux; on Windows the option is ignored and one chain is used. # may be 2 to 256.{p_end}
+{opt par:allel(#)} ({cmd:parallel}) draws the MCMC sample with # chains in separate processes, each with its own burn-in and
+random-number stream and a share of the draws, started from the current network; the last chain's final network starts the next iteration. Available on macOS and Linux; on Windows the option is ignored and one chain is used. # may be 2 to 256.{p_end}
 
 {phang}
 {opt mcmlemet:ric(lognormal|logtaylor|median.likelihood|ef.likelihood|naive)} ({cmd:MCMLE.metric}, default lognormal) chooses the approximation of the log-likelihood that each MCMLE iteration maximises:
