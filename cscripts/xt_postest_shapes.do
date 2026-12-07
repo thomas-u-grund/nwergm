@@ -155,11 +155,11 @@ assert _rc == 498
 di "PASS nwergm simulate after an undirected fit"
 
 * predict: dyad-independent model, P[i,j] = invlogit(b0 + b1 (g_i == g_j)), symmetric (derived from e(b))
+* one data row per node of the network fitted next (since nwcommands 3.40.0, rows without node names are matched
+* by position only when their number equals the number of nodes)
 clear
-set obs 15
+set obs 14
 gen double g = mod(_n - 1, 2) + 1
-gen double x = _n / 4
-gen double blk = (_n > 6) + 1
 nwergm U14, edges nodematch(g)
 predict, matrix(PU)
 predict, matrix(XU) xb
@@ -220,6 +220,11 @@ forvalues s = 1/3 {
 	qui nwtomata co_`s', mat(__C)
 	mata: assert(rowsum(__C) == rowsum(st_matrix("AD12")))
 }
+* one data row per node of the network fitted next (since nwcommands 3.40.0, rows without node names are matched
+* by position only when their number equals the number of nodes)
+clear
+set obs 12
+gen double blk = (_n > 6) + 1
 nwergm D12, edges mutual constraints(blockdiag(blk)) seed(3) mcmcinterval(128)
 nwergm simulate, nsim(3) generate(cb) seed(4)
 forvalues s = 1/3 {
@@ -239,6 +244,11 @@ di "PASS simulation keeps the degrees constraint"
 
 * ---------------------------------------------------------------------------------------------------------------
 * two-mode: modes 1..6 and 7..15
+* one data row per node of the network fitted next (since nwcommands 3.40.0, rows without node names are matched
+* by position only when their number equals the number of nodes)
+clear
+set obs 15
+gen double x = _n / 4
 nwergm BIP, edges bcov1(x) method(mple)
 assert e(N) == 54
 * predict: the tie probability depends on the mode-1 endpoint's x only; only the 54 dyads between the modes are informative

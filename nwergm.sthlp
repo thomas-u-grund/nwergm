@@ -883,6 +883,18 @@ Thomas U. Grund, RWTH Aachen University{break}
 {browse "https://github.com/thomas-u-grund/nwergm"}
 
 
+{* try-it-first: begin}{...}
+{title:Try it first}
+
+{pstd}
+A short exercise in the browser introduces the idea before the command
+(about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata:{p_end}
+{p 8 10 2}{browse "https://nwcommands.org/play/ergm-ties/":What makes a tie likely?}:
+Four pairs are not friends yet. Which tie is most likely to appear next?
+Then read {browse "https://nwcommands.org/nwergm/tutorial-1-first-ergm/":nwergm Tutorial 1: A first ERGM}.{p_end}
+
+{* try-it-first: end}{...}
+
 {title:Also see}
 
 	{help nwqap}, {help nwrandom}, {help nwcug}, {help nwintro##limits:feasible network sizes}

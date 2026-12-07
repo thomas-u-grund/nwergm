@@ -5,6 +5,10 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Simulating from given coefficients (`coef()`) stopped with r(509) when the calling do-file had set `version 15` or older. It now runs under any version.
+
 ## [1.18.1] - 2026-12-07
 
 ### Fixed

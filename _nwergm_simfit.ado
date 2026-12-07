@@ -71,8 +71,9 @@ program _nwergm_simfit, rclass
 			exit 111
 		}
 		matrix `bmat' = `coef'
-		if colsof(`bmat') != colsof(e(b)) {
-			di as err "coef() needs " colsof(e(b)) " values, one per coefficient."
+		// `: colsof e()' and copies of e() matrices: under a caller of version 15 or older, colsof(e(b)) and el(e(V),..) stop with r(509)
+		if colsof(`bmat') != `: colsof e(b)' {
+			di as err "coef() needs `: colsof e(b)' values, one per coefficient."
 			exit 198
 		}
 	}
