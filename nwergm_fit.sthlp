@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.18.0  06dec2026 nwergm_fit.sthlp}{...}
+{* *! version 1.18.1  07dec2026 nwergm_fit.sthlp}{...}
 {vieweralsosee "nwergm" "help nwergm"}{...}
 {viewerjumpto "Missing" "nwergm_fit##missing"}{...}
 {viewerjumpto "Fit" "nwergm_fit##fit"}{...}
@@ -92,4 +92,4 @@ See {help nwergm##plugin:compiled plugin and Mata library}, {help nwergm##manual
 {help nwergm}
 
 {hline}
-{pstd}{it:nwergm version 1.18.0, 6 December 2026}{p_end}{* nwversion}
+{pstd}{it:nwergm version 1.18.1, 7 December 2026}{p_end}{* nwversion}

@@ -5,6 +5,11 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.18.1] - 2026-12-07
+
+### Fixed
+- The package file lists all source files of the plugin. Before, `net install` did not deliver `ergm_layersp.h` and `ergm_valued.h`, so building the plugin on your own computer from the installed files failed. No results change.
+
 ## [1.18.0] - 2026-12-06
 
 This release adds model families and options of the R packages around ergm: valued (count) ERGMs with a fast native sampler, separable temporal ERGMs (STERGM), samples of networks and multilayer networks (ergm.multi), exact-likelihood ERGMs for small networks (ergmito), a pooled temporal ERGM (btergm), egocentric simulation at another population size, `san()`, `godfather()`, `targetstats()`, `hamweight()`, R's `MCMLE.metric`, parallel MCMC chains and dialogs for all new commands.
