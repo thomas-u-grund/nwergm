@@ -14,39 +14,35 @@ nwergm simulate nodes, edges structural(termlist) theta() [other options]
 \end{lstlisting}
 A node attribute is a numeric variable of the current dataset, one row per node. The coefficients are named after R's coefficient names with \texttt{\_} for the period, for example \texttt{triangle\_sex\_1}, \texttt{cycle3}, \texttt{odeg1\_sex\_2}, \texttt{threetrail\_RRR}. Terms that depend on more than the covariates of a dyad make the model dyad-dependent, so that Monte Carlo maximum likelihood is the default. \texttt{density} and \texttt{meandeg} are collinear with \opt{edges}; \opt{edges} may be left out when one of them is used instead. \opt{structural()} runs in the native plugin and has no slower fallback.
 
-\paragraph{One syntax for the whole model.} Every term can be written in either place. \opt{structural()} takes the terms that are options of \nwergm{} (\opt{edges}, \opt{nodematch()}, \opt{nodecov()}, \opt{edgecov()}, \opt{gwesp()}, \opt{esp()}, and the others of Table~\ref{tab:syntax}), and each structural term can be given as an option of the same name (\texttt{nwergm net, edges twopath cycle(3 4) opentriad}). A term in the other place is moved to the form the program builds the model from before anything is computed, so that the fit, the coefficient names and the output are those of the form that was always available; nothing needs to be changed in existing scripts. A whole model can then be written as one R-style termlist, for example \texttt{structural(edges nodematch(sex) gwesp(decay=0.5 fixed) twopath)} (a \texttt{+} between the terms is read as a blank), or with options only, or mixed.
-
-\emph{Covariate terms} take the arguments of their option, \texttt{nodematch(sex, diff)} (R's quotes, a leading \texttt{attr=} and \texttt{diff=TRUE} are understood). \emph{Geometrically weighted terms} follow R inside \opt{structural()}: \texttt{gwesp(decay=0.5 fixed)} is \opt{gwesp(0.5)}, and \texttt{gwesp(decay=0.5)} without \texttt{fixed} is the curved term \opt{gwespfree(0.5)}; \texttt{type=} and \texttt{cutoff=} set \opt{type()} and \opt{gwcutoff()}, which hold for the whole model, so different values in one model are an error. \emph{Structural terms as options} keep their arguments unchanged. The terms that were options already (\opt{degree()}, \opt{odegree()}, \opt{idegree()}, \opt{kstar()}, \opt{ostar()}, \opt{istar()}, \opt{degrange()}, \opt{gwdegree()}, \opt{gwodegree()}, \opt{gwidegree()}, \opt{mutual}, \opt{triangle}, \opt{ctriple}, \opt{concurrent}, \opt{transitiveties}, \opt{cyclicalties}) keep their meaning as options; they are read as the term of \opt{structural()} when their arguments are written in R's style with \texttt{name=value}, for example \opt{degree(d=1 2 by=sex)}, \opt{triangle(attr=sex diff)} or \opt{mutual(same=sex)}. The option \opt{degree(1 2)} names its coefficients \texttt{degree\_1} and \texttt{degree\_2}, the term \opt{structural(degree(d=1 2))} \texttt{degree1} and \texttt{degree2}, as before.
-
-A term is given once, in one place: giving it both as an option and inside \opt{structural()}, or twice, stops with return code 198. The coefficients keep the order in which \nwergm{} builds the model (Chapter~\ref{ch:start}), not the order of the termlist. \texttt{nwergm simulate} reads the two forms in the same way, for the terms that it has.
+\paragraph{Terms as options.} Every term of Table~\ref{tab:syntax} is an option of \nwergm{}, for example \texttt{nwergm net, edges nodematch(sex) gwesp(0.5) twopath cycle(3 4)}; the same options work in \texttt{nwergm temporal}, \texttt{ergmito}, \texttt{multi} (also in \opt{nterms()} and \opt{lterms()}), \texttt{stergm} (also in \opt{cross()} and \opt{change()}) and \texttt{simulate}. A term is given once. The older form \opt{structural(termlist)} with R's argument style is still accepted and gives the same fit; there the geometrically weighted terms follow R (\texttt{gwesp(decay=0.5 fixed)} is \opt{gwesp(0.5)}, without \texttt{fixed} it is \opt{gwespfree(0.5)}).
 
 \begin{table}[ht]
 \centering\footnotesize
-\caption{Which syntax: every term in \opt{structural()} and as an option}\label{tab:syntax}
+\caption{Terms and their option form}\label{tab:syntax}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{5.0cm}@{}}
 \toprule
-Term & Network & In \opt{structural()} & As an option\\
+Term & Network & Option form & In \opt{structural()}\\
 \midrule
 density, meandeg, twopath, isolates, balance & both & \texttt{twopath} & \texttt{twopath}\\
-cycle & both & \texttt{cycle(k=3 4 semi)} & \texttt{cycle(3 4, semi)}\\
-triangle & both & \texttt{triangle(attr=a diff)} & \texttt{triangle}, \texttt{triangle(attr=a diff)}\\
+cycle & both & \texttt{cycle(3 4, semi)} & \texttt{cycle(k=3 4 semi)}\\
+triangle & both & \texttt{triangle}, \texttt{triangle(attr=a diff)} & \texttt{triangle(attr=a diff)}\\
 threetrail, threepath, triadcensus, localtriangle, nsp & both & \texttt{nsp(d=1 2 type=OTP)} & \texttt{nsp(d=1 2 type=OTP)}\\
 edges, sender, receiver & both & \texttt{edges} & \texttt{edges}\\
 covariate terms & both & \texttt{nodematch(a, diff)} & \texttt{nodematch(a, diff)}\\
-esp, dsp & both & \texttt{esp(d=1 2)} & \texttt{esp(1 2)}\\
-gwesp, gwdsp, gwnsp & both & \texttt{gwesp(decay=.5 fixed)}; without \texttt{fixed}: curved & \texttt{gwesp(.5)}; \texttt{gwespfree(.5)}\\
+esp, dsp & both & \texttt{esp(1 2)} & \texttt{esp(d=1 2)}\\
+gwesp, gwdsp, gwnsp & both & \texttt{gwesp(.5)}; \texttt{gwespfree(.5)} & \texttt{gwesp(decay=.5 fixed)}; without \texttt{fixed}: curved\\
 isolatededges, degree1.5, degcrossprod, degcor, opentriad & undirected & \texttt{opentriad} & \texttt{opentriad}\\
-concurrent, concurrentties & undirected & \texttt{concurrent(by=a)} & \texttt{concurrent}, \texttt{concurrent(by=a)}\\
-altkstar & undirected & \texttt{altkstar(lambda=2 fixed)} & same text\\
-tripercent & undirected & \texttt{tripercent(attr=a diff)} & same text\\
-degree, degrange, kstar & undirected & \texttt{degree(d=1 2 by=a)} & \texttt{degree(1 2)}; \texttt{degree(d=1 2 by=a)}\\
-gwdegree & undirected & \texttt{gwdegree(decay=.5 fixed)} with \texttt{attr=} for a by-attribute term & \texttt{gwdegree(.5)}; \texttt{gwdegree(decay=.5 fixed attr=a)}\\
+concurrent, concurrentties & undirected & \texttt{concurrent}, \texttt{concurrent(by=a)} & \texttt{concurrent(by=a)}\\
+altkstar & undirected & same text & \texttt{altkstar(lambda=2 fixed)}\\
+tripercent & undirected & same text & \texttt{tripercent(attr=a diff)}\\
+degree, degrange, kstar & undirected & \texttt{degree(1 2)}; \texttt{degree(d=1 2 by=a)} & \texttt{degree(d=1 2 by=a)}\\
+gwdegree & undirected & \texttt{gwdegree(.5)}; \texttt{gwdegree(decay=.5 fixed attr=a)} & \texttt{gwdegree(decay=.5 fixed)} with \texttt{attr=} for a by-attribute term\\
 m2star, odegree1.5, idegree1.5, transitive, intransitive, nearsimmelian, simmelian, simmelianties & directed & \texttt{transitive} & \texttt{transitive}\\
-asymmetric, ttriple, ctriple & directed & \texttt{ttriple(attr=a diff)} & \texttt{ttriple(attr=a diff)}; \texttt{ctriple}\\
-mutual & directed & \texttt{mutual(same=a diff)}, \texttt{mutual(by=a)} & \texttt{mutual}; \texttt{mutual(same=a diff)}\\
-odegree, idegree, odegrange, idegrange, ostar, istar & directed & \texttt{odegree(d=1 2 by=a)} & \texttt{odegree(1 2)}; \texttt{odegree(d=1 2 by=a)}\\
-transitiveties, cyclicalties & directed & \texttt{transitiveties(attr=a)} & \texttt{transitiveties}; \texttt{transitiveties(attr=a)}\\
-gwodegree, gwidegree & directed & \texttt{gwodegree(decay=.5 fixed)} & \texttt{gwodegree(.5)}; \texttt{gwodegree(decay=.5 fixed attr=a)}\\
+asymmetric, ttriple, ctriple & directed & \texttt{ttriple(attr=a diff)}; \texttt{ctriple} & \texttt{ttriple(attr=a diff)}\\
+mutual & directed & \texttt{mutual}; \texttt{mutual(same=a diff)} & \texttt{mutual(same=a diff)}, \texttt{mutual(by=a)}\\
+odegree, idegree, odegrange, idegrange, ostar, istar & directed & \texttt{odegree(1 2)}; \texttt{odegree(d=1 2 by=a)} & \texttt{odegree(d=1 2 by=a)}\\
+transitiveties, cyclicalties & directed & \texttt{transitiveties}; \texttt{transitiveties(attr=a)} & \texttt{transitiveties(attr=a)}\\
+gwodegree, gwidegree & directed & \texttt{gwodegree(.5)}; \texttt{gwodegree(decay=.5 fixed attr=a)} & \texttt{gwodegree(decay=.5 fixed)}\\
 \bottomrule
 \end{tabular}
 \end{table}

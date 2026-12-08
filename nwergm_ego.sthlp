@@ -59,6 +59,8 @@ annealed to the statistics of the egos scaled to that size, and networks are sim
 {p2colreset}{...}
 
 
+{pstd}The ego fit has only the terms listed here.{p_end}
+
 {title:Description}
 
 {pstd}

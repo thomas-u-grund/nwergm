@@ -5,6 +5,18 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Results that change (read before you re-run old analyses)
+- `structural(mutual)` is now the option `mutual` (the bare term only): same coefficient order, names and, for a directed model whose only dyad-dependent term is `mutual`, the exact log-likelihood.
+  Before, it was the structural term: the `mutual` coefficient came after the option terms, the log-likelihood was a bridge-sampling estimate, and Monte Carlo numbers differed slightly. With
+  `method(mple)` only the order of the coefficients can differ. `mutual(same=)` and `mutual(by=)` are other statistics and are unchanged.
+
+### Added
+- Every term is an option in the subcommands too, as in `nwergm`: `nwergm temporal`, `ergmito` and `multi` take `twopath`, `cycle(3 4)`, `gwesp(.5)` ... as options; the words of `nterms()` and `lterms()` (inside `L()`)
+  of `multi` and of `form()`, `persist()`, `diss()`, `cross()`, `change()` of `stergm` take them as words (`cross(twopath)`). `structural(termlist)` is accepted in all of them as the older equivalent form; a term given twice stops
+  with r(198). `nwergm ergmito` evaluates only the terms its exact enumeration supports; `nwergm ego` has its own terms (`edges`, `concurrent`, `nodefactor()`, `nodematch()`, `nodematchdiff()`, `nodecov()`, `absdist()`),
+  also accepted inside `structural()`; `nwergm valued` has its own `terms()`.
+- Help `nwergm_structural` shows one table of terms and their option form; the subcommand help files and the manual say that the terms are options.
+
 ## [1.19.0] - 2026-12-08
 
 **Summary.** One syntax for the whole model: `structural()` takes the terms that were options, and every structural term is also an option. Existing calls give the same results.

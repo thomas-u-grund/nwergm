@@ -48,11 +48,7 @@ diagnostic reports are described in {help nwergm_estimation}.{p_end}
 {p2col:{it:{help nwergm##sharedpartner_effects:sharedpartner_effects}}}fixed (non-geometric) shared-partner count terms, and the directed shared-partner {opt type()} selector{p_end}
 {p2col:{it:{help nwergm##triad_effects_directed:triad_effects_directed}}}directed triad-closure existence-indicator terms{p_end}
 {p2col:{it:{help nwergm##nodelevel_effects:nodelevel_effects}}}dyadic-covariate and per-node fixed-effect terms{p_end}
-{p2col:{opt structural(termlist)}}R-style termlist for the whole model: the structural terms of R's ergm ({opt twopath}, {opt transitive}, {opt cycle()}, {opt altkstar()}, {opt degree()} with
-{opt by()} ...)
-and also every term that is an option below ({opt edges}, {opt nodematch()}, {opt gwesp()} ...); conversely, every structural term can be given as an option of the same name, with the same fit; a
-term is given once, in one
-place; see {help nwergm_structural}{p_end}
+{p2col:{opt structural(termlist)}}the terms of the model in R's style; an older form of the options, which give the same fit; see {help nwergm_structural}{p_end}
 {p2col:{opt operators(oplist)}}operator terms of R's ergm ({opt Sum}, {opt Prod}, {opt S}, {opt F}, {opt NodematchFilter}, {opt Symmetrize}, {opt Project}, {opt I}, {opt For}, {opt Label}, {opt Log},
 {opt Exp}, {opt Offset}, {opt Curve}) and the statistic transforms {opt logstat()}/{opt expstat()}, see {help nwergm_operators}{p_end}
 {p2col:{it:{help nwergm##estimation_control:estimation_control}}}estimation method, MCMC tuning, constraints, and output control{p_end}
@@ -67,11 +63,8 @@ stand in for it; may also be written {cmd:structural(edges ...)}{p_end}
 {marker covariate_effects}{...}
 {syntab:Node and dyadic covariate effects}
 {synopt:{opt mutual}}Reciprocated-tie count; directed networks only{p_end}
-{synopt:{it:structural terms}}{opt twopath}, {opt isolates}, {opt density}, {opt meandeg}, {opt cycle()}, {opt transitive}, {opt opentriad}, {opt threetrail}, {opt triadcensus}, {opt nsp()} and
-the other
-terms of {opt structural()} can be given as options of the same name, with the same arguments and the same fit; the terms above that are options already ({opt degree()}, {opt kstar()},
-{opt mutual}, {opt triangle}, {opt concurrent}, ...) are read as the term of {opt structural()} when their arguments are written as {it:name}{cmd:=}{it:value}, for example {cmd:degree(d=1 by=sex)}.
-The table of {help nwergm_structural} shows every term in both forms{p_end}
+{synopt:{it:further terms}}{opt twopath}, {opt isolates}, {opt density}, {opt meandeg}, {opt cycle()}, {opt transitive}, {opt opentriad}, {opt nsp()} and the other terms of R's ergm are
+options of the same name; see {help nwergm_structural}{p_end}
 {synopt:{opth nodematch(varlist)}}Pooled homophily on each listed categorical node attribute (exact match, one coefficient per variable). The categorical terms ({opt nodematch()}, {opt nodefactor()},
 {opt nodemix()} and their relatives) also take a string variable, given by its full name: its levels are the strings in sorted order, as after {cmd:encode}; the other attribute terms need {it:numeric}
 variables. The attribute options take a {it:varlist} (ranges such as {cmd:x1-x3} and wildcards such as {cmd:x*}
