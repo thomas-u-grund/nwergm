@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.18.1  07dec2026 author: Thomas Grund}{...}
+{* *! version 1.18.2  08dec2026 author: Thomas Grund}{...}
 {vieweralsosee "nwergm" "help nwergm"}{...}
 {vieweralsosee "nwergm temporal" "help nwergm_temporal"}{...}
 {vieweralsosee "nwergm ergmito" "help nwergm_ergmito"}{...}
@@ -158,4 +158,4 @@ Bipartite layers are not available ({cmd:b1dspL}, {cmd:b2dspL}, {cmd:gwb1dspL}, 
 {helpb nwergm}, {helpb nwergm_temporal}, {helpb nwergm_ergmito}, {helpb nwergm_operators}
 
 {hline}
-{pstd}{it:nwergm version 1.18.1, 7 December 2026}{p_end}{* nwversion}
+{pstd}{it:nwergm version 1.18.2, 8 December 2026}{p_end}{* nwversion}

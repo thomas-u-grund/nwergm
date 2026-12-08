@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.18.1  07dec2026 author: Thomas Grund}{...}
+{* *! version 1.18.2  08dec2026 author: Thomas Grund}{...}
 {vieweralsosee "nwergm" "help nwergm"}{...}
 {vieweralsosee "nwergm estimation" "help nwergm_estimation"}{...}
 
@@ -130,4 +130,4 @@ Desmarais, B. A. and S. J. Cranmer. 2012. Statistical mechanics of networks: est
 {psee}{help nwergm}, {help nwergm_estimation}, {help nwergm_estat}{p_end}
 
 {hline}
-{pstd}{it:nwergm version 1.18.1, 7 December 2026}{p_end}{* nwversion}
+{pstd}{it:nwergm version 1.18.2, 8 December 2026}{p_end}{* nwversion}
