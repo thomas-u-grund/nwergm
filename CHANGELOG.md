@@ -6,22 +6,16 @@ project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Results that change (read before you re-run old analyses)
-- The bare term `mutual` inside `structural()` is now the option `mutual`: `structural(mutual)` and `mutual` give the same fit. Before, `structural(mutual)` was the structural term, which
-  put the coefficient of `mutual` after the option terms (for example `edges nodematch_x mutual` instead of `edges mutual nodematch_x`), did not use the exact log-likelihood of a directed model whose
-  only dyad-dependent term is `mutual` (it used bridge sampling), and gave slightly different Monte Carlo numbers. With a method that does not sample (`method(mple)`) the coefficients are
-  unchanged and only their order may differ; with MCMLE the point estimates are those of the option form. `mutual(same=attr)` and `mutual(by=attr)` are other statistics and stay structural terms.
-  A call that gives `mutual` both as an option and inside `structural()` stops with r(198) (as for every term).
+- `structural(mutual)` is now the option `mutual` (the bare term only): same coefficient order, names and, for a directed model whose only dyad-dependent term is `mutual`, the exact log-likelihood.
+  Before, it was the structural term: the `mutual` coefficient came after the option terms, the log-likelihood was a bridge-sampling estimate, and Monte Carlo numbers differed slightly. With
+  `method(mple)` only the order of the coefficients can differ. `mutual(same=)` and `mutual(by=)` are other statistics and are unchanged.
 
 ### Added
-- One syntax for the subcommands, in the same way as for `nwergm` itself (additive; calls that worked give the same text and the same results):
-  - `nwergm temporal`, `nwergm ergmito` and `nwergm multi` (pooled): terms inside `structural()` and structural terms as options (`twopath`, `cycle(3 4)`, ...), with the same duplicate rules.
-    (`nwergm ergmito` can only use the terms that the exact enumeration evaluates.)
-  - `nterms()` and `lterms()` (inside `L()`) of `nwergm multi`, and `form()`, `persist()`, `diss()`, `cross()`, `change()` of `nwergm stergm` with `cross()` or `change()`: these lists hold words; `structural()` takes the
-    option terms (each becomes a word of its own), and a structural term written as a word is put into `structural()`. A list with `type=` or `cutoff=` is left as it is. (`form()`, `persist()` and `diss()` without
-    `cross()`/`change()` already read both forms through `nwergm`.)
-  - `nwergm ego`: `structural(edges concurrent nodefactor() nodematch() nodematchdiff() nodecov() absdist())` (the terms of the ego fit; any other term in `structural()` stops with a message).
-  - Not changed: `nwergm valued` (its terms in `terms()` are the valued terms of R's `ergm.count`, a different vocabulary with no `structural()`); the other `structural()` terms in `ego` (the ego fit has none).
-- Help `nwergm_structural` and the manual describe the rule for the subcommands and for `mutual`; the help of each subcommand points to it.
+- Every term is an option in the subcommands too, as in `nwergm`: `nwergm temporal`, `ergmito` and `multi` take `twopath`, `cycle(3 4)`, `gwesp(.5)` ... as options; the words of `nterms()` and `lterms()` (inside `L()`)
+  of `multi` and of `form()`, `persist()`, `diss()`, `cross()`, `change()` of `stergm` take them as words (`cross(twopath)`). `structural(termlist)` is accepted in all of them as the older equivalent form; a term given twice stops
+  with r(198). `nwergm ergmito` evaluates only the terms its exact enumeration supports; `nwergm ego` has its own terms (`edges`, `concurrent`, `nodefactor()`, `nodematch()`, `nodematchdiff()`, `nodecov()`, `absdist()`),
+  also accepted inside `structural()`; `nwergm valued` has its own `terms()`.
+- Help `nwergm_structural` shows one table of terms and their option form; the subcommand help files and the manual say that the terms are options.
 
 ## [1.19.0] - 2026-12-08
 

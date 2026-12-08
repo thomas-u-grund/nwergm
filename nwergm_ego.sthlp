@@ -59,7 +59,7 @@ annealed to the statistics of the egos scaled to that size, and networks are sim
 {p2colreset}{...}
 
 
-{pstd}The terms may also be written inside {opt structural()}, {cmd:structural(edges nodematch(Race) absdist(Grade))}; the ego fit has no other terms.{p_end}
+{pstd}The ego fit has only the terms listed here.{p_end}
 
 {title:Description}
 

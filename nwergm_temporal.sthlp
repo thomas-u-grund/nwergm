@@ -35,7 +35,7 @@
 in the list): {cmd:nodecov(income@)} uses {cmd:income3} for the third network, {cmd:edgecov(trade@)} the network {cmd:trade3}.
 
 
-{pstd}The terms may be written as options or inside {opt structural()} (one syntax, see {helpb nwergm_structural}); a term is given once.{p_end}
+{pstd}Every term of {helpb nwergm_structural} is an option here, as in {cmd:nwergm}.{p_end}
 
 {title:Description}
 

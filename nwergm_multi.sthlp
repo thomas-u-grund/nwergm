@@ -39,8 +39,7 @@ nodes. {it:terms} and {it:options} are the terms and options of {helpb nwergm} (
 {synopt :{opt nolog}}suppress the line that names the sample{p_end}
 {synoptline}
 
-{pstd}The terms may be written as options or inside {opt structural()}, and the lists of {opt nterms()} and of {opt lterms()} (inside {cmd:L()}) take {cmd:structural()}
-for the option terms and structural terms as words (one syntax, see {helpb nwergm_structural}).{p_end}
+{pstd}Every term of {helpb nwergm_structural} is an option here, and a word of {opt nterms()} and of {cmd:L()} in {opt lterms()}, as in {cmd:nwergm}.{p_end}
 
 {title:Description}
 

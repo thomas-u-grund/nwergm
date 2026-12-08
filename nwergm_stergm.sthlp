@@ -35,8 +35,7 @@ At least one of {opt form()}, {opt persist()}, {opt diss()}, {opt cross()} and {
 {cmd:form(edges mutual nodematch(group) gwesp(0.5))}. {cmd:edges} is not added by the command: write it in the term lists.
 
 
-{pstd}The lists {opt form()}, {opt persist()}, {opt diss()}, {opt cross()} and {opt change()} take the terms as options of {cmd:nwergm} or inside {cmd:structural()}, as
-in {helpb nwergm_structural}; in {opt cross()} and {opt change()} a structural term such as {cmd:twopath} may be written as a word.{p_end}
+{pstd}Every term of {helpb nwergm_structural} can be written in {opt form()}, {opt persist()}, {opt diss()}, {opt cross()} and {opt change()}, for example {cmd:cross(twopath)}.{p_end}
 
 {title:Description}
 
