@@ -159,7 +159,8 @@ def main(argv):
             dd = os.path.join(work, "t_%s_%d" % (d, k))
             build(d, setup, dd)
             ids.append((d, cid, exp))
-            do += ['global CASE "%s|%s"' % (d, cid), 'adopath ++ "%s"' % dd, "discard", "capture noisily db %s" % d]
+            do += ['global CASE "%s|%s"' % (d, cid), 'adopath ++ "%s"' % dd, "discard", "capture noisily db %s" % d,
+                   'capture adopath - "%s"' % dd]  # Stata allows only about 40 adopath entries: remove each case directory again
     open(os.path.join(work, "run.do"), "w").write("\n".join(do) + "\n")
     subprocess.run(["perl", "-e", "alarm 600; exec @ARGV", stata, "-e", "do", "run.do"], cwd=work,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
