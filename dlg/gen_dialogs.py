@@ -803,22 +803,14 @@ def command_program(b, ents, which):
             ops.append(e)
     chunk_emit(out, "o_plain", plain)
     sx = [e for e in ents if e["id"] == "structural_extra"]
-    if structs or sx:
-        conds = [ref(b, cid_cx(e)) for e in structs] + [ref(b, cid_f(e)) for e in sx]
-        out.open(wrap_cond(conds))
-        put(out, q(" structural("))
+    # structural terms are written as plain options (nwergm 1.19.0 reads every term as an option)
 
-        def one_sx(o, e):
-            o.open(ref(b, cid_f(e)))
-            if structs:
-                o.open(or_join([ref(b, cid_cx(x)) for x in structs]))
-                put(o, q(" "))
-                o.close()
-            put(o, ref(b, cid_f(e)))
-            o.close()
+    def one_sx(o, e):
+        o.open(ref(b, cid_f(e)))
+        put(o, q(" "), ref(b, cid_f(e)))
+        o.close()
+    if structs or sx:
         chunk_emit(out, "o_struct", [lambda o, e=e: gen_struct(b, o, e) for e in structs] + [lambda o, e=e: one_sx(o, e) for e in sx])
-        put(out, q(")"))
-        out.close()
     extra = [e for e in ents if e["id"] == "operators_extra"]
     if ops or extra:
         conds = [ref(b, cid_cx(e)) for e in ops] + [ref(b, cid_f(e)) for e in extra]

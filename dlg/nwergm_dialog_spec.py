@@ -146,11 +146,11 @@ flag("concurrent", "basic", "concurrent", nets="U", hint="undirected only (degre
 flag("sender", "basic", "sender", nets="D", hint="directed only; one coefficient per node (out-degree)", smoke=dict(net="dir"), section="Node-level effects")
 flag("receiver", "basic", "receiver", nets="D", hint="directed only; one coefficient per node (in-degree)", smoke=dict(net="dir"))
 
-struct("density", "basic", "density", nets="UD", hint="structural(); collinear with edges", smoke=dict(net="und"), section="Simple structural() terms (need the native plugin)")
-struct("meandeg", "basic", "meandeg", nets="UD", hint="structural(); collinear with edges", smoke=dict(net="und"))
-struct("twopath", "basic", "twopath", nets="UD", hint="structural(): two-paths", smoke=dict(net="und"))
-struct("isolates", "basic", "isolates", nets="UD", hint="structural(): isolated nodes", smoke=dict(net="und"))
-struct("isolatededges", "basic", "isolatededges", nets="U", hint="structural(), undirected only", smoke=dict(net="und"))
+struct("density", "basic", "density", nets="UD", hint="collinear with edges", smoke=dict(net="und"), section="Further terms (native plugin)")
+struct("meandeg", "basic", "meandeg", nets="UD", hint="collinear with edges", smoke=dict(net="und"))
+struct("twopath", "basic", "twopath", nets="UD", hint="two-paths", smoke=dict(net="und"))
+struct("isolates", "basic", "isolates", nets="UD", hint="isolated nodes", smoke=dict(net="und"))
+struct("isolatededges", "basic", "isolatededges", nets="U", hint="undirected only", smoke=dict(net="und"))
 
 # --------------------------------------------------------------------------------------
 # DEGREE
@@ -181,7 +181,7 @@ opt("idegrange", "deg", "idegrange", ergm=["idegrange"], main="edit", nets="D", 
     extra=[("idegrangeto", "to", 90)], hint="from-values, then to-values; directed only",
     smoke=dict(net="dir", use=dict(main="1 3", to="3 .")))
 
-S1 = "Degree terms with by= / homophily (structural())"
+S1 = "Degree terms with by= / homophily"
 struct("s_degree", "deg", "degree", fields=[F("d", key="d", width=60), F("by", key="by", width=60), F("homophily", flag=True, key="homophily")],
        nets="U", label="degree(d= by= homophily)", hint="undirected only", smoke=dict(net="und", use=dict(d="1 2", by="sex", homophily=True)), section=S1)
 struct("s_odegree", "deg", "odegree", fields=[F("d", key="d", width=60), F("by", key="by", width=60), F("homophily", flag=True, key="homophily")],
@@ -201,17 +201,17 @@ struct("s_ostar", "deg", "ostar", fields=[F("k", key="k", width=60), F("attr", k
 struct("s_istar", "deg", "istar", fields=[F("k", key="k", width=60), F("attr", key="attr", width=70)],
        nets="D", label="istar(k= attr=)", hint="directed", smoke=dict(net="dir", use=dict(k="2", attr="sex")))
 struct("s_concurrent", "deg", "concurrent", fields=[F("by", key="by", width=70)], nets="U", label="concurrent(by=)",
-       hint="structural form of concurrent; undirected", smoke=dict(net="und", use=dict(by="sex")))
+       hint="undirected", smoke=dict(net="und", use=dict(by="sex")))
 struct("concurrentties", "deg", "concurrentties", fields=[F("by", key="by", width=70)], nets="U", label="concurrentties(by=)",
        hint="undirected", smoke=dict(net="und", use=dict(by="sex")))
 
-S2 = "Other degree terms (structural())"
+S2 = "Other degree terms"
 struct("degree1_5", "deg", "degree1.5", nets="U", label="degree1.5", hint="undirected", smoke=dict(net="und"), section=S2)
 struct("odegree1_5", "deg", "odegree1.5", nets="D", label="odegree1.5", hint="directed", smoke=dict(net="dir"))
 struct("idegree1_5", "deg", "idegree1.5", nets="D", label="idegree1.5", hint="directed", smoke=dict(net="dir"))
 struct("degcrossprod", "deg", "degcrossprod", nets="U", hint="undirected; not in nwergm simulate", smoke=dict(net="und"))
 struct("degcor", "deg", "degcor", nets="U", hint="undirected; not in nwergm simulate", smoke=dict(net="und"))
-struct("m2star", "deg", "m2star", nets="D", hint="structural(), directed only", smoke=dict(net="dir"))
+struct("m2star", "deg", "m2star", nets="D", hint="directed only", smoke=dict(net="dir"))
 
 # --------------------------------------------------------------------------------------
 # TRIAD and shared partners
@@ -234,7 +234,7 @@ for (nm, nets, h) in [("gwespfree", "UD", "gwesp"), ("gwdspfree", "U", "gwdsp"),
     opt(nm, "tri", nm, ergm=[], main="edit", nets=nets, default="0.5", label=nm + "()  [" + h + ", curved]",
         hint="start value; method(mple) or mcmle", smoke=dict(net="und" if "U" in nets else "dir", use=dict(main="0.5")),
         section=SC2 if nm == "gwespfree" else None)
-S3 = "Triad terms (structural())"
+S3 = "Triad terms"
 struct("s_triangle", "tri", "triangle", ergm=["triangle"], fields=[F("attr", key="attr", width=70), F("diff", flag=True, key="diff")],
        nets="UD", label="triangle(attr= diff)", hint="triangle by attribute", smoke=dict(net="und", use=dict(attr="sex", diff=True)), section=S3)
 struct("transitive", "tri", "transitive", nets="D", hint="directed", smoke=dict(net="dir"))
@@ -261,7 +261,7 @@ struct("s_mutual", "tri", "mutual", ergm=["mutual"], fields=[F("same", key="same
        nets="D", label="mutual(same= diff by=)", hint="directed; use instead of plain mutual", smoke=dict(net="dir", use=dict(same="sex", diff=True)))
 struct("localtriangle", "tri", "localtriangle", fields=[F("x", "net", key="x", width=90, req=True)], nets="UD", label="localtriangle(x=)",
        hint="x = network with the same nodes", smoke=dict(net="und", use=dict(x="ucov")))
-struct("opentriad", "tri", "opentriad", nets="UD", hint="structural()", smoke=dict(net="und"))
+struct("opentriad", "tri", "opentriad", nets="UD", hint="", smoke=dict(net="und"))
 struct("nsp", "tri", "nsp", fields=[F("d", key="d", width=60), F("type", "combo", key="type", width=70, choices=["", "OTP", "ITP", "OSP", "ISP", "RTP"])],
        nets="UD", label="nsp(d= type=)", hint="non-shared partner counts", smoke=dict(net="und", use=dict(d="1 2")))
 struct("s_altkstar", "tri", "altkstar", ergm=["altkstar"], fields=[F("lambda", key="lambda", width=60, default="0.8"), F("fixed", flag=True, key="fixed")],
@@ -382,11 +382,9 @@ oper("op_curve", "oper", "Curve", [F("terms", "edit", width=180, req=True, text=
      hint="map: rep | matrix(L)", smoke=dict(net="und", use=dict(terms="triangle kstar(2)", params="p", map="rep")))
 oper("op_offset", "oper", "Offset", [F("terms", "edit", width=200, req=True, text="terms"), F("coef", "edit", width=80, key="coef"), F("which", "edit", width=80, key="which")],
      hint="held at coef (default 0)", smoke=dict(net="und", use=dict(terms="triangle", coef="0.1")))
-_sx = ctl("structural_extra", "oper", "structural", "edit", "Further structural terms (R ergm)", width=330, ergm=[], nets="UD",
-    hint="e.g. cycle(k=3 4) kstar(2); help nwergm_structural",
-    smoke=dict(net="und", use=dict(main="cycle(k=3 4) kstar(k=2)")))
+_sx = ctl("structural_extra", "oper", "structural", "edit", "Further terms (R ergm syntax)", width=330, ergm=[], nets="UD",
+          hint="e.g. cycle(k=3 4) kstar(2); help nwergm", smoke=dict(net="und", use=dict(main="cycle(k=3 4) kstar(k=2)")))
 _sx["sim_tab"] = "simctl"   # nwergm simulate has no Operators tab
-_sx["section"] = "Structural terms typed in R ergm syntax (not for two-mode networks)"
 ctl("operators_extra", "oper", "operators", "edit", "Other operator calls (typed)", width=330, ergm=[],
     hint="added to operators(); blank-separated", smoke=dict(net="und", use=dict(main="I(triangle)")))
 

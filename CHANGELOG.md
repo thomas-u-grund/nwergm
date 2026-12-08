@@ -5,7 +5,7 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-- Dialogs: the field "Further structural terms (R ergm)" (Operators tab of the nwergm dialog, Simulate tab of the nwergm simulate dialog) passes the terms typed in R's syntax as part of `structural()`; the term fields of the temporal, multi and stergm dialogs mention `structural()`.
+- Dialogs: the field "Further terms (R ergm syntax)" (Operators tab of the nwergm dialog, Simulate tab of the nwergm simulate dialog) adds terms typed in R's syntax as plain options; the ticked structural terms are written as plain options too.
 
 ## [1.19.0] - 2026-12-08
 
