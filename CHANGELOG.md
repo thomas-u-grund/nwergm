@@ -5,7 +5,7 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-- Dialogs: the field "Further terms (R ergm syntax)" (Operators tab of the nwergm dialog, Simulate tab of the nwergm simulate dialog) adds terms typed in R's syntax as plain options; the ticked structural terms are written as plain options too.
+- Dialogs: the field "Further terms (R ergm syntax)" (Operators tab of the nwergm dialog, Simulate tab of the nwergm simulate dialog) adds any term typed in R's syntax as plain options; the tick boxes for structural terms (twopath, cycle, kstar, degree with by=, ...) are removed, those terms are typed in this field.
 
 ## [1.19.0] - 2026-12-08
 

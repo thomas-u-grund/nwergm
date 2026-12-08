@@ -30,9 +30,8 @@ CASES = {
          "nwergm w1, edges estimate(bayes) chains(4) iterations(200) nodelayed priorvar(10)"),
         ("further terms typed", ['call main.cb_net.setvalue "w1"', 'call oper.f_structural_extra.setvalue "cycle(k=3 4) kstar(k=2)"'],
          "nwergm w1, edges cycle(k=3 4) kstar(k=2)"),
-        ("further terms ticked and typed", ['call main.cb_net.setvalue "w1"', "call main.cx_twopath.seton", "call main.cx_isolates.seton",
-                                         'call oper.f_structural_extra.setvalue "cycle(k=3 4)"'],
-         "nwergm w1, edges twopath isolates cycle(k=3 4)"),
+        ("further terms with other options", ['call main.cb_net.setvalue "w1"', "call main.cx_mutual.seton", 'call oper.f_structural_extra.setvalue "twopath isolates cycle(k=3 4)"'],
+         "nwergm w1, edges mutual twopath isolates cycle(k=3 4)"),
     ],
     "nwergm_ego": [
         ("default", ['call main.vn_egoid.setvalue "id"', 'call main.ed_alters.setvalue "alt"'], "nwergm ego, edges egoid(id) alters(alt)"),

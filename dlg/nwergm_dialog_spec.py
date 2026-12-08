@@ -87,7 +87,14 @@ def opt(id, tabkey, name, ergm=None, main="varlist", sub=False, nets="UD", hint=
                      has_sub=sub, subreq=subreq))
 
 
+TYPED_TERMS = set()   # terms of the removed tick boxes: typed in the field "Further terms"
+
+
 def struct(id, tabkey, name, ergm=None, fields=None, nets="UD", hint="", smoke=None, label=None, section=None):
+    # The dialogs no longer offer tick boxes for structural terms (they are typed in the field "Further terms"):
+    # the entries are kept below as a record of the terms but are not built.
+    TYPED_TERMS.update([name] if ergm is None else ergm)
+    return None
     ergm = [name] if ergm is None else ergm
     return _add(dict(id=id, tab=tabkey, kind="struct", name=name, label=label or name, ergm=ergm, nets=nets,
                      fields=fields or [], hint=hint, smoke=smoke or {}, section=section, options=[("structural", None)]))
@@ -383,7 +390,7 @@ oper("op_curve", "oper", "Curve", [F("terms", "edit", width=180, req=True, text=
 oper("op_offset", "oper", "Offset", [F("terms", "edit", width=200, req=True, text="terms"), F("coef", "edit", width=80, key="coef"), F("which", "edit", width=80, key="which")],
      hint="held at coef (default 0)", smoke=dict(net="und", use=dict(terms="triangle", coef="0.1")))
 _sx = ctl("structural_extra", "oper", "structural", "edit", "Further terms (R ergm syntax)", width=330, ergm=[], nets="UD",
-          hint="e.g. cycle(k=3 4) kstar(2); help nwergm", smoke=dict(net="und", use=dict(main="cycle(k=3 4) kstar(k=2)")))
+          hint="e.g. twopath cycle(k=3 4) kstar(k=2); help nwergm", smoke=dict(net="und", use=dict(main="cycle(k=3 4) kstar(k=2)")))
 _sx["sim_tab"] = "simctl"   # nwergm simulate has no Operators tab
 ctl("operators_extra", "oper", "operators", "edit", "Other operator calls (typed)", width=330, ergm=[],
     hint="added to operators(); blank-separated", smoke=dict(net="und", use=dict(main="I(triangle)")))
