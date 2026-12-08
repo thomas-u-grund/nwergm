@@ -11,7 +11,7 @@
 capture program drop _nwergm_lsp_call
 program _nwergm_lsp_call, sclass
 	version 14
-	syntax [anything(name=first)] , CName(string) NAMES(string) NL(integer) K(integer) DIR(string) [LBase(string asis) LS(string asis) TYpe(string) INorder NODistinct]
+	syntax [anything(name=first)] , CName(string) NAMES(string) NL(integer) K(integer) DIR(string) [NB1(integer 0) LBase(string asis) LS(string asis) TYpe(string) INorder NODistinct]
 	sreturn clear
 	local isdir = ("`dir'" == "true")
 	local c "`cname'"
@@ -22,10 +22,29 @@ program _nwergm_lsp_call, sclass
 		if "`c'" == "`from'" local c "`to'"
 	}
 	local istwo = ("`c'" == "twostarl")
-	local gw = inlist("`c'", "gwespl", "gwdspl", "gwnspl")
+	// the terms of two-mode layers: b1dspL and b2dspL (pairs of nodes of the first or second mode) and their geometrically weighted forms
+	local isb = inlist("`c'", "b1dspl", "b2dspl", "gwb1dspl", "gwb2dspl")
+	local gw = inlist("`c'", "gwespl", "gwdspl", "gwnspl", "gwb1dspl", "gwb2dspl")
 	local sk = cond(inlist("`c'", "espl", "gwespl"), 0, cond(inlist("`c'", "nspl", "gwnspl"), 1, cond(`istwo', 3, 2)))
 	local root = cond(`sk' == 0, "esp", cond(`sk' == 1, "nsp", "dsp"))
 	local CN = cond(`istwo', "twostarL", cond(`gw', "gw", "") + cond(`sk' == 0, "esp", cond(`sk' == 1, "nsp", "dsp")) + "L")
+	if `isb' {
+		local bm = cond(inlist("`c'", "b1dspl", "gwb1dspl"), 1, 2)
+		local root "b`bm'dsp"
+		local CN = cond(`gw', "gw", "") + "b`bm'dspL"
+		if `nb1' == 0 {
+			di as err "{p 0 0 2}`CN'(): the layers are one-mode networks; the term is for the layers of a two-mode network (use dspL(), espL() or nspL()){p_end}"
+			exit 198
+		}
+		if "`type'`inorder'`nodistinct'" != "" | `"`lbase'"' != "" {
+			di as err "{p 0 0 2}`CN'(): the options are ls() only{p_end}"
+			exit 198
+		}
+	}
+	else if `nb1' > 0 {
+		di as err "{p 0 0 2}the layers are two-mode networks: use b1dspL(), b2dspL(), gwb1dspL() or gwb2dspL(); {bf:`c'()} is for one-mode layers{p_end}"
+		exit 198
+	}
 	local lnames `names'
 	// the logical layers of ls()
 	local nls 0
@@ -76,7 +95,7 @@ program _nwergm_lsp_call, sclass
 			exit 198
 		}
 		sreturn local pnames "`pn'"
-		sreturn local op `"LSP(x, nl(`nl') k(`k') tb(0) t1(`tb1') t2(`tb2') dir(`isdir') type(`tcode') inord(`dist') sk(3) gw(0) par(0) names(`pn'))"'
+		sreturn local op `"LSP(x, nl(`nl') k(`k') tb(0) t1(`tb1') t2(`tb2') dir(`isdir') type(`tcode') inord(`dist') sk(3) gw(0) par(0) names(`pn') b1(`nb1'))"'
 		exit
 	}
 	if "`nodistinct'" != "" {
@@ -115,7 +134,11 @@ program _nwergm_lsp_call, sclass
 	if `hasbase' mata: st_local("tbb", strofreal(ergm_ll_table(st_local("lgb"), tokens(st_local("lnames"))), "%21.0f"))
 	// the type
 	local ty = upper("`type'")
-	if `isdir' {
+	if `isb' {
+		local ty ""
+		local tcode = 4 + `bm'
+	}
+	else if `isdir' {
 		if "`ty'" == "" local ty "OTP"
 		if "`ty'" == "RTP" {
 			di as err "{p 0 0 2}`CN'(): layer-aware shared partner terms do not support reciprocated two-paths (type RTP) at this time{p_end}"
@@ -178,5 +201,5 @@ program _nwergm_lsp_call, sclass
 		}
 	}
 	sreturn local pnames "`pnames'"
-	sreturn local op `"LSP(x, nl(`nl') k(`k') tb(`tbb') t1(`tb1') t2(`tb2') dir(`isdir') type(`tcode') inord(`inord') sk(`sk') gw(`gw') par(`plist') names(`pnames'))"'
+	sreturn local op `"LSP(x, nl(`nl') k(`k') tb(`tbb') t1(`tb1') t2(`tb2') dir(`isdir') type(`tcode') inord(`inord') sk(`sk') gw(`gw') par(`plist') names(`pnames') b1(`nb1'))"'
 end

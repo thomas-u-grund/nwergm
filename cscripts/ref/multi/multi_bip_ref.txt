@@ -1,0 +1,18 @@
+S	b1dspL(0 1 2 3, ls(la ; lb))	2 4 6 3
+S	b2dspL(0 1 2 3, ls(la ; lb))	11 17  6  1
+S	b1dspL(0 1 2 3 4, ls(la & lb))	14  1  0  0  0
+S	b2dspL(0 1 2 3 4, ls(la | lb ; lc))	 4  7 14  9  1
+S	b1dspL(0 1 2, ls(lc ; lc))	7 4 4
+S	b1dspL(0 1 2, ls(la))	4 5 3
+S	b2dspL(0 1 2 3, ls(lb & !la ; lc))	21 12  3  0
+S	gwb1dspL(0.5, ls(la ; lb))	17.00567843
+S	gwb2dspL(0.5, ls(la ; lb))	28.51830715
+S	gwb1dspL(1.2, ls(lb | lc ; la))	32.79073046
+S	gwb2dspL(0, ls(la ; lb))	NaN
+S	L(edges, ls(la)) L(edges, ls(lb | lc))	24 25
+S	CMBL()	-38.4514301
+F	L(edges, ls(lc)) b1dspL(1, ls(la ; lb))	b -0.7777045685 -0.1374845768	se 0.2930012916 0.2353600272	ll -108.3249006
+F	L(edges, ls(la)) L(edges, ls(lb)) b2dspL(1 2, ls(la ; lb))	b -0.18818192484 -1.50107941629  0.43217509437 -0.08111345363	se 0.3046912005 0.4768522493 0.2080593557 0.3069084565	ll -97.47142764
+F	L(edges, ls(lc)) gwb1dspL(0.5, ls(la ; lb)) gwb2dspL(0.5, ls(la ; lb))	b -0.7777045685 -0.1551107715 -0.3599111320	se 0.2930012916 0.3113126529 0.1469085235	ll -102.5616145
+F	L(edges, ls(la | lb)) b1dspL(2, ls(lc)) CMBL()	b -0.3815886219  0.7897431283  0.3041271091	se 0.3102161224 0.3840618767 0.2547302788	ll -106.172658
+F	MCMLE L(edges, ls(lc)) gwb2dspL(0.5, ls(la ; lb))	b -0.7749543693 -0.5436535262	se 0.2958163876 0.1286503523	ll -101.3663859

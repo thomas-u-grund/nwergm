@@ -5,6 +5,12 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **`nwergm multi ..., layers`: two-mode layers (R ergm.multi `b1dspL`, `b2dspL`, `gwb1dspL`, `gwb2dspL`).** The layers of a multilayer network may be two-mode networks with the same two modes;
+  `lterms(L(edges, ls(lc)) b1dspL(0 1 2, ls(la ; lb)) gwb2dspL(0.5, ls(la ; lb)))` counts the pairs of nodes of the first (second) mode by their shared partners in the other mode, on the logical layers
+  of the two ties. `L()` and `CMBL()` take the terms of an ordinary network on two-mode layers. Statistics, pseudolikelihood fits and a Monte Carlo fit equal ergm.multi 0.3.0; the change statistics run in the native sampler.
+  The one-mode layer terms (`dspL`, `espL`, `nspL`, `twostarL`) stop with an error on two-mode layers, and the two-mode terms on one-mode layers. The decay of the gw forms is fixed.
+
 ## [1.20.0] - 2026-12-08
 
 **Summary.** Plain options are the way to write a model: every term works as an option in `nwergm` and in its subcommands, and the dialogs take any term. Bare `structural(mutual)` now equals the option `mutual`.

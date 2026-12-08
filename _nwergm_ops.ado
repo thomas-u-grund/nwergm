@@ -352,12 +352,12 @@ program _nwergm_ops_derived, rclass
 	else if "`kind'" == "layer" {
 		// Layer(terms, nl() k() t1() t2() mode() dir() dep()): the derived network of a logical layer of a multilayer network held as
 		// k stacked layers of nl nodes (used by nwergm multi); t1 and t2 are the packed truth tables of the layer logic
-		mata: st_local("bad", ergm_ops_badopts(st_local("opts"), "nl k t1 t2 mode dir dep"))
+		mata: st_local("bad", ergm_ops_badopts(st_local("opts"), "nl k t1 t2 mode dir dep b1"))
 		if "`bad'" != "" {
 			di "{err}Layer(): unknown suboption {bf:`bad'}."
 			error 198
 		}
-		foreach o in nl k t1 t2 mode dir dep {
+		foreach o in nl k t1 t2 mode dir dep b1 {
 			mata: __ok = 0
 			mata: st_local("lay_`o'", ergm_ops_getopt(st_local("opts"), "`o'", __ok))
 		}
@@ -368,8 +368,9 @@ program _nwergm_ops_derived, rclass
 		if "`lay_t2'" == "" local lay_t2 0
 		if "`lay_mode'" == "" local lay_mode 0
 		if "`lay_dir'" == "" local lay_dir 0
+		if "`lay_b1'" == "" local lay_b1 0
 		mata: `td'.opkind = "layer"
-		mata: `td'.opnum = (`lay_nl', `lay_k', `lay_t1', `lay_t2', `lay_mode', `lay_dir')
+		mata: `td'.opnum = (`lay_nl', `lay_k', `lay_t1', `lay_t2', `lay_mode', `lay_dir', `lay_b1')
 		local subnodes `lay_nl'
 		local subdir = cond(`lay_dir', "true", "false")
 		local restrict "keep in 1/`lay_nl'"
@@ -577,7 +578,7 @@ program _nwergm_ops_curve, rclass
 	return scalar nebase = `ne'
 end
 
-* the operator LSP(x, nl() k() tb() t1() t2() dir() type() inord() sk() gw() par() names()): one term instance "op:lsp"
+* the operator LSP(x, nl() k() tb() t1() t2() dir() type() inord() sk() gw() par() names() b1()): one term instance "op:lsp"
 capture program drop _nwergm_ops_lsp
 program _nwergm_ops_lsp, rclass
 	version 14
@@ -585,14 +586,15 @@ program _nwergm_ops_lsp, rclass
 	local ne = `nebase'
 	mata: __a = ergm_ops_split1(st_local("args"))
 	mata: st_local("opts", __a[2])
-	foreach o in nl k tb t1 t2 dir type inord sk gw par names {
+	foreach o in nl k tb t1 t2 dir type inord sk gw par names b1 {
 		mata: __ok = 0
 		mata: st_local("o_`o'", ergm_ops_getopt(st_local("opts"), "`o'", __ok))
 	}
 	local td "__netd_`++ne'"
 	mata: `td' = ErgmTermData()
 	mata: `td'.opkind = "lsp"
-	mata: `td'.opnum = (`o_nl', `o_k', `o_tb', `o_t1', `o_t2', `o_dir', `o_type', `o_inord', `o_sk', `o_gw', `: word count `o_par'')
+	if "`o_b1'" == "" local o_b1 0
+	mata: `td'.opnum = (`o_nl', `o_k', `o_tb', `o_t1', `o_t2', `o_dir', `o_type', `o_inord', `o_sk', `o_gw', `: word count `o_par'', `o_b1')
 	mata: `td'.opW = (`=subinstr(strtrim("`o_par'"), " ", ",", .)')
 	mata: __nwergm_last_M.addterm("op:lsp", `: word count `o_par'', &ergm_lsp_stat(), &change_op(), `td', ergm_ops_words(st_local("o_names")))
 	return local temps "`td'"

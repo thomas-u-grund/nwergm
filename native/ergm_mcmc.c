@@ -2624,7 +2624,8 @@ static long next_long(void) {
                                     when a logical function of the K layer bits at (a,b)
                                     (mode 0: truth table ltab1) or of the bits at (a,b)
                                     and at (b,a) (mode 1: ltab1[bits(a,b)] and ltab2[bits(b,a)])
-                                    is true (R ergm.multi: logical layers)
+                                    is true (R ergm.multi: logical layers); with lb1 > 0 the layers are two-mode
+                                    (the first lb1 nodes of a layer are the first mode) and the dyads within a mode are ignored
    Contexts may be nested (a context's parent is another context).  A toggle
    of a dyad in the parent graph is mapped (ctx_map()) onto zero or more
    toggles of the derived graph; the statistic change of a constituent is
@@ -2656,6 +2657,7 @@ typedef struct ctx_s {
 	long *rank;
 	long *tbi, *tbj, tcap;
 	int lk, lmode, ldir;
+	long lb1;
 	unsigned long ltab1, ltab2;
 } ctx_t;
 
@@ -2745,6 +2747,8 @@ static int ctx_map(ctx_t *c, graph_t *gp, long i, long j) {
 			if (i0 / nl != j0 / nl) return 0;
 			lay = i0 / nl; ai = i0 % nl + 1; aj = j0 % nl + 1;
 			if (ai == aj) return 0;
+			/* two-mode layers (lb1 = size of the first mode): the dyads within a mode are not part of any layer */
+			if (c->lb1 > 0 && ((ai <= c->lb1) == (aj <= c->lb1))) return 0;
 			xs[0] = ai; ys[0] = aj;
 			if (c->lmode == 1) { xs[1] = aj; ys[1] = ai; nd = 2; }
 			for (q = 0; q < nd; q++) {
@@ -3737,7 +3741,7 @@ STDLL stata_call(int argc, char *argv[]) {
 			c->fcode = (int)v[0]; c->fattr = (int)v[1]; c->fcov = (int)v[2]; c->fp1 = v[3]; c->fp2 = v[4]; c->fcmp = (int)v[5]; c->fval = v[6];
 			c->rule = (int)v[0]; c->pmode = (int)v[0];
 			c->mapattr = (int)v[0];
-			c->lk = (int)v[0]; c->ltab1 = (unsigned long)v[1]; c->ltab2 = (unsigned long)v[2]; c->lmode = (int)v[3]; c->ldir = (int)v[4];
+			c->lk = (int)v[0]; c->ltab1 = (unsigned long)v[1]; c->ltab2 = (unsigned long)v[2]; c->lmode = (int)v[3]; c->ldir = (int)v[4]; c->lb1 = (long)v[5];
 		}
 		for (q = 0; q < g_ncon; q++) if (g_con[q].ctx == 0) term_needs(g_con[q].code, directed, &need_adj, &need_outin, &need_dirsp);
 		for (q = 0; q < g_nctx; q++) if (g_ctx[q].parent == 0) {
@@ -3959,7 +3963,7 @@ STDLL stata_call(int argc, char *argv[]) {
 			for (t = 0; t < g_ncon; t++) if (g_con[t].ctx == c->id) term_needs(g_con[t].code, cdir, &na, &no, &nd);
 			for (t = 0; t < g_ncon; t++) if (g_con[t].code >= LSP_CODE_D && g_con[t].code <= LSP_CODE_TS) {
 				long pk = (long)g_con[t].p1;
-				if (g_con[t].attr == c->id || g_con[t].cov == c->id || (int)(pk >> 6) == c->id) { if (cdir) nd = 1; else na = 1; }
+				if (g_con[t].attr == c->id || g_con[t].cov == c->id || (int)((pk >> 6) & 127) == c->id) { if (cdir) nd = 1; else na = 1; }
 			}
 			for (r = 0; r < g_nctx; r++) if (g_ctx[r].parent == c->id) {
 				if (g_ctx[r].kind == 4) na = 1;

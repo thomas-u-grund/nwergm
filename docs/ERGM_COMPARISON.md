@@ -22,7 +22,7 @@ The 139 terms of package ergm split into 15 operators (`Curve`, `Exp`, `F`, `For
 | 111 binary model terms (excluding operators, valued-only) | 111 | 43 | 50 | 45.0% (38.7% fully) |
 | all 171 documented terms incl. tergm, ergm.multi, ergm.count | 171 | 43 | 51 | 29.8% |
 
-Status counts for the 139 ergm terms: IMPLEMENTED 43, PARTIAL 8, NOT IMPLEMENTED 72, NOT PLANNED 16 (13 valued-only, `B`, `Curve`, `balance`). tergm (15) and ergm.count (2) terms: NOT PLANNED. ergm.multi (15): NOT IMPLEMENTED.
+Status counts for the 139 ergm terms: IMPLEMENTED 43, PARTIAL 8, NOT IMPLEMENTED 72, NOT PLANNED 16 (13 valued-only, `B`, `Curve`, `balance`). (status when this comparison was written; see ERGM_TERMS_INVENTORY.csv for the current one: ergm.multi 15 of 15 implemented, ergm.count 2 of 2, tergm 5 of 15, the ten edge-age terms of tergm not planned.)
 
 By network type (a term "applies" if R's `summary()` accepts it on that type, tested with candidate arguments; R is lenient, e.g. it accepts `gwesp` on a bipartite graph without error):
 

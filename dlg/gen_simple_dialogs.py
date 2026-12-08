@@ -58,7 +58,7 @@ CMDS = {
                     opt("subset", "subset", "condition on the networks for N()", 560),
                     chk("bynet", "bynet", "one coefficient set per network")]),
          ("Layers", [chk("layers", "layers", "the networks are layers of one multilayer network"),
-                     opt("lterms", "lterms", "layer terms, e.g. L(edges, ls(la&!lb)) mutualL(ls(la ; lb))", 560),
+                     opt("lterms", "lterms", "layer terms, e.g. L(edges, ls(la&!lb)) espL(0 1, lbase(lc) ls(la ; lb)) b1dspL(1, ls(la ; lb))", 560),
                      opt("edgecov", "edgecov", "covariate networks, c@ = one per position", 560)]),
          ("Output", [opt("level", "level", "confidence level; default 95"),
                      chk("nolog", "nolog", "suppress the progress lines")])]),

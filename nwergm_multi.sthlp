@@ -69,7 +69,8 @@ and deviances of a pseudolikelihood fit count only the dyads within networks.
 {title:Multilayer networks}
 
 {pstd}
-With {cmd:layers}, {it:layerlist} names two to five networks that have the same nodes and the same direction: the layers of one multilayer network (R: {cmd:Layer(a=..., b=...)}); the data in
+With {cmd:layers}, {it:layerlist} names two to five networks that have the same nodes and the same direction (or the same two modes, see below):
+the layers of one multilayer network (R: {cmd:Layer(a=..., b=...)}); the data in
 memory have one row per node (the actors), and node variables are those of the actors. The model is written in {cmd:lterms()} as a list of calls, separated by blanks. Layers are referred to by the
 names of the networks.
 A {it:logical layer} is a Boolean expression of layers, written with {cmd:!} (not), {cmd:&} (and), {cmd:|} (or) and parentheses, for example {cmd:la & !lb}; it has a tie in a dyad when the expression
@@ -128,8 +129,24 @@ curved model with
 look. The numbers of shared
 partners are kept up to date by the plugin with every toggle of a tie in a layer.
 
+{title:Two-mode layers}
+
 {pstd}
-Bipartite layers are not available ({cmd:b1dspL}, {cmd:b2dspL}, {cmd:gwb1dspL}, {cmd:gwb2dspL}): {cmd:nwergm multi} holds one-mode layers only.
+The layers may be two-mode networks with the same two modes (the same numbers of nodes in the first and in the second mode); the data in memory then have one row per node of both modes. Only the
+dyads between the modes belong to a layer. Four terms of R's {cmd:ergm.multi} count pairs of nodes of one mode by their shared partners in the other mode:
+
+{p2colset 5 36 38 2}{...}
+{p2col :{cmd:b1dspL(}{it:d}{cmd:, ls())}}for each {it:d}, the number of pairs of nodes of the first mode with exactly {it:d} shared partners in the second mode (R: {cmd:b1dspL(d, Ls.path)}){p_end}
+{p2col :{cmd:b2dspL(}{it:d}{cmd:, ls())}}the same for the pairs of nodes of the second mode, with shared partners in the first mode (R: {cmd:b2dspL}){p_end}
+{p2col :{cmd:gwb1dspL(}{it:decay}{cmd:, ls())}}{cmd:gwb2dspL()}: the geometrically weighted forms with a fixed decay parameter (R: {cmd:gwb1dspL(decay, fixed=TRUE, Ls.path)}){p_end}
+{p2colreset}{...}
+
+{pstd}
+{cmd:ls(}{it:p1}{cmd: ; }{it:p2}{cmd:)} gives the layers of the two ties of a shared partnership, as for {cmd:dspL()}: a node is a shared partner of a pair when the two ties join them in either
+order. {cmd:ls(}{it:p}{cmd:)} uses the same logical layer for both ties, and one of the two forms is required. There is no base layer, no {cmd:type()} and no {cmd:inorder}.
+Coefficients are named {cmd:L(la,lb)~b1dsp1} and {cmd:L(la,lb)~gwb1dsp_0.5}. {cmd:L()} and {cmd:CMBL()} work for two-mode layers with the terms of an ordinary network that
+do not refer to the modes; {cmd:mutualL()} is for directed layers. The terms for one-mode layers ({cmd:dspL()}, {cmd:espL()}, {cmd:nspL()}, {cmd:twostarL()})
+stop with an error for two-mode layers, and the two-mode terms for one-mode layers.
 
 {title:Stored results}
 
@@ -165,6 +182,21 @@ Bipartite layers are not available ({cmd:b1dspL}, {cmd:b2dspL}, {cmd:gwb1dspL}, 
 {phang2}{cmd:. nwergm multi la lb lc, layers lterms(L(edges mutual) CMBL()) method(mple)}{p_end}
 {phang2}{cmd:. nwergm multi la lb lc, layers lterms(L(edges, ls(lc)) twostarL(ls(la ; lb) type(out)) espL(1, lbase(lc) ls(la ; lb) type(OSP))) method(mple)}{p_end}
 {phang2}{cmd:. nwergm multi la lb lc, layers lterms(L(edges, ls(lc)) gwespL(0.5, lbase(lc) ls(la ; lb))) method(mcmle) mcmcsamplesize(5000) mcmcinterval(1000)}{p_end}
+
+{pstd}Three two-mode layers with 6 and 9 nodes:{p_end}
+
+{phang2}{cmd:. nwclear}{p_end}
+{phang2}{cmd:. clear}{p_end}
+{phang2}{cmd:. set seed 3}{p_end}
+{phang2}{cmd:. forvalues k = 1/3 {c -(}}{p_end}
+{phang2}{cmd:.     matrix A = J(9, 6, 0)}{p_end}
+{phang2}{cmd:.     forvalues i = 1/9 {c -(}  forvalues j = 1/6 {c -(}  matrix A[`i', `j'] = (runiform() < 0.3)  {c )-}  {c )-}}{p_end}
+{phang2}{cmd:.     nwset, mat(A) bipartite name(t`k') nooutput}{p_end}
+{phang2}{cmd:. {c )-}}{p_end}
+{phang2}{cmd:. clear}{p_end}
+{phang2}{cmd:. set obs 15}{p_end}
+{phang2}{cmd:. generate x = 1}{p_end}
+{phang2}{cmd:. nwergm multi t1 t2 t3, layers lterms(L(edges, ls(t3)) b1dspL(1, ls(t1 ; t2)) gwb2dspL(0.5, ls(t1 ; t2))) method(mple)}{p_end}
 
 {title:Also see}
 

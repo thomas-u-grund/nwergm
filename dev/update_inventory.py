@@ -78,7 +78,8 @@ for r in rows:
         if t in ('b1nodematch', 'b2nodematch'):
             r['notes'] = ''
 # ---- version 1.18.0: valued terms (nwergm valued), ergm.count, ergm.multi (nwergm multi) and tergm (nwergm stergm) ----
-multi_done = set('CMBL L N ddspL despL dgwdspL dgwespL dgwnspL dnspL mutualL twostarL'.split())   # b1dspL b2dspL gwb1dspL gwb2dspL are not available
+multi_done = set('CMBL L N ddspL despL dgwdspL dgwespL dgwnspL dnspL mutualL twostarL'.split())
+multi_bip = set('b1dspL b2dspL gwb1dspL gwb2dspL'.split())   # the layer terms of two-mode layers (fixed decay only)
 tergm_done = set('Form Persist Diss Cross Change'.split())   # the edge-age terms need tergm's simulation bookkeeping
 for r in rows:
     t = r['term']; pk = r['package']
@@ -97,8 +98,14 @@ for r in rows:
         r['nwergm_syntax'] = 'nwergm multi (Networks, N); nwergm multi ..., layers lterms(...)'
         r['validated_against_ergm'] = 'yes | ergm.multi 0.3.0: statistics equal summary(), pseudolikelihood fits equal | repo tests: test_nwergm_multi, test_nwergm_multilayer, test_nwergm_multilsp'
         r['notes'] = ''
+    elif pk == 'ergm.multi' and t in multi_bip:
+        r['nwergm_status'] = 'IMPLEMENTED'
+        r['nwergm_syntax'] = 'nwergm multi ..., layers lterms(%s(...))' % t
+        r['nwergm_network_types_tested'] = 'bipartite'
+        r['validated_against_ergm'] = 'yes | ergm.multi 0.3.0: statistics equal summary(), pseudolikelihood fits equal, MCMLE within Monte Carlo error | repo test: test_nwergm_multibip'
+        r['notes'] = 'Layers of two-mode networks with the same modes; the decay of the gw forms is fixed (no curved form). R 0.3.0 Layer() mis-places the ties of two-mode layers, so the reference uses a corrected combined network (cscripts/ref/multi_bip_ref.R).'
     elif pk == 'ergm.multi':
-        r['notes'] = 'Bipartite layer term: nwergm multi holds one-mode layers only.'
+        r['notes'] = ''
     elif pk == 'tergm' and t in tergm_done:
         r['nwergm_status'] = 'IMPLEMENTED'
         r['nwergm_syntax'] = 'nwergm stergm y1 ... yT, form() persist() diss() cross() change()'

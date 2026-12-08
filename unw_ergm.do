@@ -8413,7 +8413,7 @@ real scalar ergm_op_flatten(class ErgmModel scalar M, real scalar t, class ErgmT
 		ctxrows = ctxrows \ (X, 0, 4, 0, td.opnum[1], 0, 0, 0, 0, 0, 0, 0)
 	}
 	else if (kd == "layer") {
-		ctxrows = ctxrows \ (X, 0, 5, td.opnum[1], td.opnum[2], td.opnum[3], td.opnum[4], td.opnum[5], td.opnum[6], 0, 0, 0)
+		ctxrows = ctxrows \ (X, 0, 5, td.opnum[1], td.opnum[2], td.opnum[3], td.opnum[4], td.opnum[5], td.opnum[6], (cols(td.opnum) >= 7 ? td.opnum[7] : 0), 0, 0)
 	}
 	else return(0)
 	if (!ergm_op_merge(S1, X, attrmat, covstack, ctxrows, aoff, coff, ctxoff, samenodes)) return(0)
@@ -16968,7 +16968,7 @@ real scalar ergm_ll_table(string scalar expr, string rowvector nm)
 
 // Layer terms (wire text for Sum()) of R's CMBL: the sum over dyads of g(E) = log(E! (R-E)! / R!), E the number of the R logical layers with a
 // tie in the dyad, is sum_S alpha_|S| * (dyads in which all layers of S have a tie), alpha_s = sum_e (-1)^(s-e) C(s,e) g(e)
-string scalar ergm_cmbl_ops(string rowvector lg, string scalar names, real scalar nl, real scalar K, real scalar dir)
+string scalar ergm_cmbl_ops(string rowvector lg, string scalar names, real scalar nl, real scalar K, real scalar dir, | real scalar b1)
 {
 	real scalar R, e, s, m, q, cnt, tab, w, bin
 	real rowvector g, alpha
@@ -16994,7 +16994,7 @@ string scalar ergm_cmbl_ops(string rowvector lg, string scalar names, real scala
 		}
 		tab = ergm_ll_table(expr, nm)
 		w = alpha[cnt]
-		out = out + (out == "" ? "" : " | ") + strofreal(w, "%21.15g") + ": Layer(edges, nl(" + strofreal(nl) + ") k(" + strofreal(K) + ") t1(" + strofreal(tab, "%21.0f") + ") mode(0) dir(" + strofreal(dir) + ") dep(1))"
+		out = out + (out == "" ? "" : " | ") + strofreal(w, "%21.15g") + ": Layer(edges, nl(" + strofreal(nl) + ") k(" + strofreal(K) + ") t1(" + strofreal(tab, "%21.0f") + ") mode(0) dir(" + strofreal(dir) + ") dep(1)" + (args() >= 6 ? (b1 > 0 ? " b1(" + strofreal(b1) + ")" : "") : "") + ")"
 	}
 	return(out)
 }
@@ -18510,12 +18510,12 @@ mata set matastrict off
 /* ===================================================================
    Layer-aware shared-partner and two-star terms (R ergm.multi: twostarL, espL, dspL, nspL, gwespL, gwdspL, gwnspL).
    A term instance "op:lsp" (see _nwergm_lsp.ado) reads a base layer and two path layers of a multilayer network held as K stacked
-   layers of nl nodes.  td.opnum = (nl, K, base table, path1 table, path2 table, directed, type, inorder, sk, gw, npar):
-   type 0 OTP, 1 ITP, 2 OSP, 3 ISP, 4 UTP (undirected); for twostarL 0 any, 1 out, 2 in, 3 path (inorder holds "distinct");
+   layers of nl nodes.  td.opnum = (nl, K, base table, path1 table, path2 table, directed, type, inorder, sk, gw, npar, nb1):
+   type 0 OTP, 1 ITP, 2 OSP, 3 ISP, 4 UTP (undirected), 5 B1 and 6 B2 (two-mode layers, nb1 nodes in the first mode: b1dspL, b2dspL); for twostarL 0 any, 1 out, 2 in, 3 path (inorder holds "distinct");
    sk 0 esp, 1 nsp, 2 dsp, 3 twostar; td.opW holds the d values or the decay.  The change statistics are native (ergm_layersp.h).
    =================================================================== */
 // adjacency matrix of the logical layer with the truth table tab
-real matrix ergm_lsp_layermat(class ErgmGraph scalar G, real scalar nl, real scalar K, real scalar tab, real scalar dir)
+real matrix ergm_lsp_layermat(class ErgmGraph scalar G, real scalar nl, real scalar K, real scalar tab, real scalar dir, | real scalar nb1)
 {
 	real matrix A
 	real scalar a, b, l, bits
@@ -18524,6 +18524,7 @@ real matrix ergm_lsp_layermat(class ErgmGraph scalar G, real scalar nl, real sca
 		for (b=1; b<=nl; b++) {
 			if (a == b) continue
 			if (!dir & a > b) continue
+			if (args() >= 6) if (nb1 > 0) if ((a <= nb1) == (b <= nb1)) continue
 			bits = 0
 			for (l=0; l<K; l++) if (G.has_edge(l*nl + a, l*nl + b)) bits = bits + 2^l
 			if (mod(floor(tab / 2^bits), 2) == 1) {
@@ -18539,7 +18540,7 @@ real matrix ergm_lsp_layermat(class ErgmGraph scalar G, real scalar nl, real sca
 real matrix ergm_lsp_counts(real matrix X, real matrix Y, real scalar tp, real scalar inord)
 {
 	real matrix a, b, ab
-	if (tp == 0 | tp == 4) {
+	if (tp == 0 | tp >= 4) {
 		a = X * Y
 		b = Y * X
 		ab = (X :* Y) * (Y :* X)
@@ -18567,13 +18568,13 @@ real rowvector ergm_lsp_stat(class ErgmGraph scalar G, class ErgmTermData scalar
 {
 	real scalar nl, K, dir, type, inord, sk, gw, np, q, par, dist, c
 	real matrix P1, P2, B, C, sel
-	real colvector o1, o2
+	real colvector o1, o2, inm
 	real rowvector out
 
 	nl = td.opnum[1]; K = td.opnum[2]; dir = td.opnum[6]; type = td.opnum[7]; inord = td.opnum[8]
 	sk = td.opnum[9]; gw = td.opnum[10]; np = td.opnum[11]
-	P1 = ergm_lsp_layermat(G, nl, K, td.opnum[4], dir)
-	P2 = ergm_lsp_layermat(G, nl, K, td.opnum[5], dir)
+	P1 = ergm_lsp_layermat(G, nl, K, td.opnum[4], dir, (cols(td.opnum) >= 12 ? td.opnum[12] : 0))
+	P2 = ergm_lsp_layermat(G, nl, K, td.opnum[5], dir, (cols(td.opnum) >= 12 ? td.opnum[12] : 0))
 	if (sk == 3) {
 		dist = inord
 		if (!dir | type <= 1) c = sum(rowsum(P1) :* rowsum(P2)) - dist * sum(P1 :* P2)
@@ -18585,6 +18586,11 @@ real rowvector ergm_lsp_stat(class ErgmGraph scalar G, class ErgmTermData scalar
 	sel = J(nl, nl, 1)
 	_diag(sel, 0)
 	if (!dir) sel = sel :* (((1::nl) * J(1, nl, 1)) :< (J(nl, 1, 1) * (1..nl)))
+	if (type == 5 | type == 6) {
+		// two-mode layers: the pairs of nodes of the first (type 5) or second (type 6) mode; td.opnum[12] is the size of the first mode
+		inm = (type == 5 ? (1::nl) :<= td.opnum[12] : (1::nl) :> td.opnum[12])
+		sel = sel :* (inm * inm')
+	}
 	if (sk < 2) {
 		B = ergm_lsp_layermat(G, nl, K, td.opnum[3], dir)
 		sel = sel :* (sk == 0 ? B : 1 :- B)
@@ -18611,11 +18617,11 @@ real scalar ergm_lsp_flatten(class ErgmModel scalar M, real scalar t, class Ergm
 		if (q == 1 & sk >= 2) continue
 		for (m=1; m<q; m++) if (ids[m] > 0 & tabs[m] == tabs[q]) ids[q] = ids[m]
 		if (ids[q] > 0) continue
-		ctxrows = ctxrows \ (rows(ctxrows) + 1, 0, 5, nl, K, tabs[q], 0, 0, dir, 0, 0, 0)
+		ctxrows = ctxrows \ (rows(ctxrows) + 1, 0, 5, nl, K, tabs[q], 0, 0, dir, (cols(td.opnum) >= 12 ? td.opnum[12] : 0), 0, 0)
 		ids[q] = rows(ctxrows)
 	}
 	if (np != M.npar[t] | rows(ctxrows) + 0 > 64) return(0)
-	pk = ids[3] * 64 + td.opnum[7] * 8 + td.opnum[8] * 4 + sk
+	pk = (cols(td.opnum) >= 12 ? td.opnum[12] : 0) * 65536 + ids[3] * 64 + td.opnum[7] * 8 + td.opnum[8] * 4 + sk
 	code = (sk == 3 ? 9102 : (td.opnum[10] ? 9101 : 9100))
 	for (m=1; m<=np; m++) {
 		conrows = conrows \ (pos + m - 1, 0, code, ids[1], ids[2], 0, pk, td.opW[1,m], 1, 0, t, 1, m)

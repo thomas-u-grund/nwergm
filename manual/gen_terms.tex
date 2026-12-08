@@ -218,7 +218,7 @@ ergm term & nwergm syntax and remarks & Types, class & Validation against ergm \
 \normalsize
 
 \section{Operators}\label{sec:terms-ops}
-Operators build a term from other terms or from a derived network; they are written inside \opt{operators()} (Section~\ref{sec:operators}). (14 terms)
+Operators build a term from other terms or from a derived network; they are written inside \opt{operators()} (Section~\ref{sec:operators}). (15 terms)
 
 \footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{1.4cm}>{\raggedright\arraybackslash}p{4.0cm}@{}}
@@ -232,6 +232,7 @@ ergm term & nwergm syntax and remarks & Types, class & Validation against ergm \
 \endhead
 \bottomrule
 \endfoot
+\opt{B} & \opt{nwergm valued net, terms(B)} & --, op. & \\\addlinespace[3pt]
 \opt{Curve} & \opt{operators(Curve(terms, params() map(rep | matrix(name))))}\newline {\itshape partial.} Linear maps only (map(rep) and map(matrix(name)), estimated as the statistics L'g(y)); R map functions, gradient, minpar, maxpar and cov are not available. & u d b, op. & statistics, MPLE (to $10^{-9}$), MCMLE\\\addlinespace[3pt]
 \opt{Exp} & \opt{operators(Exp(terms))} & u d b, op. & statistics, MPLE and MCMLE (several models)\\\addlinespace[3pt]
 \opt{F} & \opt{operators(F(terms, filter()))} & u d b, op. & statistics, MPLE and MCMLE (several models)\\\addlinespace[3pt]
