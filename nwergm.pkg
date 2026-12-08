@@ -35,6 +35,7 @@ f _nwergm_simfree.ado
 f _nwergm_simname.ado
 f _nwergm_statop.ado
 f _nwergm_struct.ado
+f _nwergm_unify.ado
 f nwergm.ado
 f nwergm_version.ado
 f nwergm_estat.ado

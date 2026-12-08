@@ -9,6 +9,51 @@
 {p2colreset}{...}
 
 
+{title:Which syntax do I use?}
+
+{pstd}
+Every term can be written in two places: inside {cmd:structural(}{it:termlist}{cmd:)}, in R's style, or as an option of {cmd:nwergm} with the same name. The two forms give the same fit
+(coefficients, names and output); use one {cmd:structural()} termlist for the whole model, or the options, or both mixed. A term is given once, in one place: giving it twice, or in both places,
+stops with return code 198. The coefficients keep the order in which {cmd:nwergm} builds the model, not the order of the termlist.
+
+{p2colset 5 36 38 2}{...}
+{p2col:{it:term}  ({it:network})}{cmd:structural()} form {hline 1} option form{p_end}
+{p2line}
+{p2col:{cmd:edges}, {cmd:sender}, {cmd:receiver}  (both)}{cmd:edges} {hline 1} {cmd:edges}{p_end}
+{p2col:covariate terms  (both)}{cmd:nodematch(a, diff)} {hline 1} {cmd:nodematch(a, diff)}{p_end}
+{p2col:{cmd:esp}, {cmd:dsp}  (both)}{cmd:esp(d=1 2)} {hline 1} {cmd:esp(1 2)}{p_end}
+{p2col:{cmd:gwesp}, {cmd:gwdsp}, {cmd:gwnsp}  (both)}{cmd:gwesp(decay=.5 fixed)} {hline 1} {cmd:gwesp(.5)}{p_end}
+{p2col:}{cmd:gwesp(decay=.5)}, estimated decay {hline 1} {cmd:gwespfree(.5)}{p_end}
+{p2col:{cmd:density}, {cmd:meandeg}, {cmd:twopath}  (both)}{cmd:twopath} {hline 1} {cmd:twopath}{p_end}
+{p2col:{cmd:isolates}, {cmd:balance}  (both)}{cmd:isolates} {hline 1} {cmd:isolates}{p_end}
+{p2col:{cmd:cycle}  (both)}{cmd:cycle(k=3 4 semi)} {hline 1} {cmd:cycle(3 4, semi)}{p_end}
+{p2col:{cmd:triangle}  (both)}{cmd:triangle(attr=a diff)} {hline 1} {cmd:triangle}, {cmd:triangle(attr=a diff)}{p_end}
+{p2col:{cmd:threetrail}, {cmd:threepath}, {cmd:triadcensus}, {cmd:localtriangle}, {cmd:nsp}  (both)}{cmd:nsp(d=1 2)} {hline 1} {cmd:nsp(d=1 2)}{p_end}
+{p2col:{cmd:isolatededges}, {cmd:degree1.5}, {cmd:degcrossprod}, {cmd:degcor}, {cmd:opentriad}  (undirected)}{cmd:opentriad} {hline 1} {cmd:opentriad}{p_end}
+{p2col:{cmd:concurrent}, {cmd:concurrentties}  (undirected)}{cmd:concurrent(by=a)} {hline 1} {cmd:concurrent}, {cmd:concurrent(by=a)}{p_end}
+{p2col:{cmd:altkstar}, {cmd:tripercent}  (undirected)}{cmd:altkstar(lambda=2 fixed)} {hline 1} same text{p_end}
+{p2col:{cmd:degree}, {cmd:degrange}, {cmd:kstar}  (undirected)}{cmd:degree(d=1 2 by=a)} {hline 1} {cmd:degree(1 2)}, {cmd:degree(d=1 2 by=a)}{p_end}
+{p2col:{cmd:gwdegree}  (undirected)}{cmd:gwdegree(decay=.5 fixed)} {hline 1} {cmd:gwdegree(.5)}, {cmd:gwdegree(decay=.5 fixed attr=a)}{p_end}
+{p2col:{cmd:m2star}, {cmd:odegree1.5}, {cmd:idegree1.5}, {cmd:transitive}, {cmd:intransitive}  (directed)}{cmd:transitive} {hline 1} {cmd:transitive}{p_end}
+{p2col:{cmd:nearsimmelian}, {cmd:simmelian}, {cmd:simmelianties}  (directed)}{cmd:simmelian} {hline 1} {cmd:simmelian}{p_end}
+{p2col:{cmd:asymmetric}, {cmd:ttriple}, {cmd:ctriple}  (directed)}{cmd:ttriple(attr=a diff)} {hline 1} {cmd:ttriple(attr=a diff)}, {cmd:ctriple}{p_end}
+{p2col:{cmd:mutual}  (directed)}{cmd:mutual(same=a diff)} {hline 1} {cmd:mutual}, {cmd:mutual(same=a diff)}, {cmd:mutual(by=a)}{p_end}
+{p2col:{cmd:odegree}, {cmd:idegree}, {cmd:odegrange}, {cmd:idegrange}, {cmd:ostar}, {cmd:istar}  (directed)}{cmd:odegree(d=1 2 by=a)} {hline 1} {cmd:odegree(1 2)}, {cmd:odegree(d=1 2 by=a)}{p_end}
+{p2col:{cmd:transitiveties}, {cmd:cyclicalties}  (directed)}{cmd:transitiveties(attr=a)} {hline 1} {cmd:transitiveties}, {cmd:transitiveties(attr=a)}{p_end}
+{p2col:{cmd:gwodegree}, {cmd:gwidegree}  (directed)}{cmd:gwodegree(decay=.5 fixed)} {hline 1} {cmd:gwodegree(.5)}, {cmd:gwodegree(decay=.5 fixed attr=a)}{p_end}
+{p2line}
+{p2colreset}{...}
+
+{pstd}
+Where the table shows the same text for both forms, the term is written in R's style in both places. The older options {opt degree()}, {opt odegree()}, {opt idegree()}, {opt kstar()},
+{opt ostar()}, {opt istar()}, {opt degrange()}, {opt odegrange()}, {opt idegrange()}, {opt gwdegree()}, {opt gwodegree()}, {opt gwidegree()}, {opt mutual}, {opt triangle}, {opt ctriple},
+{opt concurrent}, {opt transitiveties} and {opt cyclicalties} keep their meaning; they are read as the term of {cmd:structural()} when their arguments are written with {it:name}{cmd:=}{it:value},
+as in
+{cmd:degree(d=1 2 by=sex)}. The option {cmd:degree(1 2)} names its coefficients {cmd:degree_1}, {cmd:degree_2}; the term {cmd:structural(degree(d=1 2))} names them {cmd:degree1}, {cmd:degree2}.
+Inside {cmd:structural()} a geometrically weighted term follows R: without {cmd:fixed} the decay is estimated, so {cmd:gwesp(decay=.5)} is the option {opt gwespfree(.5)}; {cmd:type=} and {cmd:cutoff=}
+set {opt type()} and {opt gwcutoff()}, which hold for the whole model. The covariate terms take the arguments of their option; R's quotes, a leading {cmd:attr=} and {cmd:diff=TRUE} are understood.
+{cmd:nwergm simulate} reads both forms in the same way, for the terms that it has.
+
 {title:Syntax}
 
 {p 8 17 2}
@@ -65,11 +110,13 @@ ties in an undirected one), {cmd:triadcensus}[{cmd:(levels=}{it:numlist or label
 
 {pstd}
 Terms by attribute class. {cmd:transitiveties(attr=}{it:attr}{cmd:)} and {cmd:cyclicalties(attr=}{it:attr}{cmd:)} (directed networks) count the ties with a transitive
-(cyclical) two-path of which all three nodes have the same value of {it:attr} (with {cmd:levels=}{it:values}, the nodes whose value is not listed form one class); without {cmd:attr=} give the options
-{opt transitiveties} and {opt cyclicalties} outside {cmd:structural()}.
+(cyclical) two-path of which all three nodes have the same value of {it:attr} (with {cmd:levels=}{it:values}, the nodes whose value is not listed form one class); without {cmd:attr=} they are the
+options
+{opt transitiveties} and {opt cyclicalties}, which may also be written inside {cmd:structural()}.
 {cmd:gwdegree(decay=}{it:#}{cmd: fixed attr=}{it:attr}{cmd:)} (undirected networks), {cmd:gwodegree(...)} and {cmd:gwidegree(...)} (directed networks) give one
 geometrically weighted degree statistic for each class of {it:attr}, summed over the nodes of the class; the coefficients are named {cmd:gwdeg}{it:decay}{cmd:_}{it:attr}{cmd:_}{it:level}
-(the {cmd:gwodeg} and {cmd:gwideg} prefixes for out- and in-degrees). Without {cmd:attr=} use the options {opt gwdegree()}, {opt gwodegree()} and {opt gwidegree()} of {help nwergm}.
+(the {cmd:gwodeg} and {cmd:gwideg} prefixes for out- and in-degrees). Without {cmd:attr=} they are the options {opt gwdegree()}, {opt gwodegree()} and {opt gwidegree()} of {help nwergm}, which
+may also be written inside {cmd:structural()}.
 Terms that give one statistic for each class of an attribute ({cmd:mutual(by=)}, {cmd:mutual(same= diff)}, {cmd:triangle(attr= diff)}, {cmd:ttriple(attr= diff)}, {cmd:ctriple(attr= diff)},
 {cmd:asymmetric(attr= diff)}, {cmd:gwdegree(attr=)}) take {cmd:levels=}{it:values} to keep the classes with these values, or {cmd:keep=}{it:positions} to keep classes by their position in the sorted
 values.
@@ -85,8 +132,9 @@ with starting values given by {cmd:init(}{it:edges weight lambda}{cmd:)}, as R n
 to fit this term, and has the coefficients {cmd:altkstar} and {cmd:altkstar_lambda}; {cmd:altkstar(lambda=}{it:#} {cmd:fixed)} is the fixed form.
 
 {pstd}
-The terms that are options of {cmd:nwergm} itself ({opt gwesp()}, {opt gwdsp()}, {opt esp()}, {opt nodematch()}, {opt nodecov()}, {opt edgecov()} and the other options listed in {helpb nwergm}) are
-given as options, not inside {cmd:structural()}: {cmd:nwergm mynet, edges gwesp(.5) structural(twopath)}. Inside {cmd:structural()} they stop with a message saying so.
+The terms that are options of {cmd:nwergm} itself ({opt gwesp()}, {opt gwdsp()}, {opt esp()}, {opt nodematch()}, {opt nodecov()}, {opt edgecov()} and the other options listed in {helpb nwergm})
+can be given inside
+{cmd:structural()} as well (see the table at the top): {cmd:nwergm mynet, structural(edges gwesp(decay=.5 fixed) twopath)} is {cmd:nwergm mynet, edges gwesp(.5) twopath}.
 
 {pstd}
 {cmd:structural()} needs the native plugin that ships with the package; there is no slower fallback. The {cmd:levels=} argument of the attribute terms is not available (all levels of the attribute are

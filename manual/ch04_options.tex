@@ -128,7 +128,8 @@ Option & Description (R term)\\
 \toprule
 Option & Description\\
 \midrule\endhead
-\opt{structural(termlist)} & Further structural terms written like R's terms, with R's argument names (\opt{twopath}, \opt{transitive}, \opt{cycle(k=3 4)}, \opt{altkstar(lambda=0.8 fixed)}, \opt{degree(d=1 2 by=sex)}, \opt{triangle(attr=sex diff)}, \ldots). Section~\ref{sec:structural}.\\
+\opt{structural(termlist)} & Further structural terms written like R's terms, with R's argument names (\opt{twopath}, \opt{transitive}, \opt{cycle(k=3 4)}, \opt{altkstar(lambda=0.8 fixed)}, \opt{degree(d=1 2 by=sex)}, \opt{triangle(attr=sex diff)}, \ldots). It also takes the terms that are options of their own (\opt{edges}, \opt{nodematch()}, \opt{gwesp()}, \ldots), so that one termlist can hold the whole model. Section~\ref{sec:structural}.\\
+\opt{twopath}, \opt{isolates}, \opt{cycle(3 4)}, \opt{opentriad}, \ldots & Every structural term of \opt{structural()} can be given as an option of the same name, with the same arguments and the same fit; a term is given in one of the two places only. Table~\ref{tab:syntax}.\\
 \opt{operators(oplist)} & Operator terms of R: \texttt{Sum}, \texttt{Prod}, \texttt{S}, \texttt{F}, \texttt{NodematchFilter}, \texttt{Symmetrize}, \texttt{Project}, \texttt{I}, \texttt{For}, \texttt{Label}, \texttt{Log}, \texttt{Exp}, \texttt{Offset}, \texttt{Curve}. Section~\ref{sec:operators}.\\
 \opt{coeflabel(old new \ldots)} & Renames coefficients (R's \texttt{Label()}).\\
 \opt{logstat(names)}, \opt{expstat(names)} & Replaces the statistic of each named coefficient by its natural logarithm (suboption \opt{log0(\#)} for the value of $\log 0$, default $-1/\sqrt{\epsilon}$) or by its exponential (R's \texttt{Log()}, \texttt{Exp()} applied to one term of the model). Cannot be combined with \opt{fixdensity} or a curved term.\\

@@ -100,7 +100,9 @@ tt_lev "transitiveties(attr=g levels=1)" 15
 tt_lev "transitiveties(attr=g levels=1 2)" 5
 tt_lev "transitiveties(attr=g levels=3)" 30
 tt_lev "cyclicalties(attr=g levels=2)" 22
-* without attr= the term belongs to the options of nwergm
-capture nwergm y, edges structural(transitiveties)
-assert _rc == 198
+* without attr= the term is the option of nwergm of the same name, also when written inside structural() (1.19.0)
+quietly nwergm y, edges transitiveties method(mple)
+matrix __bo = e(b)
+quietly nwergm y, edges structural(transitiveties) method(mple)
+assert mreldif(__bo, e(b)) < 1e-12
 di "test_nwergm_tiesattr PASSED"

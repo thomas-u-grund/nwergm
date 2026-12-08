@@ -96,8 +96,11 @@ mata: st_numscalar("md", tt_brute())
 di "undirected brute-force max difference: " scalar(md)
 assert scalar(md) >= 0 & scalar(md) < 1e-9
 nwset, mat(MU) undirected name(y) nooutput
-capture nwergm y, edges structural(gwdegree(0.5))
-assert _rc == 198
+* without attr= gwdegree is the option of nwergm of the same name, also when written inside structural() (1.19.0)
+quietly nwergm y, edges gwdegree(0.5) method(mple)
+matrix __bo = e(b)
+quietly nwergm y, edges structural(gwdegree(decay=0.5 fixed)) method(mple)
+assert mreldif(__bo, e(b)) < 1e-12
 
 * mutual(by=, same= diff) with levels= and keep= (R: mutual.by.g.1/.3 = 12 7; keep = positions 2 3 -> 9 7; same diff levels 2 3 -> 1 1; keep 1 3 -> 2 1)
 capture program drop mk_chk

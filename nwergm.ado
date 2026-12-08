@@ -16,6 +16,13 @@ program nwergm
 		_nwergm_run `0'
 		exit
 	}
+	* One syntax for the whole model (1.19.0): structural(termlist) also holds the terms that are options of nwergm
+	* (edges, gwesp(), nodematch(), ...), and the structural terms (twopath, cycle(), ...) may be given as options. The
+	* command text is rewritten here, before anything else reads it (_nwergm_unify), so that both forms are one code path.
+	if strpos(`"`0'"', ",") {
+		_nwergm_unify `0'
+		local 0 `"`r(cmd)'"'
+	}
 	* String node attributes (1.5.11). A string variable named, with its full name, in a
 	* categorical term (nodematch(), nodefactor(), nodemix() and their relatives) is
 	* replaced for the duration of the call by a numeric variable of the same name that

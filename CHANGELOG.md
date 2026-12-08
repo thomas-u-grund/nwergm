@@ -3,6 +3,26 @@
 All notable changes to nwergm are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- One syntax for the whole model. Every term can be written in either of two places and gives the same fit (same coefficients, coefficient names and output):
+  - `structural(termlist)` also takes the terms that were options only: `edges`, `sender`, `receiver`, `transitiveties`, `cyclicalties`, the covariate terms (`nodematch()`, `nodematchdiff()`,
+    `nodecov()`, `nodeicov()`, `nodeocov()`, `nodefactor()`, `nodeifactor()`, `nodeofactor()`, `nodemix()`, `mm()`, `absdist()` (R's `absdiff`), `absdiffcat()`, `diff()`, `smalldiff()`,
+    `sociality()`, `attrcov()`, `edgecov()`, `dyadcov()`, `hamming()`, `hamweight()`, `nodecovrange()`, `nodefactordistinct()` and their relatives), `esp()`, `dsp()`, and the geometrically weighted terms
+    `gwesp()`, `gwdsp()`, `gwnsp()`, `gwdegree()`, `gwodegree()`, `gwidegree()`. As in R, such a term without `fixed` has an estimated decay: `structural(gwesp(decay=.5 fixed))` is `gwesp(.5)`,
+    `structural(gwesp(decay=.5))` is `gwespfree(.5)`; `type=` and `cutoff=` set `type()` and `gwcutoff()`. A whole model can be written as one termlist, `structural(edges nodematch(sex) gwesp(decay=.5 fixed) twopath)`.
+  - Every structural term can be given as an option of the same name, with the same arguments: `twopath`, `isolates`, `density`, `meandeg`, `balance`, `cycle(3 4, semi)`, `opentriad`, `isolatededges`,
+    `degcrossprod`, `degcor`, `degree1.5`, `odegree1.5`, `idegree1.5`, `concurrentties`, `altkstar(lambda=2 fixed)`, `tripercent`, `m2star`, `transitive`, `intransitive`, `nearsimmelian`, `simmelian`,
+    `simmelianties`, `asymmetric`, `ttriple`, `threetrail`, `threepath`, `triadcensus`, `localtriangle(x=)`, `nsp(d=)`. The options that exist already with another argument style (`degree()`,
+    `odegree()`, `idegree()`, `kstar()`, `ostar()`, `istar()`, `degrange()`, `odegrange()`, `idegrange()`, `gwdegree()`, `gwodegree()`, `gwidegree()`, `mutual`, `triangle`, `ctriple`, `concurrent`,
+    `transitiveties`, `cyclicalties`) keep their meaning and are read as the structural term when their arguments are written in R's style with `name=value`, for example `degree(d=1 2 by=sex)`,
+    `triangle(attr=sex diff)`, `mutual(same=sex)`.
+  - Both forms can be mixed in one call. A term given twice, or in both places, stops with r(198). `nwergm simulate` reads both forms for the terms it has.
+  - Help `nwergm_structural` starts with a table "Which syntax do I use?" that shows every term in both forms; the manual and the website have the same table.
+- Before, a term of the options inside `structural()` stopped with a message saying it is an option (`structural(gwesp(.5))`, `structural(twopath nodematch(office))`, `structural(transitiveties)`,
+  `structural(gwdegree(.5))`); these calls now run. No call that worked before changes its result.
+
 ## [1.18.3] - 2026-12-08
 
 ### Fixed

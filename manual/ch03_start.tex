@@ -12,7 +12,7 @@ This chapter takes you from data to a first fitted model, shows how to read the 
 
 \paragraph{Dyadic covariates.} A dyadic covariate is another network in memory, or an $n\times n$ Stata matrix, named in \opt{edgecov()}, \opt{dyadcov()} or \opt{hamming()}. It must have the same number of nodes. On a two-mode model the covariate network can itself be two-mode: only the cells between the two modes are read (the cells between nodes of the same mode are missing by construction and are not a problem).
 
-\paragraph{The term \texttt{edges}.} Every model includes the term \opt{edges} (the density; the intercept). It is required, except that \opt{structural(density)} or \opt{structural(meandeg)}, which are collinear with it, can stand in for it.
+\paragraph{The term \texttt{edges}.} Every model includes the term \opt{edges} (the density; the intercept). It is required, except that \opt{structural(density)} or \opt{structural(meandeg)}, which are collinear with it, can stand in for it. \opt{edges} may also be written inside \opt{structural()}, \texttt{structural(edges nodematch(sex))}: the terms of a model can be given as options or as one R-style termlist (Section~\ref{sec:structural}).
 
 \subsection*{The Florentine families}
 

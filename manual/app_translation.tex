@@ -16,6 +16,8 @@ R (\texttt{ergm}, \texttt{statnet}) & \texttt{nwergm}\\
 \texttt{gwesp(0.5, fixed=TRUE)}, \texttt{gwesp(0.5, fixed=FALSE)} & \texttt{gwesp(0.5)}, \texttt{gwespfree(0.5)}\\
 \texttt{gwesp(0.5, fixed=TRUE, type="ITP")} & \texttt{gwesp(0.5) type(ITP)} (applies to every shared-partner term of the model)\\
 \texttt{twopath}, \texttt{cycle(3:4)}, \texttt{altkstar(0.8, fixed=TRUE)} & \texttt{structural(twopath cycle(k=3 4) altkstar(lambda=0.8 fixed))}\\
+\texttt{twopath}, \texttt{cycle(3:4)}, \texttt{altkstar(0.8, fixed=TRUE)} & also \texttt{twopath cycle(3 4)} as options (\texttt{altkstar(lambda=0.8 fixed)} in the same text)\\
+\texttt{edges + nodematch("sex") + gwesp(0.5, fixed=TRUE)} & \texttt{structural(edges nodematch(sex) gwesp(decay=0.5 fixed))}, the same model as \texttt{edges nodematch(sex) gwesp(0.5)}\\
 \texttt{Symmetrize(\textasciitilde triangle, rule="strong")} & \texttt{operators(Symmetrize(triangle, rule(strong)))}\\
 \texttt{Sum(\textasciitilde edges | \textasciitilde triangle, label="a")} & \texttt{operators(Sum(edges | triangle, label(a)))}\\
 \texttt{offset(edges)} with \texttt{offset.coef} & \texttt{offset(edges \#)}\\

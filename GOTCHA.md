@@ -376,3 +376,12 @@ Two Stata Journal articles under review ship replication packs that call `estat 
 `generate()` name was simulated as a directed network (undirected models: about half the edges, asymmetric matrices). Nothing failed and the first call was correct, which is why the simulate tests
 (all calls with new names, or reuse only in directed models or with `output(stats)`) did not see it. Call such helpers only from a program of their own (`_nwergm_simexists`), which discards the locals,
 and test repeated calls with the same `generate()` name for an undirected model, comparing the draws of the second call with those of the first.
+
+## One syntax: options and structural() are rewritten into each other in `_nwergm_unify` (1.19.0)
+
+`nwergm` rewrites the command text before anything reads it (hook at the top of `nwergm.ado`, helper `_nwergm_unify.ado`): option terms inside `structural()` become options, structural terms given as options
+move into `structural()`. There is one code path, so the two forms give the same fit by construction. Traps: (1) the old options that exist with another argument style (`degree(1 2)`, `kstar()`, `mutual`,
+`triangle`, ...) are NOT rerouted when written the old way, only when their arguments contain `name=value`; the option `degree(1 2)` names coefficients `degree_1`, the structural term `degree1` (unchanged since before);
+a bare `mutual` inside `structural()` stays the structural term (coefficient order and the log-likelihood differ from the option: the option allows the exact log-likelihood). (2) Inside `structural()` a `gw*` term without
+`fixed` is the curved term (R); the options `gwesp(.5)` are fixed. (3) The scanner reads only plain option text (names, parentheses, blanks); anything else (a top-level quote or symbol) leaves the call untouched and the old
+messages appear. (4) Subcommands `ego`, `temporal`, `stergm`, `valued`, `multi`, `ergmito` are not rewritten.
