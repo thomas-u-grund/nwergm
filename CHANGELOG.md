@@ -5,6 +5,10 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.20.0] - 2026-12-08
+
+**Summary.** Plain options are the way to write a model: every term works as an option in `nwergm` and in its subcommands, and the dialogs take any term. Bare `structural(mutual)` now equals the option `mutual`.
+
 ### Results that change (read before you re-run old analyses)
 - `structural(mutual)` is now the option `mutual` (the bare term only): same coefficient order, names and, for a directed model whose only dyad-dependent term is `mutual`, the exact log-likelihood.
   Before, it was the structural term: the `mutual` coefficient came after the option terms, the log-likelihood was a bridge-sampling estimate, and Monte Carlo numbers differed slightly. With
@@ -16,6 +20,7 @@ project uses [Semantic Versioning](https://semver.org/).
   with r(198). `nwergm ergmito` evaluates only the terms its exact enumeration supports; `nwergm ego` has its own terms (`edges`, `concurrent`, `nodefactor()`, `nodematch()`, `nodematchdiff()`, `nodecov()`, `absdist()`),
   also accepted inside `structural()`; `nwergm valued` has its own `terms()`.
 - Help `nwergm_structural` shows one table of terms and their option form; the subcommand help files and the manual say that the terms are options.
+- Dialogs: the field "Further terms (R ergm syntax)" (Operators tab of the nwergm dialog, Simulate tab of the nwergm simulate dialog) adds any term typed in R's syntax as plain options; the tick boxes for structural terms (twopath, cycle, kstar, degree with by=, ...) are removed, those terms are typed in this field.
 
 ## [1.19.0] - 2026-12-08
 

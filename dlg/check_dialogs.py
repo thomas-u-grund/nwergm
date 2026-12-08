@@ -503,6 +503,7 @@ def coverage():
     covered = set()
     for e in S.ENTRIES:
         covered.update(e["ergm"])
+    covered.update(S.TYPED_TERMS)   # typed in the field "Further terms"
     for t in impl:
         if t not in covered:
             fail("coverage: implemented ergm term %s is not selectable in the dialog" % t)
