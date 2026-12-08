@@ -5,6 +5,10 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.19.0] - 2026-12-08
+
+**Summary.** One syntax for the whole model: `structural()` takes the terms that were options, and every structural term is also an option. Existing calls give the same results.
+
 ### Added
 - One syntax for the whole model. Every term can be written in either of two places and gives the same fit (same coefficients, coefficient names and output):
   - `structural(termlist)` also takes the terms that were options only: `edges`, `sender`, `receiver`, `transitiveties`, `cyclicalties`, the covariate terms (`nodematch()`, `nodematchdiff()`,

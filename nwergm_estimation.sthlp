@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.18.3  08dec2026 author: Thomas Grund}{...}
+{* *! version 1.19.0  08dec2026 author: Thomas Grund}{...}
 {vieweralsosee "nwergm" "help nwergm"}{...}
 {vieweralsosee "nwergm postestimation" "help nwergm_estat"}{...}
 
@@ -177,4 +177,4 @@ See {help nwergm##plugin:compiled plugin and Mata library}, {help nwergm##manual
 {help nwergm}
 
 {hline}
-{pstd}{it:nwergm version 1.18.3, 8 December 2026}{p_end}{* nwversion}
+{pstd}{it:nwergm version 1.19.0, 8 December 2026}{p_end}{* nwversion}

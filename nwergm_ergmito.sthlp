@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.18.3  08dec2026 author: Thomas Grund}{...}
+{* *! version 1.19.0  08dec2026 author: Thomas Grund}{...}
 {vieweralsosee "nwergm" "help nwergm"}{...}
 {vieweralsosee "nwergm temporal" "help nwergm_temporal"}{...}
 
@@ -36,4 +36,4 @@ the sampler can be used, including dyad-dependent terms; no MCMC is involved.
 {phang2}{cmd:. nwergm ergmito net1 net2 net3 net4, edges mutual}{p_end}
 
 {hline}
-{pstd}{it:nwergm version 1.18.3, 8 December 2026}{p_end}{* nwversion}
+{pstd}{it:nwergm version 1.19.0, 8 December 2026}{p_end}{* nwversion}
