@@ -13,6 +13,10 @@ program nwergm
 	* called ego still works: the subcommand is taken only when an option of the ego fit is given
 	gettoken __ego_t0 : 0, parse(" ,")
 	if `"`__ego_t0'"' == "ego" & regexm(`"`0'"', "(egoid|alters|egodegree)[ ]*\(") {
+		if strpos(`"`0'"', ",") {
+			_nwergm_unify `0'
+			local 0 `"`r(cmd)'"'
+		}
 		_nwergm_run `0'
 		exit
 	}

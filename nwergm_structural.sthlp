@@ -37,7 +37,8 @@ stops with return code 198. The coefficients keep the order in which {cmd:nwergm
 {p2col:{cmd:m2star}, {cmd:odegree1.5}, {cmd:idegree1.5}, {cmd:transitive}, {cmd:intransitive}  (directed)}{cmd:transitive} {hline 1} {cmd:transitive}{p_end}
 {p2col:{cmd:nearsimmelian}, {cmd:simmelian}, {cmd:simmelianties}  (directed)}{cmd:simmelian} {hline 1} {cmd:simmelian}{p_end}
 {p2col:{cmd:asymmetric}, {cmd:ttriple}, {cmd:ctriple}  (directed)}{cmd:ttriple(attr=a diff)} {hline 1} {cmd:ttriple(attr=a diff)}, {cmd:ctriple}{p_end}
-{p2col:{cmd:mutual}  (directed)}{cmd:mutual(same=a diff)} {hline 1} {cmd:mutual}, {cmd:mutual(same=a diff)}, {cmd:mutual(by=a)}{p_end}
+{p2col:{cmd:mutual}  (directed)}{cmd:mutual} {hline 1} {cmd:mutual}{p_end}
+{p2col:}{cmd:mutual(same=a diff)}, {cmd:mutual(by=a)} {hline 1} same text{p_end}
 {p2col:{cmd:odegree}, {cmd:idegree}, {cmd:odegrange}, {cmd:idegrange}, {cmd:ostar}, {cmd:istar}  (directed)}{cmd:odegree(d=1 2 by=a)} {hline 1} {cmd:odegree(1 2)}, {cmd:odegree(d=1 2 by=a)}{p_end}
 {p2col:{cmd:transitiveties}, {cmd:cyclicalties}  (directed)}{cmd:transitiveties(attr=a)} {hline 1} {cmd:transitiveties}, {cmd:transitiveties(attr=a)}{p_end}
 {p2col:{cmd:gwodegree}, {cmd:gwidegree}  (directed)}{cmd:gwodegree(decay=.5 fixed)} {hline 1} {cmd:gwodegree(.5)}, {cmd:gwodegree(decay=.5 fixed attr=a)}{p_end}
@@ -53,6 +54,20 @@ as in
 Inside {cmd:structural()} a geometrically weighted term follows R: without {cmd:fixed} the decay is estimated, so {cmd:gwesp(decay=.5)} is the option {opt gwespfree(.5)}; {cmd:type=} and {cmd:cutoff=}
 set {opt type()} and {opt gwcutoff()}, which hold for the whole model. The covariate terms take the arguments of their option; R's quotes, a leading {cmd:attr=} and {cmd:diff=TRUE} are understood.
 {cmd:nwergm simulate} reads both forms in the same way, for the terms that it has.
+
+{pstd}
+The bare term {cmd:mutual} is the option {opt mutual} in both places: {cmd:structural(mutual)} and {cmd:mutual} give the same fit, with the same
+coefficient order, names and, for a directed model whose
+only dyad-dependent term is {cmd:mutual}, the exact log-likelihood. {cmd:mutual(same=a)} and {cmd:mutual(by=a)} are other statistics and stay structural terms.
+
+{pstd}
+{bf:The subcommands.} The same rule holds for {cmd:nwergm temporal}, {cmd:nwergm ergmito} and {cmd:nwergm multi} (terms written as options or inside {cmd:structural()}), for the term lists
+{opt nterms()} and {opt lterms()} of {cmd:nwergm multi} (inside {cmd:L()}) and for {opt cross()} and {opt change()} of {cmd:nwergm stergm}, where
+{cmd:structural()} holds the option terms and a structural term
+written as a word goes into {cmd:structural()} (each option term is a word of its own in these lists); {opt form()}, {opt persist()} and {opt diss()} of {cmd:nwergm stergm} read both forms. In
+{cmd:nwergm ego}, {cmd:structural()} takes {cmd:edges}, {cmd:concurrent}, {cmd:nodefactor()}, {cmd:nodematch()}, {cmd:nodematchdiff()},
+{cmd:nodecov()} and {cmd:absdist()}; the ego fit has no other terms.
+{cmd:nwergm valued} has its own terms in {opt terms()} and no {cmd:structural()}. A term inside a list of words is given once per list; a term given twice stops with return code 198.
 
 {title:Syntax}
 

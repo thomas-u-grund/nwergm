@@ -19,6 +19,8 @@
 {cmd:offset()}, {cmd:init()} and {cmd:constraints()} are not allowed.
 A {cmd:@} in a covariate option stands for the position of the network in the list.
 
+{pstd}The terms may be written as options or inside {opt structural()} (one syntax, see {helpb nwergm_structural}); a term is given once.{p_end}
+
 {title:Description}
 
 {pstd}
