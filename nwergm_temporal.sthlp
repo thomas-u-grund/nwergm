@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.18.2  08dec2026 author: Thomas Grund}{...}
+{* *! version 1.18.3  08dec2026 author: Thomas Grund}{...}
 {vieweralsosee "nwergm" "help nwergm"}{...}
 {vieweralsosee "nwergm estimation" "help nwergm_estimation"}{...}
 
@@ -120,7 +120,8 @@ shows the results again; {cmd:estat} and {cmd:predict} are not available.
 {title:References}
 
 {phang}
-Leifeld, P., S. J. Cranmer and B. A. Desmarais. 2018. Temporal exponential random graph models with btergm: estimation and bootstrap confidence intervals. {it:Journal of Statistical Software} 83(6): 1-36.{p_end}
+Leifeld, P., S. J. Cranmer and B. A. Desmarais. 2018. Temporal exponential random graph models with btergm: estimation and bootstrap confidence intervals. {it:Journal of Statistical Software}
+83(6): 1-36.{p_end}
 {phang}
 Desmarais, B. A. and S. J. Cranmer. 2012. Statistical mechanics of networks: estimation and uncertainty. {it:Physica A} 391: 1865-1876.{p_end}
 
@@ -130,4 +131,4 @@ Desmarais, B. A. and S. J. Cranmer. 2012. Statistical mechanics of networks: est
 {psee}{help nwergm}, {help nwergm_estimation}, {help nwergm_estat}{p_end}
 
 {hline}
-{pstd}{it:nwergm version 1.18.2, 8 December 2026}{p_end}{* nwversion}
+{pstd}{it:nwergm version 1.18.3, 8 December 2026}{p_end}{* nwversion}

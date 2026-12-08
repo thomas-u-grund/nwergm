@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.18.2  08dec2026 author: Thomas Grund}{...}
+{* *! version 1.18.3  08dec2026 author: Thomas Grund}{...}
 {vieweralsosee "nwergm" "help nwergm"}{...}
 {vieweralsosee "nwergm estimation" "help nwergm_estimation"}{...}
 {vieweralsosee "nwergm postestimation" "help nwergm_estat"}{...}
@@ -76,11 +76,14 @@ the posterior covariance matrix. The draws are kept in a frame.
 {title:Postestimation}
 
 {phang}
-{cmd:estat posterior} [{cmd:,} {opt saving(filename)} {opt replace} {opt plot(trace|density|both)} {opt name(string)} {opt gsav:ing(filename)} {opt exp:ort(filename [, options])} {it:graph_options} {opt pars(namelist)} {opt level(#)} {opt notable}]
-summarises the draws, saves them to a Stata data set and draws trace and density plots. {opt saving()} is the file of the draws; {opt gsaving()} saves the graph as a {cmd:.gph} file, {opt export()} exports it with {help graph export}, and graph options go to {help graph combine} (they need {opt plot()}).
+{cmd:estat posterior} [{cmd:,} {opt saving(filename)} {opt replace} {opt plot(trace|density|both)} {opt name(string)} {opt gsav:ing(filename)} {opt exp:ort(filename [, options])} {it:graph_options}
+{opt pars(namelist)} {opt level(#)} {opt notable}]
+summarises the draws, saves them to a Stata data set and draws trace and density plots. {opt saving()} is the file of the draws; {opt gsaving()} saves the graph as a {cmd:.gph} file, {opt export()}
+exports it with {help graph export}, and graph options go to {help graph combine} (they need {opt plot()}).
 
 {phang}
-{cmd:estat mcmcdiag} [{cmd:,} {opt plot} {opt name(string)} {opt sav:ing(filename)} {opt exp:ort(filename [, options])} {it:graph_options}] shows ESS, Monte Carlo standard error, R-hat with its upper limit, the Geweke z-score, the lag-1
+{cmd:estat mcmcdiag} [{cmd:,} {opt plot} {opt name(string)} {opt sav:ing(filename)} {opt exp:ort(filename [, options])} {it:graph_options}] shows ESS, Monte Carlo standard error, R-hat with its upper
+limit, the Geweke z-score, the lag-1
 autocorrelation and the acceptance rate of every chain.
 
 {phang}
@@ -145,4 +148,4 @@ See {help nwergm##plugin:compiled plugin and Mata library}, {help nwergm##manual
 {help nwergm}
 
 {hline}
-{pstd}{it:nwergm version 1.18.2, 8 December 2026}{p_end}{* nwversion}
+{pstd}{it:nwergm version 1.18.3, 8 December 2026}{p_end}{* nwversion}

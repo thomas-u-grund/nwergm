@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.18.2  08dec2026 author: Thomas Grund}{...}
+{* *! version 1.18.3  08dec2026 author: Thomas Grund}{...}
 {vieweralsosee "nwergm" "help nwergm"}{...}
 {vieweralsosee "nwergm temporal" "help nwergm_temporal"}{...}
 
@@ -22,7 +22,8 @@ A {cmd:@} in a covariate option stands for the position of the network in the li
 {title:Description}
 
 {pstd}
-The likelihood of a sample of small networks is evaluated exactly: the statistics of all graphs of the same size are enumerated (at most 22 dyads, for example 7 undirected or 4 directed nodes), and the log-likelihood is
+The likelihood of a sample of small networks is evaluated exactly: the statistics of all graphs of the same size are enumerated (at most 22 dyads, for example 7 undirected or 4 directed nodes), and
+the log-likelihood is
 {it:sum_i theta*s(y_i) - log sum_y exp(theta*s(y))}, maximised by Newton's method. Standard errors come from the inverse of the exact information matrix. Any term of {cmd:nwergm} that does not need
 the sampler can be used, including dyad-dependent terms; no MCMC is involved.
 
@@ -35,4 +36,4 @@ the sampler can be used, including dyad-dependent terms; no MCMC is involved.
 {phang2}{cmd:. nwergm ergmito net1 net2 net3 net4, edges mutual}{p_end}
 
 {hline}
-{pstd}{it:nwergm version 1.18.2, 8 December 2026}{p_end}{* nwversion}
+{pstd}{it:nwergm version 1.18.3, 8 December 2026}{p_end}{* nwversion}

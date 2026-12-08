@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.18.2  08dec2026 author: Thomas Grund}{...}
+{* *! version 1.18.3  08dec2026 author: Thomas Grund}{...}
 {marker topic}
 {helpb nwtopical##analysis_statmodels:[NW-2.6.6] Statistical Estimation of Networks}
 
@@ -63,7 +63,9 @@ diagnostic reports are described in {help nwergm_estimation}.{p_end}
 {marker covariate_effects}{...}
 {syntab:Node and dyadic covariate effects}
 {synopt:{opt mutual}}Reciprocated-tie count; directed networks only{p_end}
-{synopt:{opth nodematch(varlist)}}Pooled homophily on each listed categorical node attribute (exact match, one coefficient per variable). The categorical terms ({opt nodematch()}, {opt nodefactor()}, {opt nodemix()} and their relatives) also take a string variable, given by its full name: its levels are the strings in sorted order, as after {cmd:encode}; the other attribute terms need {it:numeric} variables. The attribute options take a {it:varlist} (ranges such as {cmd:x1-x3} and wildcards such as {cmd:x*}
+{synopt:{opth nodematch(varlist)}}Pooled homophily on each listed categorical node attribute (exact match, one coefficient per variable). The categorical terms ({opt nodematch()}, {opt nodefactor()},
+{opt nodemix()} and their relatives) also take a string variable, given by its full name: its levels are the strings in sorted order, as after {cmd:encode}; the other attribute terms need {it:numeric}
+variables. The attribute options take a {it:varlist} (ranges such as {cmd:x1-x3} and wildcards such as {cmd:x*}
 follow Stata's varlist rules); a token that is not a varlist is read as an expression (e.g. {cmd:nodecov(x^2)}){p_end}
 {synopt:{opth nodematchdiff(varlist)}}Differential homophily: one coefficient PER DISTINCT LEVEL of each listed attribute, rather than pooled across levels{p_end}
 {synopt:{opth nodecov(varlist)}}Continuous node covariate main effect (sum over tie endpoints){p_end}
@@ -123,7 +125,8 @@ default OTP - all five of OTP/ITP/OSP/ISP/RTP supported). The argument is only a
 value. Both {bf:method(mple)} and {bf:method(mcmle)} are supported (default {bf:mcmle}) - reports {bf:gwdegree_weight}/{bf:gwdegree_decay} in place of a single {opt gwdegree()} coefficient. Cannot be
 combined with {opt gwdegree()}, {opt degree()}, or another curved term{p_end}
 {synopt:{opt gwdspfree(real)}}Geometrically weighted dyadwise shared partners with an ESTIMATED (curved) decay parameter; undirected (UTP) or directed (see {opt type()}); the argument is only a
-starting value for decay, not a fixed value. Both {bf:method(mple)} and {bf:method(mcmle)} are supported (default {bf:mcmle}) - reports {bf:gwdsp_weight}/{bf:gwdsp_decay} in place of a single {opt gwdsp()} coefficient. Cannot be
+starting value for decay, not a fixed value. Both {bf:method(mple)} and {bf:method(mcmle)} are supported (default {bf:mcmle}) - reports {bf:gwdsp_weight}/{bf:gwdsp_decay} in place of a single
+{opt gwdsp()} coefficient. Cannot be
 combined with {opt gwdsp()}, {opt dsp()}, or another curved term{p_end}
 {synopt:{opt gwodegreefree(real)}}Geometrically weighted out-degree with an ESTIMATED (curved) decay parameter, directed networks only; the argument is only a starting value for decay, not a fixed
 value. Both {bf:method(mple)} and {bf:method(mcmle)} are supported (default {bf:mcmle}) - reports {bf:gwodegree_weight}/{bf:gwodegree_decay} in place of a single {opt gwodegree()} coefficient. Cannot
@@ -132,7 +135,8 @@ be combined with {opt gwodegree()}, {opt odegree()}, or another curved term{p_en
 value. Both {bf:method(mple)} and {bf:method(mcmle)} are supported (default {bf:mcmle}) - reports {bf:gwidegree_weight}/{bf:gwidegree_decay} in place of a single {opt gwidegree()} coefficient. Cannot
 be combined with {opt gwidegree()}, {opt idegree()}, or another curved term{p_end}
 {synopt:{opt gwnspfree(real)}}Geometrically weighted nonedgewise shared partners with an ESTIMATED (curved) decay parameter; undirected (UTP) or directed (see {opt type()}); the argument is only a
-starting value for decay, not a fixed value. Both {bf:method(mple)} and {bf:method(mcmle)} are supported (default {bf:mcmle}) - reports {bf:gwnsp_weight}/{bf:gwnsp_decay} in place of a single {opt gwnsp()} coefficient. Cannot
+starting value for decay, not a fixed value. Both {bf:method(mple)} and {bf:method(mcmle)} are supported (default {bf:mcmle}) - reports {bf:gwnsp_weight}/{bf:gwnsp_decay} in place of a single
+{opt gwnsp()} coefficient. Cannot
 be combined with {opt gwnsp()} or another curved term{p_end}
 {synopt:{opt gwdsp(real)}}Geometrically weighted dyadwise shared partners, fixed decay; undirected (UTP) or directed (see {opt type()}){p_end}
 {synopt:{opt gwdegree(real)}}Geometrically weighted degree, fixed decay{p_end}
@@ -179,7 +183,11 @@ directed (see {opt type()}). An EXHAUSTIVE d-range (covering every shared-partne
 value{p_end}
 {synopt:{opt type(OTP|ITP|OSP|ISP|RTP)}}Shared-partner definition used by every {opt gwesp()}/{opt gwdsp()}/{opt gwnsp()}/{opt esp()}/{opt dsp()}/{opt gwespfree()}/{opt gwdspfree()}/{opt gwnspfree()}
 term in the model, on a DIRECTED network only (default {bf:OTP}; ignored with a note when {bf:netname} is undirected - see the {bf:Remarks} section below for the five definitions){p_end}
-{synopt:{opt gwcutoff(#)}}Cutoff of the curved terms with an estimated decay ({opt gwespfree()}, {opt gwdspfree()}, {opt gwnspfree()}, {opt gwdegreefree()}, {opt gwodegreefree()}, {opt gwidegreefree()}, {opt bgwdegreefree1()}, {opt bgwdegreefree2()}, {opt bgwdspfree1()}, {opt bgwdspfree2()}); an integer of 1 or more, default 30 (R: the term argument {cmd:cutoff}). In a fit that simulates networks the curved block has min(#, nodes - 2) counts (nodes - 1 for a degree term): the numbers of dyads with 1, 2, ... shared partners (nodes of degree 1, 2, ...). As in R, the fit stops with return code 498 when the observed or a simulated network has a count above the cutoff (a dyad with more shared partners, a node of higher degree); raise {opt gwcutoff()} then. A value of the number of nodes or more uses every count that can occur. The pseudolikelihood ignores it{p_end}
+{synopt:{opt gwcutoff(#)}}Cutoff of the curved terms with an estimated decay ({opt gwespfree()}, {opt gwdspfree()}, {opt gwnspfree()}, {opt gwdegreefree()}, {opt gwodegreefree()},
+{opt gwidegreefree()}, {opt bgwdegreefree1()}, {opt bgwdegreefree2()}, {opt bgwdspfree1()}, {opt bgwdspfree2()}); an integer of 1 or more, default 30 (R: the term argument {cmd:cutoff}). In a fit that
+simulates networks the curved block has min(#, nodes - 2) counts (nodes - 1 for a degree term): the numbers of dyads with 1, 2, ... shared partners (nodes of degree 1, 2, ...). As in R, the fit stops
+with return code 498 when the observed or a simulated network has a count above the cutoff (a dyad with more shared partners, a node of higher degree); raise {opt gwcutoff()} then. A value of the
+number of nodes or more uses every count that can occur. The pseudolikelihood ignores it{p_end}
 
 {marker triad_effects_directed}{...}
 {syntab:Triad-closure effects (directed)}
@@ -190,8 +198,10 @@ networks only{p_end}
 {marker nodelevel_effects}{...}
 {syntab:Dyadic covariate and node-level effects}
 {synopt:{opth hamming(netname)}}Hamming distance to a reference network: count of dyads whose tie state differs from that dyad's tie state in {it:netname}{p_end}
-{synopt:{opth hamweight(netname)}}Weights for {opt hamming()} (R's {cmd:cov=} and {cmd:attrname=}): the term becomes the sum over dyads of w_ij |y_ij - x_ij|, where w_ij is the value of the dyad in {it:netname}; dyads without a
-tie in {it:netname} weigh 0, as R's default weight. The coefficient is that of the weighted distance; the statistic reported by {cmd:estat} and the goodness of fit is the weighted distance minus the sum of the weights of the ties
+{synopt:{opth hamweight(netname)}}Weights for {opt hamming()} (R's {cmd:cov=} and {cmd:attrname=}): the term becomes the sum over dyads of w_ij |y_ij - x_ij|, where w_ij is the value of the dyad in
+{it:netname}; dyads without a
+tie in {it:netname} weigh 0, as R's default weight. The coefficient is that of the weighted distance; the statistic reported by {cmd:estat} and the goodness of fit is the weighted distance minus the
+sum of the weights of the ties
 of the reference network{p_end}
 {synopt:{opt sender}}One coefficient per node (except a base node) equal to that node's own out-degree; directed networks only{p_end}
 {synopt:{opt receiver}}One coefficient per node (except a base node) equal to that node's own in-degree; directed networks only{p_end}
@@ -199,24 +209,36 @@ of the reference network{p_end}
 {marker estimation_control}{...}
 {syntab:Estimation control}
 {synopt:{opt method(mple|mcmle|cd)}}Estimation method; default {it:mcmle} unless the model is dyad-independent, in which case MPLE already is the MLE; {cmd:cd} is contrastive divergence. Further
-estimation options ({opt estimate()}, {opt mainmethod()}, {opt init()}, the MPLE and MCMLE controls) are described in {help nwergm_estimation}; {cmd:estimate(bayes)} fits the model by Bayesian inference ({help nwergm_bayes}); {cmd:nwergm temporal} fits a model to a sequence of networks ({help nwergm_temporal}); {cmd:nwergm stergm} fits separate formation and persistence models to a sequence of networks ({help nwergm_stergm}); {cmd:nwergm ego} fits a model to egocentrically sampled data, without a network ({help nwergm_ego}){p_end}
+estimation options ({opt estimate()}, {opt mainmethod()}, {opt init()}, the MPLE and MCMLE controls) are described in {help nwergm_estimation}; {cmd:estimate(bayes)} fits the model by Bayesian
+inference ({help nwergm_bayes}); {cmd:nwergm temporal} fits a model to a sequence of networks ({help nwergm_temporal}); {cmd:nwergm stergm} fits separate formation and persistence models to a sequence
+of networks ({help nwergm_stergm}); {cmd:nwergm ego} fits a model to egocentrically sampled data, without a network ({help nwergm_ego}){p_end}
 {synopt:{opth offset(coefname # [coefname # ...])}}Hold one or more named coefficients fixed at a given value rather than estimating them, matching R ergm's own {cmd:offset()} formula
 wrapper. {bf:coefname} must be a coefficient this model would otherwise report (an option must still be typed to register the term, e.g. {opt triangle}, before {opt offset(triangle #)} can fix its own
 coefficient - {opt offset()} names an EXISTING coefficient, it does not add a second copy of the term). Works with both {opt method(mple)} and {opt method(mcmle)}. At least one coefficient in the
 model must remain free. In a model with a curved (free-decay) term the names are those of the coefficient table: the weight and the decay of the curved term
-(e.g. {bf:gwesp_weight} and {bf:gwesp_decay}) can be fixed together or one at a time, and other coefficients can be fixed while the curved term is estimated; a decay must not be negative. The fixed coefficient is reported at exactly the given value with standard error exactly 0 (matching
+(e.g. {bf:gwesp_weight} and {bf:gwesp_decay}) can be fixed together or one at a time, and other coefficients can be fixed while the curved term is estimated; a decay must not be negative. The fixed
+coefficient is reported at exactly the given value with standard error exactly 0 (matching
 R's own real output) and a zero row/column in {bf:e(V)} - see {bf:Remarks} below{p_end}
-{synopt:{opt mcll}}Evaluate the log-likelihood of an {opt method(mcmle)} fit by bridge sampling (a Monte Carlo value with its standard error {cmd:e(ll_se)}) even when the model has no dyad-dependent terms. By default the log-likelihood of such a model, and of a directed model whose only dyad-dependent term is {opt mutual}, is computed exactly at the estimate (the sum over the dyads, or over the pairs of dyads for {opt mutual}, of the log-likelihood of the dyad or pair; {cmd:e(ll_se)} is 0), as {cmd:logLik()} of R's ergm does for a dyad-independent model; AIC and BIC follow.{p_end}
-{synopt:{opt exactll}}Evaluate the log-likelihood exactly also after {opt method(mple)} for a model with {opt mutual} (otherwise the pseudolikelihood is reported); error r(198) for models with other dyad-dependent terms, for {opt mutual} with missing dyads or constraints, and together with {opt nologlik} or {opt mcll}{p_end}
-{synopt:{opt targetstats(numlist)}}Fit the model to given statistics instead of those of the network (R's {cmd:target.stats}): one value for each coefficient of the model, in the order of the coefficient table. Needs
-{cmd:method(mcmle)}; the log-likelihood is not evaluated. The Monte Carlo sampler starts from the observed network and draws networks until the expected statistics equal the targets; use it, for example, to fit a model that
+{synopt:{opt mcll}}Evaluate the log-likelihood of an {opt method(mcmle)} fit by bridge sampling (a Monte Carlo value with its standard error {cmd:e(ll_se)}) even when the model has no dyad-dependent
+terms. By default the log-likelihood of such a model, and of a directed model whose only dyad-dependent term is {opt mutual}, is computed exactly at the estimate (the sum over the dyads, or over the
+pairs of dyads for {opt mutual}, of the log-likelihood of the dyad or pair; {cmd:e(ll_se)} is 0), as {cmd:logLik()} of R's ergm does for a dyad-independent model; AIC and BIC follow.{p_end}
+{synopt:{opt exactll}}Evaluate the log-likelihood exactly also after {opt method(mple)} for a model with {opt mutual} (otherwise the pseudolikelihood is reported); error r(198) for models with other
+dyad-dependent terms, for {opt mutual} with missing dyads or constraints, and together with {opt nologlik} or {opt mcll}{p_end}
+{synopt:{opt targetstats(numlist)}}Fit the model to given statistics instead of those of the network (R's {cmd:target.stats}): one value for each coefficient of the model, in the order of the
+coefficient table. Needs
+{cmd:method(mcmle)}; the log-likelihood is not evaluated. The Monte Carlo sampler starts from the observed network and draws networks until the expected statistics equal the targets; use it, for
+example, to fit a model that
 reproduces a density or a clustering level, or statistics taken from a survey{p_end}
-{synopt:{opt san(netname)}}Simulated annealing (R's {cmd:san()}): instead of fitting, change the network {it:netname} given to {cmd:nwergm} until the statistics of the model terms are close to {opt targetstats()}, and store the
-result as the new network {it:netname}. The model terms give the statistics; the annealing makes {opt sansteps()} single-tie moves (default 200,000) with a temperature that falls from {opt santau()} (default 1) to 0, accepting a
-move that increases the weighted squared distance to the targets with probability exp(-increase/temperature). Statistics that are integer counts are usually reached exactly. Not available with curved terms or constraints; needs
+{synopt:{opt san(netname)}}Simulated annealing (R's {cmd:san()}): instead of fitting, change the network {it:netname} given to {cmd:nwergm} until the statistics of the model terms are close to
+{opt targetstats()}, and store the
+result as the new network {it:netname}. The model terms give the statistics; the annealing makes {opt sansteps()} single-tie moves (default 200,000) with a temperature that falls from {opt santau()}
+(default 1) to 0, accepting a
+move that increases the weighted squared distance to the targets with probability exp(-increase/temperature). Statistics that are integer counts are usually reached exactly. Not available with curved
+terms or constraints; needs
 the native plugin{p_end}
 {synopt:{opt sansteps(#)}}Number of annealing moves of {opt san()}; default 200000{p_end}
-{synopt:{opt godfather(matname)}}Statistics after a list of changes (R's {cmd:ergm.godfather()}): {it:matname} is a Stata matrix with the columns time, tail and head (R: one two-column matrix of tail and head for each time) and,
+{synopt:{opt godfather(matname)}}Statistics after a list of changes (R's {cmd:ergm.godfather()}): {it:matname} is a Stata matrix with the columns time, tail and head (R: one two-column matrix of tail
+and head for each time) and,
 optionally, a fourth column with the new value of the dyad (0 or 1; R's third column): without it the dyads are toggled; the changes are applied in the order of the times and the
 statistics of the model terms are
 stored after each distinct time in {cmd:e(godfather)} (one row for each time, columns as the coefficients; the times are in {cmd:e(godfather_time)}). Nothing is estimated{p_end}
@@ -230,7 +252,8 @@ stored after each distinct time in {cmd:e(godfather)} (one row for each time, co
 {synopt:{opt mcmcsamplesize(int)}}Number of recorded MCMC draws per MCMLE iteration. Default as in R ({cmd:MCMLE.samplesize}): the larger of 256 and 32 times the number of parameters, as the base size
 of an adaptive sample that is extended until the effective sample size reaches {opt mcmleeffectivesize()} (the number of draws kept, {cmd:e(mcmc_samplesize)}, is then usually larger). With
 {cmd:mcmleeffectivesize(0)} and for fits with {opt obsconstraints()} every iteration records exactly this many draws; default 3,000{p_end}
-{synopt:{opt mcmleeff:ectivesize(#)}}Target effective sample size of the adaptive MCMLE sample (R's {cmd:MCMLE.effectiveSize}); default 64. The effective size is computed as in R, from the multivariate
+{synopt:{opt mcmleeff:ectivesize(#)}}Target effective sample size of the adaptive MCMLE sample (R's {cmd:MCMLE.effectiveSize}); default 64. The effective size is computed as in R, from the
+multivariate
 autoregressive spectral density of the estimating equations ({cmd:spectrum0.mvar()}), and the burn-in is checked with the multivariate Geweke test ({cmd:geweke.diag.mv()}). {cmd:0} switches the
 adaptive sample off and uses fixed-size samples (R: {cmd:MCMLE.effectiveSize=NULL}), with the interval grown when the effective size stays low{p_end}
 {synopt:{opt mcmleiterations(int)}}Maximum MCMLE outer iterations (R's {cmd:MCMLE.maxit}); default 60. When the limit is reached without convergence the fit is reported with a warning and
@@ -252,7 +275,8 @@ fixed at its observed value for the rest of the fit (R ergm's own {cmd:blockdiag
 {opt proposal(tnt)}, and native (C)-accelerated when otherwise eligible{p_end}
 {synopt:{opt seed(int)}}Set the random-number seed before simulating. The same call with the same {opt seed()}, data and plugin gives identical coefficients in any session and whatever was loaded or
 fitted before. A different operating system or plugin build, or different {opt mcmcinterval()}, {opt mcmcsamplesize()} or other controls, gives a different (statistically equivalent) Monte Carlo fit;
-the stream of random numbers is not the one of R, so results match R only up to Monte Carlo error. Without {opt seed()} the current Stata seed is used. The seed is an integer from 0 to 2147483647{p_end}
+the stream of random numbers is not the one of R, so results match R only up to Monte Carlo error. Without {opt seed()} the current Stata seed is used. The seed is an integer from 0 to
+2147483647{p_end}
 {synopt:{opt verbose}}Show MPLE/MCMLE iteration detail{p_end}
 {synopt:{opt spcache}}Enable the incremental shared-partner cache for {opt gwesp()}/{opt gwdsp()}/{opt gwnsp()}/{opt esp()}/{opt dsp()}/{opt triangle}/{opt ctriple} on an undirected network; OFF by
 default because direct benchmarking found it a net LOSS below roughly average degree 30-40 (the common case) and a net win only above that - enable only for denser undirected networks; no effect on a
@@ -267,9 +291,11 @@ genuine Stata matrix-engine cost at bulk-data scale (confirmed by direct timing:
 blamed for or sped up (reading the already-posted matrix back is fast regardless of size - the cost is entirely in creating it in the first place). Specify {opt nomcmcsample} when fitting with an
 unusually large {opt mcmcsamplesize()} and you do not need {cmd:estat mcmcdiag} or to inspect the raw sample directly - the coefficient table, standard errors, and every other stored result are
 completely unaffected{p_end}
-{synopt:{opt ci}}Show the confidence intervals in the coefficient table. By default the table shows the coefficient names in full, and the intervals are left out (as with {opt noci}) at a {cmd:set linesize} below 100, where names of up to 32 characters do not fit next to them. With {opt ci} the intervals are shown and long names are cut (e.g. {cmd:nodematch_o~e}){p_end}
+{synopt:{opt ci}}Show the confidence intervals in the coefficient table. By default the table shows the coefficient names in full, and the intervals are left out (as with {opt noci}) at a
+{cmd:set linesize} below 100, where names of up to 32 characters do not fit next to them. With {opt ci} the intervals are shown and long names are cut (e.g. {cmd:nodematch_o~e}){p_end}
 {synopt:{opt level(#)}}Confidence level of the intervals; giving it also shows them, as {opt ci}; default {cmd:level(95)} or as set by {cmd:set level}{p_end}
-{synopt:{it:{help estimation_options##display_options:display_options}}}{opt noci}, {opt nopvalues}, {opt cformat(%fmt)}, {opt pformat(%fmt)}, {opt sformat(%fmt)} and the other display options of Stata's estimation commands{p_end}
+{synopt:{it:{help estimation_options##display_options:display_options}}}{opt noci}, {opt nopvalues}, {opt cformat(%fmt)}, {opt pformat(%fmt)}, {opt sformat(%fmt)} and the other display options of
+Stata's estimation commands{p_end}
 
 {p2colreset}{...}
 
@@ -755,7 +781,8 @@ and basic goodness of fit ({help nwergm_estat:estat gof}) are both available; se
 {synopt:{bf:e(converged)}}after {opt method(mcmle)}: 1 if MCMLE's own convergence test was satisfied; after {opt method(mcmle)}: also 0 when the maximum likelihood estimate does not exist (see
 {cmd:e(mle_exists)}); after {opt method(mple)}: 0 when the pseudolikelihood estimate does not exist (see
 {opt mplecheck()} in {help nwergm_estimation}; not with {cmd:mpletype(penalized)}), otherwise 1{p_end}
-{synopt:{bf:e(mple_exists)}}posted unless {cmd:mplecheck(off)}: 0 when the existence check found that the maximum pseudolikelihood estimate does not exist (the ties are separated by a statistic: the {cmd:The MPLE does not exist!}
+{synopt:{bf:e(mple_exists)}}posted unless {cmd:mplecheck(off)}: 0 when the existence check found that the maximum pseudolikelihood estimate does not exist (the ties are separated by a statistic: the
+{cmd:The MPLE does not exist!}
 warning), otherwise 1; after {opt method(mcmle)} this describes the starting value only{p_end}
 {synopt:{bf:e(mle_exists)}}after {opt method(mcmle)}: 0 when an observed statistic lies at the boundary of the final simulated statistics (no draw below it, or none above it; R: "at their
 smallest/greatest attainable values", coefficient -Inf/+Inf, for example {opt triangle} on a network without triangles), otherwise 1; not checked for curved terms, missing dyads or constraints{p_end}
@@ -856,7 +883,8 @@ library does not load either, use {cmd:nwinstall, buildmata(all)}. The build cle
 {title:Manual}
 
 {pstd}
-A user manual (PDF in the {cmd:manual} folder of the package source) is archived at Zenodo, {browse "https://doi.org/10.5281/zenodo.23661331":doi:10.5281/zenodo.23661331}, all versions. Please cite it by that address and report the package version printed by {cmd:nwergm version}.
+A user manual (PDF in the {cmd:manual} folder of the package source) is archived at Zenodo, {browse "https://doi.org/10.5281/zenodo.23661331":doi:10.5281/zenodo.23661331}, all versions. Please cite it
+by that address and report the package version printed by {cmd:nwergm version}.
 {p_end}
 
 
@@ -900,8 +928,9 @@ Then read {browse "https://nwcommands.org/nwergm/tutorial-1-first-ergm/":nwergm 
 	{help nwqap}, {help nwrandom}, {help nwcug}, {help nwintro##limits:feasible network sizes}
 
 {pstd}
-For a yes/no outcome on the actors of one network (smoking, adoption, taking a side) rather than for the ties, the separate package {cmd:nwalaam} fits autologistic actor attribute models (ALAAM); see {help nwalaam}.
+For a yes/no outcome on the actors of one network (smoking, adoption, taking a side) rather than for the ties, the separate package {cmd:nwalaam} fits autologistic actor attribute models (ALAAM); see
+{help nwalaam}.
 {p_end}
 
 {hline}
-{pstd}{it:nwergm version 1.18.2, 8 December 2026}{p_end}{* nwversion}
+{pstd}{it:nwergm version 1.18.3, 8 December 2026}{p_end}{* nwversion}

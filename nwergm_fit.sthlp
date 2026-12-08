@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.18.2  08dec2026 nwergm_fit.sthlp}{...}
+{* *! version 1.18.3  08dec2026 nwergm_fit.sthlp}{...}
 {vieweralsosee "nwergm" "help nwergm"}{...}
 {viewerjumpto "Missing" "nwergm_fit##missing"}{...}
 {viewerjumpto "Fit" "nwergm_fit##fit"}{...}
@@ -44,7 +44,8 @@ After every fit {cmd:nwergm} stores the log-likelihood as R's {cmd:logLik()}: ex
 pseudolikelihood is the likelihood), the pseudolikelihood after {opt method(mple)} of a dyad-dependent model, and for an MCMLE fit the
 likelihood of a model with dyad-dependent terms is evaluated by bridge sampling from the dyad-independent submodel (R: {cmd:ergm.bridge.dindstart.llk}); {cmd:e(ll_se)} is the
 Monte Carlo standard error (it allows for the autocorrelation of the draws, also of a slowly mixing chain). A model without dyad-dependent terms, and a directed model whose only dyad-dependent
-term is {opt mutual} (the two arcs of a pair have four joint states and pairs are independent), also gets the exact value after {opt method(mcmle)}; the option {opt mcll} asks for the bridge-sampling value instead. The null model is the model with all coefficients zero ({it:N} x ln(1/2)).
+term is {opt mutual} (the two arcs of a pair have four joint states and pairs are independent), also gets the exact value after {opt method(mcmle)}; the option {opt mcll} asks for the bridge-sampling
+value instead. The null model is the model with all coefficients zero ({it:N} x ln(1/2)).
 
 {p2colset 5 24 26 2}{...}
 {p2col:{cmd:e(ll)}, {cmd:e(ll_0)}}log-likelihood and null log-likelihood{p_end}
@@ -56,11 +57,13 @@ term is {opt mutual} (the two arcs of a pair have four joint states and pairs ar
 {p2col:{cmd:e(ll_method)}}{cmd:exact}, {cmd:pseudolikelihood} or {cmd:bridge sampling}{p_end}
 {p2col:{cmd:e(exactll)}}1 when the log-likelihood of an MCMLE fit, or of an {opt exactll} fit, was evaluated exactly{p_end}
 {p2col:{cmd:e(mple_exists)}}posted unless {cmd:mplecheck(off)}: 0 when the maximum pseudolikelihood estimate does not exist (separation), otherwise 1; see {help nwergm_estimation}{p_end}
-{p2col:{cmd:e(mle_exists)}}0 when the maximum likelihood estimate of an MCMLE fit does not exist (an observed statistic at the boundary of the simulated statistics), otherwise 1; {cmd:e(converged)} is then 0{p_end}
+{p2col:{cmd:e(mle_exists)}}0 when the maximum likelihood estimate of an MCMLE fit does not exist (an observed statistic at the boundary of the simulated statistics), otherwise 1; {cmd:e(converged)} is
+then 0{p_end}
 {p2colreset}{...}
 
 {pstd}
-{cmd:estat ic} displays them (and returns them in the matrix {cmd:r(S)}) and {cmd:lrtest} works between nested fits (same network and the same {it:N}). For a model fitted by MCMLE the log-likelihood is
+{cmd:estat ic} displays them (and returns them in the matrix {cmd:r(S)}) and {cmd:lrtest} works between nested fits (same network and the same {it:N}). For a model fitted by MCMLE the log-likelihood
+is
 evaluated by bridge sampling, also when the model has a curved (free-decay) term; {cmd:e(ll_se)} is its Monte Carlo standard error. The option {opt nologlik}
 skips the bridge sampling, and the results above are then not stored.
 
@@ -92,4 +95,4 @@ See {help nwergm##plugin:compiled plugin and Mata library}, {help nwergm##manual
 {help nwergm}
 
 {hline}
-{pstd}{it:nwergm version 1.18.2, 8 December 2026}{p_end}{* nwversion}
+{pstd}{it:nwergm version 1.18.3, 8 December 2026}{p_end}{* nwversion}

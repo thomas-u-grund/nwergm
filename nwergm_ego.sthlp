@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.18.2  08dec2026 author: Thomas Grund}{...}
+{* *! version 1.18.3  08dec2026 author: Thomas Grund}{...}
 {vieweralsosee "nwergm" "help nwergm"}{...}
 {vieweralsosee "nwergm estimation" "help nwergm_estimation"}{...}
 {vieweralsosee "nwergm postestimation" "help nwergm_estat"}{...}
@@ -42,7 +42,8 @@
 {syntab:Population}
 {synopt:{opt popsize(#)}}number of nodes of the population; default 1; 0 switches the network size adjustment off{p_end}
 {synopt:{opt ppopsize(auto|samp|pop|#)}}size of the pseudopopulation; default {cmd:auto}{p_end}
-{synopt:{opt simpopsize(#)}}after the fit, simulate networks of # nodes (R's {cmd:simulate()} of an ergm.ego fit with {cmd:popsize=}): a population of # nodes is drawn from the egos in proportion to their weights, its network is
+{synopt:{opt simpopsize(#)}}after the fit, simulate networks of # nodes (R's {cmd:simulate()} of an ergm.ego fit with {cmd:popsize=}): a population of # nodes is drawn from the egos in proportion to
+their weights, its network is
 annealed to the statistics of the egos scaled to that size, and networks are simulated with the fitted coefficients and the edges coefficient adjusted by -log(#/ppopsize){p_end}
 {synopt:{opt simname(name)}}name of the simulated networks (default {cmd:egosim}; with several draws {it:name}{cmd:_1}, {it:name}{cmd:_2}, ...){p_end}
 {synopt:{opt simnsim(#)}}number of simulated networks; default 1{p_end}
@@ -104,7 +105,8 @@ node attributes. {cmd:estat mcmcdiag} works as after other Monte Carlo fits.
 
 {title:Examples}
 
-{pstd}Made-up data on 205 egos, each of whom names up to four friends. The frame {it:alters} has one row per named friend. With your own data you would read both files, for example with {cmd:import delimited}.{p_end}
+{pstd}Made-up data on 205 egos, each of whom names up to four friends. The frame {it:alters} has one row per named friend. With your own data you would read both files, for example with
+{cmd:import delimited}.{p_end}
 {phang2}{cmd:. clear}{p_end}
 {phang2}{cmd:. capture frame drop alters}{p_end}
 {phang2}{cmd:. set seed 1}{p_end}
@@ -147,7 +149,8 @@ node attributes. {cmd:estat mcmcdiag} works as after other Monte Carlo fits.
 {title:References}
 
 {phang}
-Krivitsky, P. N. and M. Morris. 2017. Inference for social network models from egocentrically sampled data, with application to understanding persistent racial disparities in HIV prevalence in the US. {it:Annals of Applied Statistics} 11: 427-455.{p_end}
+Krivitsky, P. N. and M. Morris. 2017. Inference for social network models from egocentrically sampled data, with application to understanding persistent racial disparities in HIV prevalence in the
+US. {it:Annals of Applied Statistics} 11: 427-455.{p_end}
 {phang}
 Krivitsky, P. N., M. S. Handcock and M. Morris. 2011. Adjusting for network size and composition effects in exponential-family random graph models. {it:Statistical Methodology} 8: 319-339.{p_end}
 
@@ -164,4 +167,4 @@ See {help nwergm##plugin:compiled plugin and Mata library}, {help nwergm##manual
 {help nwergm}
 
 {hline}
-{pstd}{it:nwergm version 1.18.2, 8 December 2026}{p_end}{* nwversion}
+{pstd}{it:nwergm version 1.18.3, 8 December 2026}{p_end}{* nwversion}

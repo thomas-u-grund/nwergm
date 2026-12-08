@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.18.2  08dec2026 author: Thomas Grund}{...}
+{* *! version 1.18.3  08dec2026 author: Thomas Grund}{...}
 {vieweralsosee "nwergm" "help nwergm"}{...}
 {vieweralsosee "nwergm temporal" "help nwergm_temporal"}{...}
 {vieweralsosee "nwergm ergmito" "help nwergm_ergmito"}{...}
@@ -68,30 +68,37 @@ and deviances of a pseudolikelihood fit count only the dyads within networks.
 
 {pstd}
 With {cmd:layers}, {it:layerlist} names two to five networks that have the same nodes and the same direction: the layers of one multilayer network (R: {cmd:Layer(a=..., b=...)}); the data in
-memory have one row per node (the actors), and node variables are those of the actors. The model is written in {cmd:lterms()} as a list of calls, separated by blanks. Layers are referred to by the names of the networks.
-A {it:logical layer} is a Boolean expression of layers, written with {cmd:!} (not), {cmd:&} (and), {cmd:|} (or) and parentheses, for example {cmd:la & !lb}; it has a tie in a dyad when the expression is true for the layers that have a tie
+memory have one row per node (the actors), and node variables are those of the actors. The model is written in {cmd:lterms()} as a list of calls, separated by blanks. Layers are referred to by the
+names of the networks.
+A {it:logical layer} is a Boolean expression of layers, written with {cmd:!} (not), {cmd:&} (and), {cmd:|} (or) and parentheses, for example {cmd:la & !lb}; it has a tie in a dyad when the expression
+is true for the layers that have a tie
 there. An expression that is true for a dyad without a tie in any layer ({cmd:!la}) is not allowed, as in R.
 
 {p2colset 5 36 38 2}{...}
-{p2col :{cmd:L(}{it:terms}[{cmd:, ls(}{it:logic}[{cmd: ; }{it:logic} ...]{cmd:)}]{cmd:)}}the terms evaluated on each logical layer, summed (R: {cmd:L(~terms, Ls)}). Without {cmd:ls()} the sum is over the layers themselves ({cmd:L(.)}).
+{p2col :{cmd:L(}{it:terms}[{cmd:, ls(}{it:logic}[{cmd: ; }{it:logic} ...]{cmd:)}]{cmd:)}}the terms evaluated on each logical layer, summed (R: {cmd:L(~terms, Ls)}). Without {cmd:ls()} the sum is over
+the layers themselves ({cmd:L(.)}).
 Coefficients are named {cmd:L(la&!lb)~edges}; a list of logical layers gives {cmd:L((la,lb&lc))~edges}. Any term of {cmd:nwergm} without a free decay parameter can be used; its statistic
 is that of the logical layer{p_end}
 {p2col :{cmd:mutualL(ls(}{it:l1}{cmd: ; }{it:l2}{cmd:))}}directed layers: the number of dyads in which a tie of the logical layer {it:l1} is reciprocated by a tie of {it:l2} and vice versa
 (R: {cmd:mutualL(Ls=list(~l1, ~l2))}); coefficient {cmd:L(l1,l2)~mutual}{p_end}
-{p2col :{cmd:CMBL(}[{cmd:ls(}{it:l1}{cmd: ; }{it:l2}{cmd: ; }...{cmd:)}]{cmd:)}}Conway-Maxwell-binomial dependence among layers (R: {cmd:CMBL(Ls)}); all layers by default, coefficient {cmd:CMBL(~.)}{p_end}
+{p2col :{cmd:CMBL(}[{cmd:ls(}{it:l1}{cmd: ; }{it:l2}{cmd: ; }...{cmd:)}]{cmd:)}}Conway-Maxwell-binomial dependence among layers (R: {cmd:CMBL(Ls)}); all layers by default, coefficient
+{cmd:CMBL(~.)}{p_end}
 {p2colreset}{...}
 
 {pstd}
 Each logical layer is a network on the actors that the plugin keeps up to date with every toggle of a tie in a layer; the model is estimated by pseudolikelihood or Monte Carlo maximum likelihood, and
-a model whose logical layers are single layers is dyad-independent. As with {cmd:nterms()}, the dyads between layers belong to the sample space of the sampler and are accounted for in the log-likelihood and in the default
+a model whose logical layers are single layers is dyad-independent. As with {cmd:nterms()}, the dyads between layers belong to the sample space of the sampler and are accounted for in the
+log-likelihood and in the default
 {cmd:mcmcinterval()}; the log-likelihood of an MCMLE fit is not computed.
 {cmd:mutualL()} has no {cmd:same()}, {cmd:diff()}, {cmd:by()} or {cmd:keep()}, and layer weights ({cmd:L(~terms, ~2*la)}) are not available.
 
 {title:Shared partners and two-stars across layers}
 
 {pstd}
-R's layer-aware terms that read several layers at once are calls of {cmd:lterms()} as well. A tie of a {it:path} layer and a tie of a second path layer form a two-path (or a shared partnership), and the statistic counts the
-dyads of a {it:base} layer by the number of these two-paths. Logical layers are written as above; coefficients are named {cmd:L(}{it:path}{cmd:|}{it:base}{cmd:)~esp_OTP1} (R: {cmd:L(pth=(la,lb),bse=lc,inord=FALSE)~esp.OTP1}; the names are
+R's layer-aware terms that read several layers at once are calls of {cmd:lterms()} as well. A tie of a {it:path} layer and a tie of a second path layer form a two-path (or a shared partnership), and
+the statistic counts the
+dyads of a {it:base} layer by the number of these two-paths. Logical layers are written as above; coefficients are named {cmd:L(}{it:path}{cmd:|}{it:base}{cmd:)~esp_OTP1}
+(R: {cmd:L(pth=(la,lb),bse=lc,inord=FALSE)~esp.OTP1}; the names are
 shortened because Stata allows 32 characters in the name of a matrix column).
 
 {p2colset 5 36 38 2}{...}
@@ -99,19 +106,24 @@ shortened because Stata allows 32 characters in the name of a matrix column).
 (R: {cmd:espL(d, L.base, Ls.path, type, L.in_order)}){p_end}
 {p2col :{cmd:nspL(}{it:d}{cmd:, lbase() ls() type() inorder)}}the same for the dyads without a tie in the base layer (R: {cmd:nspL}){p_end}
 {p2col :{cmd:dspL(}{it:d}{cmd:, ls() type() inorder)}}the same for all dyads (R: {cmd:dspL}); there is no base layer{p_end}
-{p2col :{cmd:gwespL(}{it:decay}{cmd:, ...)}}{cmd:gwnspL()}, {cmd:gwdspL()}: the geometrically weighted forms with a fixed decay parameter (R: {cmd:gwespL(decay, fixed=TRUE, ...)}); coefficient {cmd:L(la,lb|lc)~gwesp_OTP_0.5}{p_end}
+{p2col :{cmd:gwespL(}{it:decay}{cmd:, ...)}}{cmd:gwnspL()}, {cmd:gwdspL()}: the geometrically weighted forms with a fixed decay parameter (R: {cmd:gwespL(decay, fixed=TRUE, ...)}); coefficient
+{cmd:L(la,lb|lc)~gwesp_OTP_0.5}{p_end}
 {p2col :{cmd:twostarL(ls(}{it:l1}{cmd: ; }{it:l2}{cmd:) type() nodistinct)}}the number of two-stars or two-paths with one tie in the logical layer {it:l1} and one in {it:l2};
 {cmd:type(out)}, {cmd:type(in)} or {cmd:type(path)} for directed networks (required there), no {cmd:type()} for undirected ones; {cmd:nodistinct} lets the two ties lead to the same node
 (R: {cmd:twostarL(Ls, type, distinct)}); coefficient {cmd:twostarL(la<>lb,distinct)}{p_end}
 {p2colreset}{...}
 
 {pstd}
-{cmd:ls(}{it:p1}{cmd: ; }{it:p2}{cmd:)} gives the layers of the two ties of the two-path ({cmd:ls(}{it:p}{cmd:)} uses the same layer for both); {cmd:lbase()} the base layer. A missing {cmd:lbase()} is the first path layer, a missing
+{cmd:ls(}{it:p1}{cmd: ; }{it:p2}{cmd:)} gives the layers of the two ties of the two-path ({cmd:ls(}{it:p}{cmd:)} uses the same layer for both); {cmd:lbase()} the base layer. A missing {cmd:lbase()} is
+the first path layer, a missing
 {cmd:ls()} is the base layer, and one of the two is required (R: {cmd:L.base}, {cmd:Ls.path}).
 The {cmd:d} variants of R's names ({cmd:despL}, {cmd:dnspL}, {cmd:dgwespL}, ...) are accepted as well. {cmd:type()} is {cmd:OTP} (default), {cmd:ITP}, {cmd:OSP} or
-{cmd:ISP} for directed networks and is ignored for undirected ones; {cmd:RTP} is not available, as in R. Unless {cmd:inorder} is given, a vertex {it:k} is a shared partner of (i,j) when the two ties join them in either order (the first
-tie in {it:p1} and the second in {it:p2}, or the other way round); with {cmd:inorder} (types {cmd:OTP} and {cmd:ITP}) only the first is counted. The decay parameter of the {cmd:gw} terms is fixed (a curved model with
-{cmd:fixed=FALSE} is not available for layers). These terms make the model dyad-dependent; estimation is by Monte Carlo maximum likelihood ({cmd:method(mcmle)}), or a pseudolikelihood for a first look. The numbers of shared
+{cmd:ISP} for directed networks and is ignored for undirected ones; {cmd:RTP} is not available, as in R. Unless {cmd:inorder} is given, a vertex {it:k} is a shared partner of (i,j) when the two ties
+join them in either order (the first
+tie in {it:p1} and the second in {it:p2}, or the other way round); with {cmd:inorder} (types {cmd:OTP} and {cmd:ITP}) only the first is counted. The decay parameter of the {cmd:gw} terms is fixed (a
+curved model with
+{cmd:fixed=FALSE} is not available for layers). These terms make the model dyad-dependent; estimation is by Monte Carlo maximum likelihood ({cmd:method(mcmle)}), or a pseudolikelihood for a first
+look. The numbers of shared
 partners are kept up to date by the plugin with every toggle of a tie in a layer.
 
 {pstd}
@@ -158,4 +170,4 @@ Bipartite layers are not available ({cmd:b1dspL}, {cmd:b2dspL}, {cmd:gwb1dspL}, 
 {helpb nwergm}, {helpb nwergm_temporal}, {helpb nwergm_ergmito}, {helpb nwergm_operators}
 
 {hline}
-{pstd}{it:nwergm version 1.18.2, 8 December 2026}{p_end}{* nwversion}
+{pstd}{it:nwergm version 1.18.3, 8 December 2026}{p_end}{* nwversion}

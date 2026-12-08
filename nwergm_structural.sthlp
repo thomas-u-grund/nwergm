@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.18.2  08dec2026 author: Thomas Grund}{...}
+{* *! version 1.18.3  08dec2026 author: Thomas Grund}{...}
 
 
 {title:Title}
@@ -57,19 +57,22 @@ Directed networks only: {cmd:m2star}, {cmd:odegree1.5}, {cmd:idegree1.5}, {cmd:a
 {pstd}
 Both kinds of network: {cmd:density}, {cmd:meandeg}, {cmd:twopath}, {cmd:isolates}, {cmd:cycle(k=}{it:numlist}[{cmd: semi}]{cmd:)} (semicycles for directed networks),
 {cmd:triangle}[{cmd:(attr=}{it:attr}[{cmd: diff}]{cmd:)}],
-{cmd:threetrail}[{cmd:(keep=}{it:numlist}{cmd:)}] (four types RRR RRL LRR LRL for directed networks; {cmd:threepath} is a synonym, as in R), {cmd:balance} (balanced triads: of type 102 or 300 in a directed network, with an odd number of
+{cmd:threetrail}[{cmd:(keep=}{it:numlist}{cmd:)}] (four types RRR RRL LRR LRL for directed networks; {cmd:threepath} is a synonym, as in R), {cmd:balance} (balanced triads: of type 102 or 300 in a
+directed network, with an odd number of
 ties in an undirected one), {cmd:triadcensus}[{cmd:(levels=}{it:numlist or labels}{cmd:)}],
 {cmd:localtriangle(x=}{it:netname}{cmd:)} (a binary network with the same nodes), {cmd:nsp(d=}{it:numlist}[{cmd: type=}{it:OTP|ITP|OSP|ISP|RTP}]{cmd:)}.
 
 
 {pstd}
 Terms by attribute class. {cmd:transitiveties(attr=}{it:attr}{cmd:)} and {cmd:cyclicalties(attr=}{it:attr}{cmd:)} (directed networks) count the ties with a transitive
-(cyclical) two-path of which all three nodes have the same value of {it:attr} (with {cmd:levels=}{it:values}, the nodes whose value is not listed form one class); without {cmd:attr=} give the options {opt transitiveties} and {opt cyclicalties} outside {cmd:structural()}.
+(cyclical) two-path of which all three nodes have the same value of {it:attr} (with {cmd:levels=}{it:values}, the nodes whose value is not listed form one class); without {cmd:attr=} give the options
+{opt transitiveties} and {opt cyclicalties} outside {cmd:structural()}.
 {cmd:gwdegree(decay=}{it:#}{cmd: fixed attr=}{it:attr}{cmd:)} (undirected networks), {cmd:gwodegree(...)} and {cmd:gwidegree(...)} (directed networks) give one
 geometrically weighted degree statistic for each class of {it:attr}, summed over the nodes of the class; the coefficients are named {cmd:gwdeg}{it:decay}{cmd:_}{it:attr}{cmd:_}{it:level}
 (the {cmd:gwodeg} and {cmd:gwideg} prefixes for out- and in-degrees). Without {cmd:attr=} use the options {opt gwdegree()}, {opt gwodegree()} and {opt gwidegree()} of {help nwergm}.
 Terms that give one statistic for each class of an attribute ({cmd:mutual(by=)}, {cmd:mutual(same= diff)}, {cmd:triangle(attr= diff)}, {cmd:ttriple(attr= diff)}, {cmd:ctriple(attr= diff)},
-{cmd:asymmetric(attr= diff)}, {cmd:gwdegree(attr=)}) take {cmd:levels=}{it:values} to keep the classes with these values, or {cmd:keep=}{it:positions} to keep classes by their position in the sorted values.
+{cmd:asymmetric(attr= diff)}, {cmd:gwdegree(attr=)}) take {cmd:levels=}{it:values} to keep the classes with these values, or {cmd:keep=}{it:positions} to keep classes by their position in the sorted
+values.
 
 {title:Remarks}
 
@@ -82,7 +85,9 @@ with starting values given by {cmd:init(}{it:edges weight lambda}{cmd:)}, as R n
 to fit this term, and has the coefficients {cmd:altkstar} and {cmd:altkstar_lambda}; {cmd:altkstar(lambda=}{it:#} {cmd:fixed)} is the fixed form.
 
 {pstd}
-The terms that are options of {cmd:nwergm} itself ({opt gwesp()}, {opt gwdsp()}, {opt esp()}, {opt nodematch()}, {opt nodecov()}, {opt edgecov()} and the other options listed in {helpb nwergm}) are given as options, not inside {cmd:structural()}: {cmd:nwergm mynet, edges gwesp(.5) structural(twopath)}. Inside {cmd:structural()} they stop with a message saying so.
+The terms that are options of {cmd:nwergm} itself ({opt gwesp()}, {opt gwdsp()}, {opt esp()}, {opt nodematch()}, {opt nodecov()}, {opt edgecov()} and the other options listed in {helpb nwergm}) are
+given as options, not inside {cmd:structural()}: {cmd:nwergm mynet, edges gwesp(.5) structural(twopath)}. Inside {cmd:structural()} they stop with a message saying so.
+
 {pstd}
 {cmd:structural()} needs the native plugin that ships with the package; there is no slower fallback. The {cmd:levels=} argument of the attribute terms is not available (all levels of the attribute are
 used).
@@ -100,4 +105,4 @@ See {help nwergm##plugin:compiled plugin and Mata library}, {help nwergm##manual
 {helpb nwergm}, {helpb nwergm_estat}
 
 {hline}
-{pstd}{it:nwergm version 1.18.2, 8 December 2026}{p_end}{* nwversion}
+{pstd}{it:nwergm version 1.18.3, 8 December 2026}{p_end}{* nwversion}

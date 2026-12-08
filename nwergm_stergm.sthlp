@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.18.2  08dec2026 author: Thomas Grund}{...}
+{* *! version 1.18.3  08dec2026 author: Thomas Grund}{...}
 {vieweralsosee "nwergm" "help nwergm"}{...}
 {vieweralsosee "nwergm temporal" "help nwergm_temporal"}{...}
 {vieweralsosee "nwergm estimation" "help nwergm_estimation"}{...}
@@ -76,7 +76,8 @@ note, as R warns of the linear dependence. The same holds for {cmd:change(edges)
 Carlo maximum likelihood over the networks at {it:t}. Dyadic covariates ({cmd:edgecov()}, {cmd:dyadcov()}, {cmd:hamming()}) may be used in all term lists, also those of {opt cross()} (the covariate
 applies to the network at {it:t}) and {opt change()}
 (it applies to the network of the changed dyads), with {cmd:@} for the position of the network as in the other lists. Terms that are written in the {opt structural()} option of {help nwergm}
-({cmd:twopath}, {cmd:transitive}, {cmd:cycle()}, ...) go into the term lists as {cmd:structural(}{it:terms}{cmd:)}, for example {cmd:cross(structural(twopath))}; the option {opt structural()} itself is not allowed.
+({cmd:twopath}, {cmd:transitive}, {cmd:cycle()}, ...) go into the term lists as {cmd:structural(}{it:terms}{cmd:)}, for example {cmd:cross(structural(twopath))}; the option {opt structural()} itself
+is not allowed.
 
 {pstd}
 The networks must have the same nodes in the same order, the same direction, no missing dyads, and be one-mode. Nodal covariates are variables of the data in
@@ -156,4 +157,4 @@ Krivitsky, P. N. and M. S. Handcock. 2023. tergm: Fit, simulate and diagnose mod
 {psee}{help nwergm}, {help nwergm_temporal}, {help nwergm_estimation}{p_end}
 
 {hline}
-{pstd}{it:nwergm version 1.18.2, 8 December 2026}{p_end}{* nwversion}
+{pstd}{it:nwergm version 1.18.3, 8 December 2026}{p_end}{* nwversion}
