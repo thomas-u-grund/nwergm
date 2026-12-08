@@ -4,7 +4,7 @@ d Thomas U. Grund, RWTH Aachen University, www.grund.co.uk
 d email: thomas.u.grund@gmail.com
 d GPL-3.
 d Requires nwcommands (core), version 3.52.0 or later
-d Version: 1.19.0
+d Version: 1.20.0
 d Distribution-Date: 08dec2026
 f _nwergm_bip.ado
 f _nwergm_bip_curved.ado

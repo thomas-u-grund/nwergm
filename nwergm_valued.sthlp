@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.19.0  08dec2026 author: Thomas Grund}{...}
+{* *! version 1.20.0  08dec2026 author: Thomas Grund}{...}
 {vieweralsosee "nwergm" "help nwergm"}{...}
 {vieweralsosee "nwergm temporal" "help nwergm_temporal"}{...}
 
@@ -202,4 +202,4 @@ S() and Symmetrize() are available for the terms that sum over the dyads ({cmd:s
 {phang2}{cmd:. nwergm valued votes, terms(sum nonzero) reference(bernoulli)}{p_end}
 
 {hline}
-{pstd}{it:nwergm version 1.19.0, 8 December 2026}{p_end}{* nwversion}
+{pstd}{it:nwergm version 1.20.0, 8 December 2026}{p_end}{* nwversion}
