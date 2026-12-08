@@ -17,7 +17,7 @@ BEGIN
   TEXT      tx_h_nets 215 33 760 ., label("the networks of the sample")
   TEXT      tx_terms 10 56 200 ., label("terms")
   EDIT      ed_terms 215 54 560 ., nomem
-  TEXT      tx_h_terms 215 75 760 ., label("nwergm terms evaluated on the pooled sample, e.g. edges nodematch(x)")
+  TEXT      tx_h_terms 215 75 760 ., label("nwergm terms evaluated on the pooled sample, e.g. edges nodematch(x) structural(twopath); help nwergm_structural")
   TEXT      tx_nterms 10 98 200 ., label("nterms()")
   EDIT      ed_nterms 215 96 560 ., option(nterms) nomem
   TEXT      tx_h_nterms 215 117 760 ., label("terms evaluated on each network (R: N())")

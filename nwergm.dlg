@@ -1381,38 +1381,38 @@ BEGIN
 	cons.tx_ch2_cons.show
 	cons.cx_c_edges.show
 	cons.o_cx_c_edges.show
-	cons.tx_h151.show
+	cons.tx_h152.show
 	cons.cx_c_degrees.show
 	cons.o_cx_c_degrees.show
-	cons.tx_h152.show
+	cons.tx_h153.show
 	cons.cx_c_odegrees.show
 	cons.o_cx_c_odegrees.show
-	cons.tx_h153.show
+	cons.tx_h154.show
 	cons.cx_c_idegrees.show
 	cons.o_cx_c_idegrees.show
-	cons.tx_h154.show
+	cons.tx_h155.show
 	cons.cx_c_b1degrees.show
 	cons.o_cx_c_b1degrees.show
-	cons.tx_h155.show
+	cons.tx_h156.show
 	cons.cx_c_b2degrees.show
 	cons.o_cx_c_b2degrees.show
-	cons.tx_h156.show
+	cons.tx_h157.show
 	cons.cx_c_degreedist.show
 	cons.o_cx_c_degreedist.show
-	cons.tx_h157.show
+	cons.tx_h158.show
 	cons.cx_c_idegreedist.show
 	cons.o_cx_c_idegreedist.show
-	cons.tx_h158.show
+	cons.tx_h159.show
 	cons.cx_c_bd.show
 	cons.f_c_bd.show
 	cons.o_cx_c_bd.show
 	cons.o_f_c_bd.show
-	cons.tx_h159.show
+	cons.tx_h160.show
 	cons.cx_c_blocks.show
 	cons.f_c_blocks.show
 	cons.o_cx_c_blocks.show
 	cons.o_f_c_blocks.show
-	cons.tx_h160.show
+	cons.tx_h161.show
 	cons.cx_c_blockdiag.show
 	cons.f_c_blockdiag.show
 	cons.o_cx_c_blockdiag.show
@@ -1421,30 +1421,30 @@ END
 
 SCRIPT sh_cons_0_1
 BEGIN
-	cons.tx_h161.show
+	cons.tx_h162.show
 	cons.cx_c_fixedas.show
 	cons.f_c_fixedas.show
 	cons.o_cx_c_fixedas.show
 	cons.o_f_c_fixedas.show
-	cons.tx_h162.show
+	cons.tx_h163.show
 	cons.cx_c_fixallbut.show
 	cons.f_c_fixallbut.show
 	cons.o_cx_c_fixallbut.show
 	cons.o_f_c_fixallbut.show
-	cons.tx_h163.show
+	cons.tx_h164.show
 	cons.cx_c_observed.show
 	cons.o_cx_c_observed.show
-	cons.tx_h164.show
+	cons.tx_h165.show
 	cons.cx_c_egocentric.show
 	cons.f_c_egocentric.show
 	cons.o_cx_c_egocentric.show
 	cons.o_f_c_egocentric.show
-	cons.tx_h165.show
+	cons.tx_h166.show
 	cons.cx_c_dyadnoise.show
 	cons.f_c_dyadnoise.show
 	cons.o_cx_c_dyadnoise.show
 	cons.o_f_c_dyadnoise.show
-	cons.tx_h166.show
+	cons.tx_h167.show
 END
 
 SCRIPT sh_cons_0
@@ -1459,38 +1459,38 @@ BEGIN
 	cons.tx_ch2_cons.hide
 	cons.cx_c_edges.hide
 	cons.o_cx_c_edges.hide
-	cons.tx_h151.hide
+	cons.tx_h152.hide
 	cons.cx_c_degrees.hide
 	cons.o_cx_c_degrees.hide
-	cons.tx_h152.hide
+	cons.tx_h153.hide
 	cons.cx_c_odegrees.hide
 	cons.o_cx_c_odegrees.hide
-	cons.tx_h153.hide
+	cons.tx_h154.hide
 	cons.cx_c_idegrees.hide
 	cons.o_cx_c_idegrees.hide
-	cons.tx_h154.hide
+	cons.tx_h155.hide
 	cons.cx_c_b1degrees.hide
 	cons.o_cx_c_b1degrees.hide
-	cons.tx_h155.hide
+	cons.tx_h156.hide
 	cons.cx_c_b2degrees.hide
 	cons.o_cx_c_b2degrees.hide
-	cons.tx_h156.hide
+	cons.tx_h157.hide
 	cons.cx_c_degreedist.hide
 	cons.o_cx_c_degreedist.hide
-	cons.tx_h157.hide
+	cons.tx_h158.hide
 	cons.cx_c_idegreedist.hide
 	cons.o_cx_c_idegreedist.hide
-	cons.tx_h158.hide
+	cons.tx_h159.hide
 	cons.cx_c_bd.hide
 	cons.f_c_bd.hide
 	cons.o_cx_c_bd.hide
 	cons.o_f_c_bd.hide
-	cons.tx_h159.hide
+	cons.tx_h160.hide
 	cons.cx_c_blocks.hide
 	cons.f_c_blocks.hide
 	cons.o_cx_c_blocks.hide
 	cons.o_f_c_blocks.hide
-	cons.tx_h160.hide
+	cons.tx_h161.hide
 	cons.cx_c_blockdiag.hide
 	cons.f_c_blockdiag.hide
 	cons.o_cx_c_blockdiag.hide
@@ -1499,30 +1499,30 @@ END
 
 SCRIPT hi_cons_0_1
 BEGIN
-	cons.tx_h161.hide
+	cons.tx_h162.hide
 	cons.cx_c_fixedas.hide
 	cons.f_c_fixedas.hide
 	cons.o_cx_c_fixedas.hide
 	cons.o_f_c_fixedas.hide
-	cons.tx_h162.hide
+	cons.tx_h163.hide
 	cons.cx_c_fixallbut.hide
 	cons.f_c_fixallbut.hide
 	cons.o_cx_c_fixallbut.hide
 	cons.o_f_c_fixallbut.hide
-	cons.tx_h163.hide
+	cons.tx_h164.hide
 	cons.cx_c_observed.hide
 	cons.o_cx_c_observed.hide
-	cons.tx_h164.hide
+	cons.tx_h165.hide
 	cons.cx_c_egocentric.hide
 	cons.f_c_egocentric.hide
 	cons.o_cx_c_egocentric.hide
 	cons.o_f_c_egocentric.hide
-	cons.tx_h165.hide
+	cons.tx_h166.hide
 	cons.cx_c_dyadnoise.hide
 	cons.f_c_dyadnoise.hide
 	cons.o_cx_c_dyadnoise.hide
 	cons.o_f_c_dyadnoise.hide
-	cons.tx_h166.hide
+	cons.tx_h167.hide
 END
 
 SCRIPT hi_cons_0
@@ -1538,24 +1538,24 @@ BEGIN
 	cons.tx_n52_space.show
 	cons.tx_constraints_extra.show
 	cons.f_constraints_extra.show
-	cons.tx_h167.show
+	cons.tx_h168.show
 	cons.tx_obsconstraints_extra.show
 	cons.f_obsconstraints_extra.show
-	cons.tx_h168.show
+	cons.tx_h169.show
 	cons.tx_freedyads.show
 	cons.f_freedyads.show
-	cons.tx_h169.show
+	cons.tx_h170.show
 	cons.tx_blockdiag.show
 	cons.f_blockdiag.show
-	cons.tx_h170.show
-	cons.f_fixdensity.show
 	cons.tx_h171.show
+	cons.f_fixdensity.show
+	cons.tx_h172.show
 	cons.tx_mcmcprop.show
 	cons.f_mcmcprop.show
-	cons.tx_h172.show
+	cons.tx_h173.show
 	cons.tx_mcmcmaxedges.show
 	cons.f_mcmcmaxedges.show
-	cons.tx_h173.show
+	cons.tx_h174.show
 END
 
 SCRIPT sh_cons_1
@@ -1570,24 +1570,24 @@ BEGIN
 	cons.tx_n52_space.hide
 	cons.tx_constraints_extra.hide
 	cons.f_constraints_extra.hide
-	cons.tx_h167.hide
+	cons.tx_h168.hide
 	cons.tx_obsconstraints_extra.hide
 	cons.f_obsconstraints_extra.hide
-	cons.tx_h168.hide
+	cons.tx_h169.hide
 	cons.tx_freedyads.hide
 	cons.f_freedyads.hide
-	cons.tx_h169.hide
+	cons.tx_h170.hide
 	cons.tx_blockdiag.hide
 	cons.f_blockdiag.hide
-	cons.tx_h170.hide
-	cons.f_fixdensity.hide
 	cons.tx_h171.hide
+	cons.f_fixdensity.hide
+	cons.tx_h172.hide
 	cons.tx_mcmcprop.hide
 	cons.f_mcmcprop.hide
-	cons.tx_h172.hide
+	cons.tx_h173.hide
 	cons.tx_mcmcmaxedges.hide
 	cons.f_mcmcmaxedges.hide
-	cons.tx_h173.hide
+	cons.tx_h174.hide
 END
 
 SCRIPT hi_cons_1
@@ -1611,61 +1611,61 @@ SCRIPT sh_est_0_0
 BEGIN
 	est.tx_method.show
 	est.f_method.show
-	est.tx_h174.show
+	est.tx_h175.show
 	est.tx_estimate.show
 	est.f_estimate.show
-	est.tx_h175.show
+	est.tx_h176.show
 	est.tx_mainmethod.show
 	est.f_mainmethod.show
-	est.tx_h176.show
+	est.tx_h177.show
 	est.tx_mpletype.show
 	est.f_mpletype.show
-	est.tx_h177.show
+	est.tx_h178.show
 	est.tx_mplecheck.show
 	est.f_mplecheck.show
-	est.tx_h178.show
+	est.tx_h179.show
 	est.tx_mplecovariance.show
 	est.f_mplecovariance.show
-	est.tx_h179.show
+	est.tx_h180.show
 	est.tx_init.show
 	est.f_init.show
-	est.tx_h180.show
+	est.tx_h181.show
 	est.tx_mcmleiterations.show
 	est.f_mcmleiterations.show
-	est.tx_h181.show
+	est.tx_h182.show
 	est.tx_mcmleconfidence.show
 	est.f_mcmleconfidence.show
-	est.tx_h182.show
+	est.tx_h183.show
 	est.tx_mcmletermination.show
 	est.f_mcmletermination.show
-	est.tx_h183.show
+	est.tx_h184.show
 	est.tx_mcmlesteplength.show
 	est.f_mcmlesteplength.show
-	est.tx_h184.show
+	est.tx_h185.show
 	est.tx_mcmlestepmargin.show
 	est.f_mcmlestepmargin.show
-	est.tx_h185.show
+	est.tx_h186.show
 	est.tx_mcmleeffectivesize.show
 	est.f_mcmleeffectivesize.show
-	est.tx_h186.show
+	est.tx_h187.show
 	est.tx_mcmlemetric.show
 END
 
 SCRIPT sh_est_0_1
 BEGIN
 	est.f_mcmlemetric.show
-	est.tx_h187.show
-	est.f_mcmledampening.show
 	est.tx_h188.show
+	est.f_mcmledampening.show
+	est.tx_h189.show
 	est.tx_mcmledampminess.show
 	est.f_mcmledampminess.show
-	est.tx_h189.show
+	est.tx_h190.show
 	est.tx_mcmledamplevel.show
 	est.f_mcmledamplevel.show
-	est.tx_h190.show
+	est.tx_h191.show
 	est.tx_targetstats.show
 	est.f_targetstats.show
-	est.tx_h191.show
+	est.tx_h192.show
 END
 
 SCRIPT sh_est_0
@@ -1678,61 +1678,61 @@ SCRIPT hi_est_0_0
 BEGIN
 	est.tx_method.hide
 	est.f_method.hide
-	est.tx_h174.hide
+	est.tx_h175.hide
 	est.tx_estimate.hide
 	est.f_estimate.hide
-	est.tx_h175.hide
+	est.tx_h176.hide
 	est.tx_mainmethod.hide
 	est.f_mainmethod.hide
-	est.tx_h176.hide
+	est.tx_h177.hide
 	est.tx_mpletype.hide
 	est.f_mpletype.hide
-	est.tx_h177.hide
+	est.tx_h178.hide
 	est.tx_mplecheck.hide
 	est.f_mplecheck.hide
-	est.tx_h178.hide
+	est.tx_h179.hide
 	est.tx_mplecovariance.hide
 	est.f_mplecovariance.hide
-	est.tx_h179.hide
+	est.tx_h180.hide
 	est.tx_init.hide
 	est.f_init.hide
-	est.tx_h180.hide
+	est.tx_h181.hide
 	est.tx_mcmleiterations.hide
 	est.f_mcmleiterations.hide
-	est.tx_h181.hide
+	est.tx_h182.hide
 	est.tx_mcmleconfidence.hide
 	est.f_mcmleconfidence.hide
-	est.tx_h182.hide
+	est.tx_h183.hide
 	est.tx_mcmletermination.hide
 	est.f_mcmletermination.hide
-	est.tx_h183.hide
+	est.tx_h184.hide
 	est.tx_mcmlesteplength.hide
 	est.f_mcmlesteplength.hide
-	est.tx_h184.hide
+	est.tx_h185.hide
 	est.tx_mcmlestepmargin.hide
 	est.f_mcmlestepmargin.hide
-	est.tx_h185.hide
+	est.tx_h186.hide
 	est.tx_mcmleeffectivesize.hide
 	est.f_mcmleeffectivesize.hide
-	est.tx_h186.hide
+	est.tx_h187.hide
 	est.tx_mcmlemetric.hide
 END
 
 SCRIPT hi_est_0_1
 BEGIN
 	est.f_mcmlemetric.hide
-	est.tx_h187.hide
-	est.f_mcmledampening.hide
 	est.tx_h188.hide
+	est.f_mcmledampening.hide
+	est.tx_h189.hide
 	est.tx_mcmledampminess.hide
 	est.f_mcmledampminess.hide
-	est.tx_h189.hide
+	est.tx_h190.hide
 	est.tx_mcmledamplevel.hide
 	est.f_mcmledamplevel.hide
-	est.tx_h190.hide
+	est.tx_h191.hide
 	est.tx_targetstats.hide
 	est.f_targetstats.hide
-	est.tx_h191.hide
+	est.tx_h192.hide
 END
 
 SCRIPT hi_est_0
@@ -1745,51 +1745,51 @@ SCRIPT sh_est_1_0
 BEGIN
 	est.tx_proposal.show
 	est.f_proposal.show
-	est.tx_h210.show
+	est.tx_h211.show
 	est.tx_parallel.show
 	est.f_parallel.show
-	est.tx_h211.show
+	est.tx_h212.show
 	est.tx_cdnsteps.show
 	est.f_cdnsteps.show
-	est.tx_h212.show
+	est.tx_h213.show
 	est.tx_cdsamplesize.show
 	est.f_cdsamplesize.show
-	est.tx_h213.show
+	est.tx_h214.show
 	est.tx_saburnin.show
 	est.f_saburnin.show
-	est.tx_h214.show
+	est.tx_h215.show
 	est.tx_sainterval.show
 	est.f_sainterval.show
-	est.tx_h215.show
+	est.tx_h216.show
 	est.tx_saphase3.show
 	est.f_saphase3.show
-	est.tx_h216.show
+	est.tx_h217.show
 	est.tx_sagain.show
 	est.f_sagain.show
-	est.tx_h217.show
+	est.tx_h218.show
 	est.tx_sansub.show
 	est.f_sansub.show
-	est.tx_h218.show
+	est.tx_h219.show
 	est.tx_mcmcburnin.show
 	est.f_mcmcburnin.show
-	est.tx_h219.show
+	est.tx_h220.show
 	est.tx_mcmcinterval.show
 	est.f_mcmcinterval.show
-	est.tx_h220.show
+	est.tx_h221.show
 	est.tx_mcmcsamplesize.show
 	est.f_mcmcsamplesize.show
-	est.tx_h221.show
+	est.tx_h222.show
 	est.tx_seed.show
 	est.f_seed.show
-	est.tx_h222.show
+	est.tx_h223.show
 	est.f_spcache.show
 END
 
 SCRIPT sh_est_1_1
 BEGIN
-	est.tx_h223.show
-	est.f_nonative.show
 	est.tx_h224.show
+	est.f_nonative.show
+	est.tx_h225.show
 END
 
 SCRIPT sh_est_1
@@ -1802,51 +1802,51 @@ SCRIPT hi_est_1_0
 BEGIN
 	est.tx_proposal.hide
 	est.f_proposal.hide
-	est.tx_h210.hide
+	est.tx_h211.hide
 	est.tx_parallel.hide
 	est.f_parallel.hide
-	est.tx_h211.hide
+	est.tx_h212.hide
 	est.tx_cdnsteps.hide
 	est.f_cdnsteps.hide
-	est.tx_h212.hide
+	est.tx_h213.hide
 	est.tx_cdsamplesize.hide
 	est.f_cdsamplesize.hide
-	est.tx_h213.hide
+	est.tx_h214.hide
 	est.tx_saburnin.hide
 	est.f_saburnin.hide
-	est.tx_h214.hide
+	est.tx_h215.hide
 	est.tx_sainterval.hide
 	est.f_sainterval.hide
-	est.tx_h215.hide
+	est.tx_h216.hide
 	est.tx_saphase3.hide
 	est.f_saphase3.hide
-	est.tx_h216.hide
+	est.tx_h217.hide
 	est.tx_sagain.hide
 	est.f_sagain.hide
-	est.tx_h217.hide
+	est.tx_h218.hide
 	est.tx_sansub.hide
 	est.f_sansub.hide
-	est.tx_h218.hide
+	est.tx_h219.hide
 	est.tx_mcmcburnin.hide
 	est.f_mcmcburnin.hide
-	est.tx_h219.hide
+	est.tx_h220.hide
 	est.tx_mcmcinterval.hide
 	est.f_mcmcinterval.hide
-	est.tx_h220.hide
+	est.tx_h221.hide
 	est.tx_mcmcsamplesize.hide
 	est.f_mcmcsamplesize.hide
-	est.tx_h221.hide
+	est.tx_h222.hide
 	est.tx_seed.hide
 	est.f_seed.hide
-	est.tx_h222.hide
+	est.tx_h223.hide
 	est.f_spcache.hide
 END
 
 SCRIPT hi_est_1_1
 BEGIN
-	est.tx_h223.hide
-	est.f_nonative.hide
 	est.tx_h224.hide
+	est.f_nonative.hide
+	est.tx_h225.hide
 END
 
 SCRIPT hi_est_1
@@ -1859,51 +1859,51 @@ SCRIPT sh_est_2_0
 BEGIN
 	est.tx_san.show
 	est.f_san.show
-	est.tx_h225.show
+	est.tx_h226.show
 	est.tx_sansteps.show
 	est.f_sansteps.show
-	est.tx_h226.show
+	est.tx_h227.show
 	est.tx_santau.show
 	est.f_santau.show
-	est.tx_h227.show
+	est.tx_h228.show
 	est.tx_godfather.show
 	est.f_godfather.show
-	est.tx_h228.show
+	est.tx_h229.show
 	est.tx_bridgesteps.show
 	est.f_bridgesteps.show
-	est.tx_h229.show
+	est.tx_h230.show
 	est.tx_bridgesamplesize.show
 	est.f_bridgesamplesize.show
-	est.tx_h230.show
+	est.tx_h231.show
 	est.tx_bridgeinterval.show
 	est.f_bridgeinterval.show
-	est.tx_h231.show
-	est.f_nologlik.show
 	est.tx_h232.show
-	est.f_mcll.show
+	est.f_nologlik.show
 	est.tx_h233.show
-	est.f_exactll.show
+	est.f_mcll.show
 	est.tx_h234.show
-	est.f_nomcmcsample.show
+	est.f_exactll.show
 	est.tx_h235.show
-	est.f_verbose.show
+	est.f_nomcmcsample.show
 	est.tx_h236.show
+	est.f_verbose.show
+	est.tx_h237.show
 	est.tx_offset.show
 	est.f_offset.show
-	est.tx_h237.show
+	est.tx_h238.show
 	est.tx_coeflabel.show
 	est.f_coeflabel.show
-	est.tx_h238.show
+	est.tx_h239.show
 	est.tx_logstat.show
 	est.f_logstat.show
-	est.tx_h239.show
+	est.tx_h240.show
 END
 
 SCRIPT sh_est_2_1
 BEGIN
 	est.tx_expstat.show
 	est.f_expstat.show
-	est.tx_h240.show
+	est.tx_h241.show
 END
 
 SCRIPT sh_est_2
@@ -1916,51 +1916,51 @@ SCRIPT hi_est_2_0
 BEGIN
 	est.tx_san.hide
 	est.f_san.hide
-	est.tx_h225.hide
+	est.tx_h226.hide
 	est.tx_sansteps.hide
 	est.f_sansteps.hide
-	est.tx_h226.hide
+	est.tx_h227.hide
 	est.tx_santau.hide
 	est.f_santau.hide
-	est.tx_h227.hide
+	est.tx_h228.hide
 	est.tx_godfather.hide
 	est.f_godfather.hide
-	est.tx_h228.hide
+	est.tx_h229.hide
 	est.tx_bridgesteps.hide
 	est.f_bridgesteps.hide
-	est.tx_h229.hide
+	est.tx_h230.hide
 	est.tx_bridgesamplesize.hide
 	est.f_bridgesamplesize.hide
-	est.tx_h230.hide
+	est.tx_h231.hide
 	est.tx_bridgeinterval.hide
 	est.f_bridgeinterval.hide
-	est.tx_h231.hide
-	est.f_nologlik.hide
 	est.tx_h232.hide
-	est.f_mcll.hide
+	est.f_nologlik.hide
 	est.tx_h233.hide
-	est.f_exactll.hide
+	est.f_mcll.hide
 	est.tx_h234.hide
-	est.f_nomcmcsample.hide
+	est.f_exactll.hide
 	est.tx_h235.hide
-	est.f_verbose.hide
+	est.f_nomcmcsample.hide
 	est.tx_h236.hide
+	est.f_verbose.hide
+	est.tx_h237.hide
 	est.tx_offset.hide
 	est.f_offset.hide
-	est.tx_h237.hide
+	est.tx_h238.hide
 	est.tx_coeflabel.hide
 	est.f_coeflabel.hide
-	est.tx_h238.hide
+	est.tx_h239.hide
 	est.tx_logstat.hide
 	est.f_logstat.hide
-	est.tx_h239.hide
+	est.tx_h240.hide
 END
 
 SCRIPT hi_est_2_1
 BEGIN
 	est.tx_expstat.hide
 	est.f_expstat.hide
-	est.tx_h240.hide
+	est.tx_h241.hide
 END
 
 SCRIPT hi_est_2
@@ -2669,309 +2669,312 @@ BEGIN
 	oper.tx_op_offset_which.enable
 	oper.f_op_offset_which.enable
 	oper.tx_h149.enable
+	oper.tx_structural_extra.enable
+	oper.f_structural_extra.enable
+	oper.tx_h150.enable
 	oper.tx_operators_extra.enable
 	oper.f_operators_extra.enable
-	oper.tx_h150.enable
+	oper.tx_h151.enable
 	cons.cx_c_edges.enable
 	cons.o_cx_c_edges.enable
-	cons.tx_h151.enable
+	cons.tx_h152.enable
 	cons.cx_c_degrees.enable
 	cons.o_cx_c_degrees.enable
-	cons.tx_h152.enable
+	cons.tx_h153.enable
 	cons.cx_c_odegrees.enable
 	cons.o_cx_c_odegrees.enable
-	cons.tx_h153.enable
+	cons.tx_h154.enable
 	cons.cx_c_idegrees.enable
 	cons.o_cx_c_idegrees.enable
-	cons.tx_h154.enable
+	cons.tx_h155.enable
 	cons.cx_c_b1degrees.enable
 	cons.o_cx_c_b1degrees.enable
-	cons.tx_h155.enable
+	cons.tx_h156.enable
 	cons.cx_c_b2degrees.enable
 	cons.o_cx_c_b2degrees.enable
-	cons.tx_h156.enable
-	cons.cx_c_degreedist.enable
-	cons.o_cx_c_degreedist.enable
 END
 
 SCRIPT ty_auto_16
 BEGIN
 	cons.tx_h157.enable
+	cons.cx_c_degreedist.enable
+	cons.o_cx_c_degreedist.enable
+	cons.tx_h158.enable
 	cons.cx_c_idegreedist.enable
 	cons.o_cx_c_idegreedist.enable
-	cons.tx_h158.enable
+	cons.tx_h159.enable
 	cons.cx_c_bd.enable
 	cons.f_c_bd.enable
 	cons.o_cx_c_bd.enable
 	cons.o_f_c_bd.enable
-	cons.tx_h159.enable
+	cons.tx_h160.enable
 	cons.cx_c_blocks.enable
 	cons.f_c_blocks.enable
 	cons.o_cx_c_blocks.enable
 	cons.o_f_c_blocks.enable
-	cons.tx_h160.enable
+	cons.tx_h161.enable
 	cons.cx_c_blockdiag.enable
 	cons.f_c_blockdiag.enable
 	cons.o_cx_c_blockdiag.enable
 	cons.o_f_c_blockdiag.enable
-	cons.tx_h161.enable
+	cons.tx_h162.enable
 	cons.cx_c_fixedas.enable
 	cons.f_c_fixedas.enable
 	cons.o_cx_c_fixedas.enable
 	cons.o_f_c_fixedas.enable
-	cons.tx_h162.enable
+	cons.tx_h163.enable
 	cons.cx_c_fixallbut.enable
 	cons.f_c_fixallbut.enable
 	cons.o_cx_c_fixallbut.enable
 	cons.o_f_c_fixallbut.enable
-	cons.tx_h163.enable
+	cons.tx_h164.enable
 	cons.cx_c_observed.enable
 	cons.o_cx_c_observed.enable
-	cons.tx_h164.enable
+	cons.tx_h165.enable
 	cons.cx_c_egocentric.enable
 	cons.f_c_egocentric.enable
 	cons.o_cx_c_egocentric.enable
 	cons.o_f_c_egocentric.enable
-	cons.tx_h165.enable
-	cons.cx_c_dyadnoise.enable
-	cons.f_c_dyadnoise.enable
-	cons.o_cx_c_dyadnoise.enable
+	cons.tx_h166.enable
 END
 
 SCRIPT ty_auto_17
 BEGIN
+	cons.cx_c_dyadnoise.enable
+	cons.f_c_dyadnoise.enable
+	cons.o_cx_c_dyadnoise.enable
 	cons.o_f_c_dyadnoise.enable
-	cons.tx_h166.enable
+	cons.tx_h167.enable
 	cons.tx_constraints_extra.enable
 	cons.f_constraints_extra.enable
-	cons.tx_h167.enable
+	cons.tx_h168.enable
 	cons.tx_obsconstraints_extra.enable
 	cons.f_obsconstraints_extra.enable
-	cons.tx_h168.enable
+	cons.tx_h169.enable
 	cons.tx_freedyads.enable
 	cons.f_freedyads.enable
-	cons.tx_h169.enable
+	cons.tx_h170.enable
 	cons.tx_blockdiag.enable
 	cons.f_blockdiag.enable
-	cons.tx_h170.enable
-	cons.f_fixdensity.enable
 	cons.tx_h171.enable
+	cons.f_fixdensity.enable
+	cons.tx_h172.enable
 	cons.tx_mcmcprop.enable
 	cons.f_mcmcprop.enable
-	cons.tx_h172.enable
+	cons.tx_h173.enable
 	cons.tx_mcmcmaxedges.enable
 	cons.f_mcmcmaxedges.enable
-	cons.tx_h173.enable
+	cons.tx_h174.enable
 	est.tx_method.enable
 	est.f_method.enable
-	est.tx_h174.enable
+	est.tx_h175.enable
 	est.tx_estimate.enable
 	est.f_estimate.enable
-	est.tx_h175.enable
+	est.tx_h176.enable
 	est.tx_mainmethod.enable
 	est.f_mainmethod.enable
-	est.tx_h176.enable
+	est.tx_h177.enable
 	est.tx_mpletype.enable
 	est.f_mpletype.enable
-	est.tx_h177.enable
+	est.tx_h178.enable
 	est.tx_mplecheck.enable
 	est.f_mplecheck.enable
-	est.tx_h178.enable
-	est.tx_mplecovariance.enable
-	est.f_mplecovariance.enable
 	est.tx_h179.enable
 END
 
 SCRIPT ty_auto_18
 BEGIN
+	est.tx_mplecovariance.enable
+	est.f_mplecovariance.enable
+	est.tx_h180.enable
 	est.tx_init.enable
 	est.f_init.enable
-	est.tx_h180.enable
+	est.tx_h181.enable
 	est.tx_mcmleiterations.enable
 	est.f_mcmleiterations.enable
-	est.tx_h181.enable
+	est.tx_h182.enable
 	est.tx_mcmleconfidence.enable
 	est.f_mcmleconfidence.enable
-	est.tx_h182.enable
+	est.tx_h183.enable
 	est.tx_mcmletermination.enable
 	est.f_mcmletermination.enable
-	est.tx_h183.enable
+	est.tx_h184.enable
 	est.tx_mcmlesteplength.enable
 	est.f_mcmlesteplength.enable
-	est.tx_h184.enable
+	est.tx_h185.enable
 	est.tx_mcmlestepmargin.enable
 	est.f_mcmlestepmargin.enable
-	est.tx_h185.enable
+	est.tx_h186.enable
 	est.tx_mcmleeffectivesize.enable
 	est.f_mcmleeffectivesize.enable
-	est.tx_h186.enable
+	est.tx_h187.enable
 	est.tx_mcmlemetric.enable
 	est.f_mcmlemetric.enable
-	est.tx_h187.enable
-	est.f_mcmledampening.enable
 	est.tx_h188.enable
+	est.f_mcmledampening.enable
+	est.tx_h189.enable
 	est.tx_mcmledampminess.enable
 	est.f_mcmledampminess.enable
-	est.tx_h189.enable
+	est.tx_h190.enable
 	est.tx_mcmledamplevel.enable
 	est.f_mcmledamplevel.enable
-	est.tx_h190.enable
+	est.tx_h191.enable
 	est.tx_targetstats.enable
 	est.f_targetstats.enable
-	est.tx_h191.enable
+	est.tx_h192.enable
 	est.tx_proposal.enable
 	est.f_proposal.enable
-	est.tx_h210.enable
-	est.tx_parallel.enable
-	est.f_parallel.enable
 END
 
 SCRIPT ty_auto_19
 BEGIN
 	est.tx_h211.enable
+	est.tx_parallel.enable
+	est.f_parallel.enable
+	est.tx_h212.enable
 	est.tx_cdnsteps.enable
 	est.f_cdnsteps.enable
-	est.tx_h212.enable
+	est.tx_h213.enable
 	est.tx_cdsamplesize.enable
 	est.f_cdsamplesize.enable
-	est.tx_h213.enable
+	est.tx_h214.enable
 	est.tx_saburnin.enable
 	est.f_saburnin.enable
-	est.tx_h214.enable
+	est.tx_h215.enable
 	est.tx_sainterval.enable
 	est.f_sainterval.enable
-	est.tx_h215.enable
+	est.tx_h216.enable
 	est.tx_saphase3.enable
 	est.f_saphase3.enable
-	est.tx_h216.enable
+	est.tx_h217.enable
 	est.tx_sagain.enable
 	est.f_sagain.enable
-	est.tx_h217.enable
+	est.tx_h218.enable
 	est.tx_sansub.enable
 	est.f_sansub.enable
-	est.tx_h218.enable
+	est.tx_h219.enable
 	est.tx_mcmcburnin.enable
 	est.f_mcmcburnin.enable
-	est.tx_h219.enable
+	est.tx_h220.enable
 	est.tx_mcmcinterval.enable
 	est.f_mcmcinterval.enable
-	est.tx_h220.enable
+	est.tx_h221.enable
 	est.tx_mcmcsamplesize.enable
 	est.f_mcmcsamplesize.enable
-	est.tx_h221.enable
+	est.tx_h222.enable
 	est.tx_seed.enable
 	est.f_seed.enable
-	est.tx_h222.enable
-	est.f_spcache.enable
 	est.tx_h223.enable
-	est.f_nonative.enable
+	est.f_spcache.enable
 	est.tx_h224.enable
-	est.tx_san.enable
-	est.f_san.enable
+	est.f_nonative.enable
 END
 
 SCRIPT ty_auto_20
 BEGIN
 	est.tx_h225.enable
+	est.tx_san.enable
+	est.f_san.enable
+	est.tx_h226.enable
 	est.tx_sansteps.enable
 	est.f_sansteps.enable
-	est.tx_h226.enable
+	est.tx_h227.enable
 	est.tx_santau.enable
 	est.f_santau.enable
-	est.tx_h227.enable
+	est.tx_h228.enable
 	est.tx_godfather.enable
 	est.f_godfather.enable
-	est.tx_h228.enable
+	est.tx_h229.enable
 	est.tx_bridgesteps.enable
 	est.f_bridgesteps.enable
-	est.tx_h229.enable
+	est.tx_h230.enable
 	est.tx_bridgesamplesize.enable
 	est.f_bridgesamplesize.enable
-	est.tx_h230.enable
+	est.tx_h231.enable
 	est.tx_bridgeinterval.enable
 	est.f_bridgeinterval.enable
-	est.tx_h231.enable
-	est.f_nologlik.enable
 	est.tx_h232.enable
-	est.f_mcll.enable
+	est.f_nologlik.enable
 	est.tx_h233.enable
-	est.f_exactll.enable
+	est.f_mcll.enable
 	est.tx_h234.enable
-	est.f_nomcmcsample.enable
+	est.f_exactll.enable
 	est.tx_h235.enable
-	est.f_verbose.enable
+	est.f_nomcmcsample.enable
 	est.tx_h236.enable
+	est.f_verbose.enable
+	est.tx_h237.enable
 	est.tx_offset.enable
 	est.f_offset.enable
-	est.tx_h237.enable
+	est.tx_h238.enable
 	est.tx_coeflabel.enable
 	est.f_coeflabel.enable
-	est.tx_h238.enable
+	est.tx_h239.enable
 	est.tx_logstat.enable
 	est.f_logstat.enable
-	est.tx_h239.enable
-	est.tx_expstat.enable
-	est.f_expstat.enable
 END
 
 SCRIPT ty_auto_21
 BEGIN
 	est.tx_h240.enable
+	est.tx_expstat.enable
+	est.f_expstat.enable
+	est.tx_h241.enable
 	bayes.tx_chains.enable
 	bayes.f_chains.enable
-	bayes.tx_h192.enable
+	bayes.tx_h193.enable
 	bayes.tx_burnin.enable
 	bayes.f_burnin.enable
-	bayes.tx_h193.enable
+	bayes.tx_h194.enable
 	bayes.tx_iterations.enable
 	bayes.f_iterations.enable
-	bayes.tx_h194.enable
+	bayes.tx_h195.enable
 	bayes.tx_thin.enable
 	bayes.f_thin.enable
-	bayes.tx_h195.enable
+	bayes.tx_h196.enable
 	bayes.tx_auxiterations.enable
 	bayes.f_auxiterations.enable
-	bayes.tx_h196.enable
+	bayes.tx_h197.enable
 	bayes.tx_gamma.enable
 	bayes.f_gamma.enable
-	bayes.tx_h197.enable
+	bayes.tx_h198.enable
 	bayes.tx_proposalvar.enable
 	bayes.f_proposalvar.enable
-	bayes.tx_h198.enable
+	bayes.tx_h199.enable
 	bayes.tx_targetaccept.enable
 	bayes.f_targetaccept.enable
-	bayes.tx_h199.enable
+	bayes.tx_h200.enable
 	bayes.tx_dainflate.enable
 	bayes.f_dainflate.enable
-	bayes.tx_h200.enable
-	bayes.f_noadapt.enable
 	bayes.tx_h201.enable
-	bayes.f_nodelayed.enable
+	bayes.f_noadapt.enable
 	bayes.tx_h202.enable
+	bayes.f_nodelayed.enable
+	bayes.tx_h203.enable
 	bayes.tx_priormean.enable
 	bayes.f_priormean.enable
-	bayes.tx_h203.enable
+	bayes.tx_h204.enable
 	bayes.tx_priorvar.enable
 	bayes.f_priorvar.enable
-	bayes.tx_h204.enable
-	bayes.tx_priorcov.enable
-	bayes.f_priorcov.enable
 END
 
 SCRIPT ty_auto_22
 BEGIN
 	bayes.tx_h205.enable
+	bayes.tx_priorcov.enable
+	bayes.f_priorcov.enable
+	bayes.tx_h206.enable
 	bayes.tx_priordecay.enable
 	bayes.f_priordecay.enable
-	bayes.tx_h206.enable
+	bayes.tx_h207.enable
 	bayes.tx_startvals.enable
 	bayes.f_startvals.enable
-	bayes.tx_h207.enable
+	bayes.tx_h208.enable
 	bayes.tx_bframe.enable
 	bayes.f_bframe.enable
-	bayes.tx_h208.enable
-	bayes.f_nodraws.enable
 	bayes.tx_h209.enable
+	bayes.f_nodraws.enable
+	bayes.tx_h210.enable
 END
 
 SCRIPT ty_auto
@@ -3680,309 +3683,312 @@ BEGIN
 	oper.tx_op_offset_which.enable
 	oper.f_op_offset_which.enable
 	oper.tx_h149.enable
+	oper.tx_structural_extra.enable
+	oper.f_structural_extra.enable
+	oper.tx_h150.enable
 	oper.tx_operators_extra.enable
 	oper.f_operators_extra.enable
-	oper.tx_h150.enable
+	oper.tx_h151.enable
 	cons.cx_c_edges.enable
 	cons.o_cx_c_edges.enable
-	cons.tx_h151.enable
+	cons.tx_h152.enable
 	cons.cx_c_degrees.enable
 	cons.o_cx_c_degrees.enable
-	cons.tx_h152.enable
+	cons.tx_h153.enable
 	cons.cx_c_odegrees.disable
 	cons.o_cx_c_odegrees.disable
-	cons.tx_h153.disable
+	cons.tx_h154.disable
 	cons.cx_c_idegrees.disable
 	cons.o_cx_c_idegrees.disable
-	cons.tx_h154.disable
+	cons.tx_h155.disable
 	cons.cx_c_b1degrees.disable
 	cons.o_cx_c_b1degrees.disable
-	cons.tx_h155.disable
+	cons.tx_h156.disable
 	cons.cx_c_b2degrees.disable
 	cons.o_cx_c_b2degrees.disable
-	cons.tx_h156.disable
-	cons.cx_c_degreedist.enable
-	cons.o_cx_c_degreedist.enable
 END
 
 SCRIPT ty_u_16
 BEGIN
-	cons.tx_h157.enable
+	cons.tx_h157.disable
+	cons.cx_c_degreedist.enable
+	cons.o_cx_c_degreedist.enable
+	cons.tx_h158.enable
 	cons.cx_c_idegreedist.disable
 	cons.o_cx_c_idegreedist.disable
-	cons.tx_h158.disable
+	cons.tx_h159.disable
 	cons.cx_c_bd.enable
 	cons.f_c_bd.enable
 	cons.o_cx_c_bd.enable
 	cons.o_f_c_bd.enable
-	cons.tx_h159.enable
+	cons.tx_h160.enable
 	cons.cx_c_blocks.enable
 	cons.f_c_blocks.enable
 	cons.o_cx_c_blocks.enable
 	cons.o_f_c_blocks.enable
-	cons.tx_h160.enable
+	cons.tx_h161.enable
 	cons.cx_c_blockdiag.enable
 	cons.f_c_blockdiag.enable
 	cons.o_cx_c_blockdiag.enable
 	cons.o_f_c_blockdiag.enable
-	cons.tx_h161.enable
+	cons.tx_h162.enable
 	cons.cx_c_fixedas.enable
 	cons.f_c_fixedas.enable
 	cons.o_cx_c_fixedas.enable
 	cons.o_f_c_fixedas.enable
-	cons.tx_h162.enable
+	cons.tx_h163.enable
 	cons.cx_c_fixallbut.enable
 	cons.f_c_fixallbut.enable
 	cons.o_cx_c_fixallbut.enable
 	cons.o_f_c_fixallbut.enable
-	cons.tx_h163.enable
+	cons.tx_h164.enable
 	cons.cx_c_observed.enable
 	cons.o_cx_c_observed.enable
-	cons.tx_h164.enable
+	cons.tx_h165.enable
 	cons.cx_c_egocentric.enable
 	cons.f_c_egocentric.enable
 	cons.o_cx_c_egocentric.enable
 	cons.o_f_c_egocentric.enable
-	cons.tx_h165.enable
-	cons.cx_c_dyadnoise.enable
-	cons.f_c_dyadnoise.enable
-	cons.o_cx_c_dyadnoise.enable
+	cons.tx_h166.enable
 END
 
 SCRIPT ty_u_17
 BEGIN
+	cons.cx_c_dyadnoise.enable
+	cons.f_c_dyadnoise.enable
+	cons.o_cx_c_dyadnoise.enable
 	cons.o_f_c_dyadnoise.enable
-	cons.tx_h166.enable
+	cons.tx_h167.enable
 	cons.tx_constraints_extra.enable
 	cons.f_constraints_extra.enable
-	cons.tx_h167.enable
+	cons.tx_h168.enable
 	cons.tx_obsconstraints_extra.enable
 	cons.f_obsconstraints_extra.enable
-	cons.tx_h168.enable
+	cons.tx_h169.enable
 	cons.tx_freedyads.enable
 	cons.f_freedyads.enable
-	cons.tx_h169.enable
+	cons.tx_h170.enable
 	cons.tx_blockdiag.enable
 	cons.f_blockdiag.enable
-	cons.tx_h170.enable
-	cons.f_fixdensity.enable
 	cons.tx_h171.enable
+	cons.f_fixdensity.enable
+	cons.tx_h172.enable
 	cons.tx_mcmcprop.enable
 	cons.f_mcmcprop.enable
-	cons.tx_h172.enable
+	cons.tx_h173.enable
 	cons.tx_mcmcmaxedges.enable
 	cons.f_mcmcmaxedges.enable
-	cons.tx_h173.enable
+	cons.tx_h174.enable
 	est.tx_method.enable
 	est.f_method.enable
-	est.tx_h174.enable
+	est.tx_h175.enable
 	est.tx_estimate.enable
 	est.f_estimate.enable
-	est.tx_h175.enable
+	est.tx_h176.enable
 	est.tx_mainmethod.enable
 	est.f_mainmethod.enable
-	est.tx_h176.enable
+	est.tx_h177.enable
 	est.tx_mpletype.enable
 	est.f_mpletype.enable
-	est.tx_h177.enable
+	est.tx_h178.enable
 	est.tx_mplecheck.enable
 	est.f_mplecheck.enable
-	est.tx_h178.enable
-	est.tx_mplecovariance.enable
-	est.f_mplecovariance.enable
 	est.tx_h179.enable
 END
 
 SCRIPT ty_u_18
 BEGIN
+	est.tx_mplecovariance.enable
+	est.f_mplecovariance.enable
+	est.tx_h180.enable
 	est.tx_init.enable
 	est.f_init.enable
-	est.tx_h180.enable
+	est.tx_h181.enable
 	est.tx_mcmleiterations.enable
 	est.f_mcmleiterations.enable
-	est.tx_h181.enable
+	est.tx_h182.enable
 	est.tx_mcmleconfidence.enable
 	est.f_mcmleconfidence.enable
-	est.tx_h182.enable
+	est.tx_h183.enable
 	est.tx_mcmletermination.enable
 	est.f_mcmletermination.enable
-	est.tx_h183.enable
+	est.tx_h184.enable
 	est.tx_mcmlesteplength.enable
 	est.f_mcmlesteplength.enable
-	est.tx_h184.enable
+	est.tx_h185.enable
 	est.tx_mcmlestepmargin.enable
 	est.f_mcmlestepmargin.enable
-	est.tx_h185.enable
+	est.tx_h186.enable
 	est.tx_mcmleeffectivesize.enable
 	est.f_mcmleeffectivesize.enable
-	est.tx_h186.enable
+	est.tx_h187.enable
 	est.tx_mcmlemetric.enable
 	est.f_mcmlemetric.enable
-	est.tx_h187.enable
-	est.f_mcmledampening.enable
 	est.tx_h188.enable
+	est.f_mcmledampening.enable
+	est.tx_h189.enable
 	est.tx_mcmledampminess.enable
 	est.f_mcmledampminess.enable
-	est.tx_h189.enable
+	est.tx_h190.enable
 	est.tx_mcmledamplevel.enable
 	est.f_mcmledamplevel.enable
-	est.tx_h190.enable
+	est.tx_h191.enable
 	est.tx_targetstats.enable
 	est.f_targetstats.enable
-	est.tx_h191.enable
+	est.tx_h192.enable
 	est.tx_proposal.enable
 	est.f_proposal.enable
-	est.tx_h210.enable
-	est.tx_parallel.enable
-	est.f_parallel.enable
 END
 
 SCRIPT ty_u_19
 BEGIN
 	est.tx_h211.enable
+	est.tx_parallel.enable
+	est.f_parallel.enable
+	est.tx_h212.enable
 	est.tx_cdnsteps.enable
 	est.f_cdnsteps.enable
-	est.tx_h212.enable
+	est.tx_h213.enable
 	est.tx_cdsamplesize.enable
 	est.f_cdsamplesize.enable
-	est.tx_h213.enable
+	est.tx_h214.enable
 	est.tx_saburnin.enable
 	est.f_saburnin.enable
-	est.tx_h214.enable
+	est.tx_h215.enable
 	est.tx_sainterval.enable
 	est.f_sainterval.enable
-	est.tx_h215.enable
+	est.tx_h216.enable
 	est.tx_saphase3.enable
 	est.f_saphase3.enable
-	est.tx_h216.enable
+	est.tx_h217.enable
 	est.tx_sagain.enable
 	est.f_sagain.enable
-	est.tx_h217.enable
+	est.tx_h218.enable
 	est.tx_sansub.enable
 	est.f_sansub.enable
-	est.tx_h218.enable
+	est.tx_h219.enable
 	est.tx_mcmcburnin.enable
 	est.f_mcmcburnin.enable
-	est.tx_h219.enable
+	est.tx_h220.enable
 	est.tx_mcmcinterval.enable
 	est.f_mcmcinterval.enable
-	est.tx_h220.enable
+	est.tx_h221.enable
 	est.tx_mcmcsamplesize.enable
 	est.f_mcmcsamplesize.enable
-	est.tx_h221.enable
+	est.tx_h222.enable
 	est.tx_seed.enable
 	est.f_seed.enable
-	est.tx_h222.enable
-	est.f_spcache.enable
 	est.tx_h223.enable
-	est.f_nonative.enable
+	est.f_spcache.enable
 	est.tx_h224.enable
-	est.tx_san.enable
-	est.f_san.enable
+	est.f_nonative.enable
 END
 
 SCRIPT ty_u_20
 BEGIN
 	est.tx_h225.enable
+	est.tx_san.enable
+	est.f_san.enable
+	est.tx_h226.enable
 	est.tx_sansteps.enable
 	est.f_sansteps.enable
-	est.tx_h226.enable
+	est.tx_h227.enable
 	est.tx_santau.enable
 	est.f_santau.enable
-	est.tx_h227.enable
+	est.tx_h228.enable
 	est.tx_godfather.enable
 	est.f_godfather.enable
-	est.tx_h228.enable
+	est.tx_h229.enable
 	est.tx_bridgesteps.enable
 	est.f_bridgesteps.enable
-	est.tx_h229.enable
+	est.tx_h230.enable
 	est.tx_bridgesamplesize.enable
 	est.f_bridgesamplesize.enable
-	est.tx_h230.enable
+	est.tx_h231.enable
 	est.tx_bridgeinterval.enable
 	est.f_bridgeinterval.enable
-	est.tx_h231.enable
-	est.f_nologlik.enable
 	est.tx_h232.enable
-	est.f_mcll.enable
+	est.f_nologlik.enable
 	est.tx_h233.enable
-	est.f_exactll.enable
+	est.f_mcll.enable
 	est.tx_h234.enable
-	est.f_nomcmcsample.enable
+	est.f_exactll.enable
 	est.tx_h235.enable
-	est.f_verbose.enable
+	est.f_nomcmcsample.enable
 	est.tx_h236.enable
+	est.f_verbose.enable
+	est.tx_h237.enable
 	est.tx_offset.enable
 	est.f_offset.enable
-	est.tx_h237.enable
+	est.tx_h238.enable
 	est.tx_coeflabel.enable
 	est.f_coeflabel.enable
-	est.tx_h238.enable
+	est.tx_h239.enable
 	est.tx_logstat.enable
 	est.f_logstat.enable
-	est.tx_h239.enable
-	est.tx_expstat.enable
-	est.f_expstat.enable
 END
 
 SCRIPT ty_u_21
 BEGIN
 	est.tx_h240.enable
+	est.tx_expstat.enable
+	est.f_expstat.enable
+	est.tx_h241.enable
 	bayes.tx_chains.enable
 	bayes.f_chains.enable
-	bayes.tx_h192.enable
+	bayes.tx_h193.enable
 	bayes.tx_burnin.enable
 	bayes.f_burnin.enable
-	bayes.tx_h193.enable
+	bayes.tx_h194.enable
 	bayes.tx_iterations.enable
 	bayes.f_iterations.enable
-	bayes.tx_h194.enable
+	bayes.tx_h195.enable
 	bayes.tx_thin.enable
 	bayes.f_thin.enable
-	bayes.tx_h195.enable
+	bayes.tx_h196.enable
 	bayes.tx_auxiterations.enable
 	bayes.f_auxiterations.enable
-	bayes.tx_h196.enable
+	bayes.tx_h197.enable
 	bayes.tx_gamma.enable
 	bayes.f_gamma.enable
-	bayes.tx_h197.enable
+	bayes.tx_h198.enable
 	bayes.tx_proposalvar.enable
 	bayes.f_proposalvar.enable
-	bayes.tx_h198.enable
+	bayes.tx_h199.enable
 	bayes.tx_targetaccept.enable
 	bayes.f_targetaccept.enable
-	bayes.tx_h199.enable
+	bayes.tx_h200.enable
 	bayes.tx_dainflate.enable
 	bayes.f_dainflate.enable
-	bayes.tx_h200.enable
-	bayes.f_noadapt.enable
 	bayes.tx_h201.enable
-	bayes.f_nodelayed.enable
+	bayes.f_noadapt.enable
 	bayes.tx_h202.enable
+	bayes.f_nodelayed.enable
+	bayes.tx_h203.enable
 	bayes.tx_priormean.enable
 	bayes.f_priormean.enable
-	bayes.tx_h203.enable
+	bayes.tx_h204.enable
 	bayes.tx_priorvar.enable
 	bayes.f_priorvar.enable
-	bayes.tx_h204.enable
-	bayes.tx_priorcov.enable
-	bayes.f_priorcov.enable
 END
 
 SCRIPT ty_u_22
 BEGIN
 	bayes.tx_h205.enable
+	bayes.tx_priorcov.enable
+	bayes.f_priorcov.enable
+	bayes.tx_h206.enable
 	bayes.tx_priordecay.enable
 	bayes.f_priordecay.enable
-	bayes.tx_h206.enable
+	bayes.tx_h207.enable
 	bayes.tx_startvals.enable
 	bayes.f_startvals.enable
-	bayes.tx_h207.enable
+	bayes.tx_h208.enable
 	bayes.tx_bframe.enable
 	bayes.f_bframe.enable
-	bayes.tx_h208.enable
-	bayes.f_nodraws.enable
 	bayes.tx_h209.enable
+	bayes.f_nodraws.enable
+	bayes.tx_h210.enable
 END
 
 SCRIPT ty_u
@@ -4691,309 +4697,312 @@ BEGIN
 	oper.tx_op_offset_which.enable
 	oper.f_op_offset_which.enable
 	oper.tx_h149.enable
+	oper.tx_structural_extra.enable
+	oper.f_structural_extra.enable
+	oper.tx_h150.enable
 	oper.tx_operators_extra.enable
 	oper.f_operators_extra.enable
-	oper.tx_h150.enable
+	oper.tx_h151.enable
 	cons.cx_c_edges.enable
 	cons.o_cx_c_edges.enable
-	cons.tx_h151.enable
+	cons.tx_h152.enable
 	cons.cx_c_degrees.enable
 	cons.o_cx_c_degrees.enable
-	cons.tx_h152.enable
+	cons.tx_h153.enable
 	cons.cx_c_odegrees.enable
 	cons.o_cx_c_odegrees.enable
-	cons.tx_h153.enable
+	cons.tx_h154.enable
 	cons.cx_c_idegrees.enable
 	cons.o_cx_c_idegrees.enable
-	cons.tx_h154.enable
+	cons.tx_h155.enable
 	cons.cx_c_b1degrees.disable
 	cons.o_cx_c_b1degrees.disable
-	cons.tx_h155.disable
+	cons.tx_h156.disable
 	cons.cx_c_b2degrees.disable
 	cons.o_cx_c_b2degrees.disable
-	cons.tx_h156.disable
-	cons.cx_c_degreedist.enable
-	cons.o_cx_c_degreedist.enable
 END
 
 SCRIPT ty_d_16
 BEGIN
-	cons.tx_h157.enable
+	cons.tx_h157.disable
+	cons.cx_c_degreedist.enable
+	cons.o_cx_c_degreedist.enable
+	cons.tx_h158.enable
 	cons.cx_c_idegreedist.enable
 	cons.o_cx_c_idegreedist.enable
-	cons.tx_h158.enable
+	cons.tx_h159.enable
 	cons.cx_c_bd.enable
 	cons.f_c_bd.enable
 	cons.o_cx_c_bd.enable
 	cons.o_f_c_bd.enable
-	cons.tx_h159.enable
+	cons.tx_h160.enable
 	cons.cx_c_blocks.enable
 	cons.f_c_blocks.enable
 	cons.o_cx_c_blocks.enable
 	cons.o_f_c_blocks.enable
-	cons.tx_h160.enable
+	cons.tx_h161.enable
 	cons.cx_c_blockdiag.enable
 	cons.f_c_blockdiag.enable
 	cons.o_cx_c_blockdiag.enable
 	cons.o_f_c_blockdiag.enable
-	cons.tx_h161.enable
+	cons.tx_h162.enable
 	cons.cx_c_fixedas.enable
 	cons.f_c_fixedas.enable
 	cons.o_cx_c_fixedas.enable
 	cons.o_f_c_fixedas.enable
-	cons.tx_h162.enable
+	cons.tx_h163.enable
 	cons.cx_c_fixallbut.enable
 	cons.f_c_fixallbut.enable
 	cons.o_cx_c_fixallbut.enable
 	cons.o_f_c_fixallbut.enable
-	cons.tx_h163.enable
+	cons.tx_h164.enable
 	cons.cx_c_observed.enable
 	cons.o_cx_c_observed.enable
-	cons.tx_h164.enable
+	cons.tx_h165.enable
 	cons.cx_c_egocentric.enable
 	cons.f_c_egocentric.enable
 	cons.o_cx_c_egocentric.enable
 	cons.o_f_c_egocentric.enable
-	cons.tx_h165.enable
-	cons.cx_c_dyadnoise.enable
-	cons.f_c_dyadnoise.enable
-	cons.o_cx_c_dyadnoise.enable
+	cons.tx_h166.enable
 END
 
 SCRIPT ty_d_17
 BEGIN
+	cons.cx_c_dyadnoise.enable
+	cons.f_c_dyadnoise.enable
+	cons.o_cx_c_dyadnoise.enable
 	cons.o_f_c_dyadnoise.enable
-	cons.tx_h166.enable
+	cons.tx_h167.enable
 	cons.tx_constraints_extra.enable
 	cons.f_constraints_extra.enable
-	cons.tx_h167.enable
+	cons.tx_h168.enable
 	cons.tx_obsconstraints_extra.enable
 	cons.f_obsconstraints_extra.enable
-	cons.tx_h168.enable
+	cons.tx_h169.enable
 	cons.tx_freedyads.enable
 	cons.f_freedyads.enable
-	cons.tx_h169.enable
+	cons.tx_h170.enable
 	cons.tx_blockdiag.enable
 	cons.f_blockdiag.enable
-	cons.tx_h170.enable
-	cons.f_fixdensity.enable
 	cons.tx_h171.enable
+	cons.f_fixdensity.enable
+	cons.tx_h172.enable
 	cons.tx_mcmcprop.enable
 	cons.f_mcmcprop.enable
-	cons.tx_h172.enable
+	cons.tx_h173.enable
 	cons.tx_mcmcmaxedges.enable
 	cons.f_mcmcmaxedges.enable
-	cons.tx_h173.enable
+	cons.tx_h174.enable
 	est.tx_method.enable
 	est.f_method.enable
-	est.tx_h174.enable
+	est.tx_h175.enable
 	est.tx_estimate.enable
 	est.f_estimate.enable
-	est.tx_h175.enable
+	est.tx_h176.enable
 	est.tx_mainmethod.enable
 	est.f_mainmethod.enable
-	est.tx_h176.enable
+	est.tx_h177.enable
 	est.tx_mpletype.enable
 	est.f_mpletype.enable
-	est.tx_h177.enable
+	est.tx_h178.enable
 	est.tx_mplecheck.enable
 	est.f_mplecheck.enable
-	est.tx_h178.enable
-	est.tx_mplecovariance.enable
-	est.f_mplecovariance.enable
 	est.tx_h179.enable
 END
 
 SCRIPT ty_d_18
 BEGIN
+	est.tx_mplecovariance.enable
+	est.f_mplecovariance.enable
+	est.tx_h180.enable
 	est.tx_init.enable
 	est.f_init.enable
-	est.tx_h180.enable
+	est.tx_h181.enable
 	est.tx_mcmleiterations.enable
 	est.f_mcmleiterations.enable
-	est.tx_h181.enable
+	est.tx_h182.enable
 	est.tx_mcmleconfidence.enable
 	est.f_mcmleconfidence.enable
-	est.tx_h182.enable
+	est.tx_h183.enable
 	est.tx_mcmletermination.enable
 	est.f_mcmletermination.enable
-	est.tx_h183.enable
+	est.tx_h184.enable
 	est.tx_mcmlesteplength.enable
 	est.f_mcmlesteplength.enable
-	est.tx_h184.enable
+	est.tx_h185.enable
 	est.tx_mcmlestepmargin.enable
 	est.f_mcmlestepmargin.enable
-	est.tx_h185.enable
+	est.tx_h186.enable
 	est.tx_mcmleeffectivesize.enable
 	est.f_mcmleeffectivesize.enable
-	est.tx_h186.enable
+	est.tx_h187.enable
 	est.tx_mcmlemetric.enable
 	est.f_mcmlemetric.enable
-	est.tx_h187.enable
-	est.f_mcmledampening.enable
 	est.tx_h188.enable
+	est.f_mcmledampening.enable
+	est.tx_h189.enable
 	est.tx_mcmledampminess.enable
 	est.f_mcmledampminess.enable
-	est.tx_h189.enable
+	est.tx_h190.enable
 	est.tx_mcmledamplevel.enable
 	est.f_mcmledamplevel.enable
-	est.tx_h190.enable
+	est.tx_h191.enable
 	est.tx_targetstats.enable
 	est.f_targetstats.enable
-	est.tx_h191.enable
+	est.tx_h192.enable
 	est.tx_proposal.enable
 	est.f_proposal.enable
-	est.tx_h210.enable
-	est.tx_parallel.enable
-	est.f_parallel.enable
 END
 
 SCRIPT ty_d_19
 BEGIN
 	est.tx_h211.enable
+	est.tx_parallel.enable
+	est.f_parallel.enable
+	est.tx_h212.enable
 	est.tx_cdnsteps.enable
 	est.f_cdnsteps.enable
-	est.tx_h212.enable
+	est.tx_h213.enable
 	est.tx_cdsamplesize.enable
 	est.f_cdsamplesize.enable
-	est.tx_h213.enable
+	est.tx_h214.enable
 	est.tx_saburnin.enable
 	est.f_saburnin.enable
-	est.tx_h214.enable
+	est.tx_h215.enable
 	est.tx_sainterval.enable
 	est.f_sainterval.enable
-	est.tx_h215.enable
+	est.tx_h216.enable
 	est.tx_saphase3.enable
 	est.f_saphase3.enable
-	est.tx_h216.enable
+	est.tx_h217.enable
 	est.tx_sagain.enable
 	est.f_sagain.enable
-	est.tx_h217.enable
+	est.tx_h218.enable
 	est.tx_sansub.enable
 	est.f_sansub.enable
-	est.tx_h218.enable
+	est.tx_h219.enable
 	est.tx_mcmcburnin.enable
 	est.f_mcmcburnin.enable
-	est.tx_h219.enable
+	est.tx_h220.enable
 	est.tx_mcmcinterval.enable
 	est.f_mcmcinterval.enable
-	est.tx_h220.enable
+	est.tx_h221.enable
 	est.tx_mcmcsamplesize.enable
 	est.f_mcmcsamplesize.enable
-	est.tx_h221.enable
+	est.tx_h222.enable
 	est.tx_seed.enable
 	est.f_seed.enable
-	est.tx_h222.enable
-	est.f_spcache.enable
 	est.tx_h223.enable
-	est.f_nonative.enable
+	est.f_spcache.enable
 	est.tx_h224.enable
-	est.tx_san.enable
-	est.f_san.enable
+	est.f_nonative.enable
 END
 
 SCRIPT ty_d_20
 BEGIN
 	est.tx_h225.enable
+	est.tx_san.enable
+	est.f_san.enable
+	est.tx_h226.enable
 	est.tx_sansteps.enable
 	est.f_sansteps.enable
-	est.tx_h226.enable
+	est.tx_h227.enable
 	est.tx_santau.enable
 	est.f_santau.enable
-	est.tx_h227.enable
+	est.tx_h228.enable
 	est.tx_godfather.enable
 	est.f_godfather.enable
-	est.tx_h228.enable
+	est.tx_h229.enable
 	est.tx_bridgesteps.enable
 	est.f_bridgesteps.enable
-	est.tx_h229.enable
+	est.tx_h230.enable
 	est.tx_bridgesamplesize.enable
 	est.f_bridgesamplesize.enable
-	est.tx_h230.enable
+	est.tx_h231.enable
 	est.tx_bridgeinterval.enable
 	est.f_bridgeinterval.enable
-	est.tx_h231.enable
-	est.f_nologlik.enable
 	est.tx_h232.enable
-	est.f_mcll.enable
+	est.f_nologlik.enable
 	est.tx_h233.enable
-	est.f_exactll.enable
+	est.f_mcll.enable
 	est.tx_h234.enable
-	est.f_nomcmcsample.enable
+	est.f_exactll.enable
 	est.tx_h235.enable
-	est.f_verbose.enable
+	est.f_nomcmcsample.enable
 	est.tx_h236.enable
+	est.f_verbose.enable
+	est.tx_h237.enable
 	est.tx_offset.enable
 	est.f_offset.enable
-	est.tx_h237.enable
+	est.tx_h238.enable
 	est.tx_coeflabel.enable
 	est.f_coeflabel.enable
-	est.tx_h238.enable
+	est.tx_h239.enable
 	est.tx_logstat.enable
 	est.f_logstat.enable
-	est.tx_h239.enable
-	est.tx_expstat.enable
-	est.f_expstat.enable
 END
 
 SCRIPT ty_d_21
 BEGIN
 	est.tx_h240.enable
+	est.tx_expstat.enable
+	est.f_expstat.enable
+	est.tx_h241.enable
 	bayes.tx_chains.enable
 	bayes.f_chains.enable
-	bayes.tx_h192.enable
+	bayes.tx_h193.enable
 	bayes.tx_burnin.enable
 	bayes.f_burnin.enable
-	bayes.tx_h193.enable
+	bayes.tx_h194.enable
 	bayes.tx_iterations.enable
 	bayes.f_iterations.enable
-	bayes.tx_h194.enable
+	bayes.tx_h195.enable
 	bayes.tx_thin.enable
 	bayes.f_thin.enable
-	bayes.tx_h195.enable
+	bayes.tx_h196.enable
 	bayes.tx_auxiterations.enable
 	bayes.f_auxiterations.enable
-	bayes.tx_h196.enable
+	bayes.tx_h197.enable
 	bayes.tx_gamma.enable
 	bayes.f_gamma.enable
-	bayes.tx_h197.enable
+	bayes.tx_h198.enable
 	bayes.tx_proposalvar.enable
 	bayes.f_proposalvar.enable
-	bayes.tx_h198.enable
+	bayes.tx_h199.enable
 	bayes.tx_targetaccept.enable
 	bayes.f_targetaccept.enable
-	bayes.tx_h199.enable
+	bayes.tx_h200.enable
 	bayes.tx_dainflate.enable
 	bayes.f_dainflate.enable
-	bayes.tx_h200.enable
-	bayes.f_noadapt.enable
 	bayes.tx_h201.enable
-	bayes.f_nodelayed.enable
+	bayes.f_noadapt.enable
 	bayes.tx_h202.enable
+	bayes.f_nodelayed.enable
+	bayes.tx_h203.enable
 	bayes.tx_priormean.enable
 	bayes.f_priormean.enable
-	bayes.tx_h203.enable
+	bayes.tx_h204.enable
 	bayes.tx_priorvar.enable
 	bayes.f_priorvar.enable
-	bayes.tx_h204.enable
-	bayes.tx_priorcov.enable
-	bayes.f_priorcov.enable
 END
 
 SCRIPT ty_d_22
 BEGIN
 	bayes.tx_h205.enable
+	bayes.tx_priorcov.enable
+	bayes.f_priorcov.enable
+	bayes.tx_h206.enable
 	bayes.tx_priordecay.enable
 	bayes.f_priordecay.enable
-	bayes.tx_h206.enable
+	bayes.tx_h207.enable
 	bayes.tx_startvals.enable
 	bayes.f_startvals.enable
-	bayes.tx_h207.enable
+	bayes.tx_h208.enable
 	bayes.tx_bframe.enable
 	bayes.f_bframe.enable
-	bayes.tx_h208.enable
-	bayes.f_nodraws.enable
 	bayes.tx_h209.enable
+	bayes.f_nodraws.enable
+	bayes.tx_h210.enable
 END
 
 SCRIPT ty_d
@@ -5702,309 +5711,312 @@ BEGIN
 	oper.tx_op_offset_which.enable
 	oper.f_op_offset_which.enable
 	oper.tx_h149.enable
+	oper.tx_structural_extra.disable
+	oper.f_structural_extra.disable
+	oper.tx_h150.disable
 	oper.tx_operators_extra.enable
 	oper.f_operators_extra.enable
-	oper.tx_h150.enable
+	oper.tx_h151.enable
 	cons.cx_c_edges.enable
 	cons.o_cx_c_edges.enable
-	cons.tx_h151.enable
+	cons.tx_h152.enable
 	cons.cx_c_degrees.enable
 	cons.o_cx_c_degrees.enable
-	cons.tx_h152.enable
+	cons.tx_h153.enable
 	cons.cx_c_odegrees.disable
 	cons.o_cx_c_odegrees.disable
-	cons.tx_h153.disable
+	cons.tx_h154.disable
 	cons.cx_c_idegrees.disable
 	cons.o_cx_c_idegrees.disable
-	cons.tx_h154.disable
+	cons.tx_h155.disable
 	cons.cx_c_b1degrees.enable
 	cons.o_cx_c_b1degrees.enable
-	cons.tx_h155.enable
+	cons.tx_h156.enable
 	cons.cx_c_b2degrees.enable
 	cons.o_cx_c_b2degrees.enable
-	cons.tx_h156.enable
-	cons.cx_c_degreedist.enable
-	cons.o_cx_c_degreedist.enable
 END
 
 SCRIPT ty_b_16
 BEGIN
 	cons.tx_h157.enable
+	cons.cx_c_degreedist.enable
+	cons.o_cx_c_degreedist.enable
+	cons.tx_h158.enable
 	cons.cx_c_idegreedist.disable
 	cons.o_cx_c_idegreedist.disable
-	cons.tx_h158.disable
+	cons.tx_h159.disable
 	cons.cx_c_bd.enable
 	cons.f_c_bd.enable
 	cons.o_cx_c_bd.enable
 	cons.o_f_c_bd.enable
-	cons.tx_h159.enable
+	cons.tx_h160.enable
 	cons.cx_c_blocks.enable
 	cons.f_c_blocks.enable
 	cons.o_cx_c_blocks.enable
 	cons.o_f_c_blocks.enable
-	cons.tx_h160.enable
+	cons.tx_h161.enable
 	cons.cx_c_blockdiag.enable
 	cons.f_c_blockdiag.enable
 	cons.o_cx_c_blockdiag.enable
 	cons.o_f_c_blockdiag.enable
-	cons.tx_h161.enable
+	cons.tx_h162.enable
 	cons.cx_c_fixedas.enable
 	cons.f_c_fixedas.enable
 	cons.o_cx_c_fixedas.enable
 	cons.o_f_c_fixedas.enable
-	cons.tx_h162.enable
+	cons.tx_h163.enable
 	cons.cx_c_fixallbut.enable
 	cons.f_c_fixallbut.enable
 	cons.o_cx_c_fixallbut.enable
 	cons.o_f_c_fixallbut.enable
-	cons.tx_h163.enable
+	cons.tx_h164.enable
 	cons.cx_c_observed.enable
 	cons.o_cx_c_observed.enable
-	cons.tx_h164.enable
+	cons.tx_h165.enable
 	cons.cx_c_egocentric.enable
 	cons.f_c_egocentric.enable
 	cons.o_cx_c_egocentric.enable
 	cons.o_f_c_egocentric.enable
-	cons.tx_h165.enable
-	cons.cx_c_dyadnoise.enable
-	cons.f_c_dyadnoise.enable
-	cons.o_cx_c_dyadnoise.enable
+	cons.tx_h166.enable
 END
 
 SCRIPT ty_b_17
 BEGIN
+	cons.cx_c_dyadnoise.enable
+	cons.f_c_dyadnoise.enable
+	cons.o_cx_c_dyadnoise.enable
 	cons.o_f_c_dyadnoise.enable
-	cons.tx_h166.enable
+	cons.tx_h167.enable
 	cons.tx_constraints_extra.enable
 	cons.f_constraints_extra.enable
-	cons.tx_h167.enable
+	cons.tx_h168.enable
 	cons.tx_obsconstraints_extra.enable
 	cons.f_obsconstraints_extra.enable
-	cons.tx_h168.enable
+	cons.tx_h169.enable
 	cons.tx_freedyads.enable
 	cons.f_freedyads.enable
-	cons.tx_h169.enable
+	cons.tx_h170.enable
 	cons.tx_blockdiag.enable
 	cons.f_blockdiag.enable
-	cons.tx_h170.enable
-	cons.f_fixdensity.enable
 	cons.tx_h171.enable
+	cons.f_fixdensity.enable
+	cons.tx_h172.enable
 	cons.tx_mcmcprop.enable
 	cons.f_mcmcprop.enable
-	cons.tx_h172.enable
+	cons.tx_h173.enable
 	cons.tx_mcmcmaxedges.enable
 	cons.f_mcmcmaxedges.enable
-	cons.tx_h173.enable
+	cons.tx_h174.enable
 	est.tx_method.enable
 	est.f_method.enable
-	est.tx_h174.enable
+	est.tx_h175.enable
 	est.tx_estimate.enable
 	est.f_estimate.enable
-	est.tx_h175.enable
+	est.tx_h176.enable
 	est.tx_mainmethod.enable
 	est.f_mainmethod.enable
-	est.tx_h176.enable
+	est.tx_h177.enable
 	est.tx_mpletype.enable
 	est.f_mpletype.enable
-	est.tx_h177.enable
+	est.tx_h178.enable
 	est.tx_mplecheck.enable
 	est.f_mplecheck.enable
-	est.tx_h178.enable
-	est.tx_mplecovariance.enable
-	est.f_mplecovariance.enable
 	est.tx_h179.enable
 END
 
 SCRIPT ty_b_18
 BEGIN
+	est.tx_mplecovariance.enable
+	est.f_mplecovariance.enable
+	est.tx_h180.enable
 	est.tx_init.enable
 	est.f_init.enable
-	est.tx_h180.enable
+	est.tx_h181.enable
 	est.tx_mcmleiterations.enable
 	est.f_mcmleiterations.enable
-	est.tx_h181.enable
+	est.tx_h182.enable
 	est.tx_mcmleconfidence.enable
 	est.f_mcmleconfidence.enable
-	est.tx_h182.enable
+	est.tx_h183.enable
 	est.tx_mcmletermination.enable
 	est.f_mcmletermination.enable
-	est.tx_h183.enable
+	est.tx_h184.enable
 	est.tx_mcmlesteplength.enable
 	est.f_mcmlesteplength.enable
-	est.tx_h184.enable
+	est.tx_h185.enable
 	est.tx_mcmlestepmargin.enable
 	est.f_mcmlestepmargin.enable
-	est.tx_h185.enable
+	est.tx_h186.enable
 	est.tx_mcmleeffectivesize.enable
 	est.f_mcmleeffectivesize.enable
-	est.tx_h186.enable
+	est.tx_h187.enable
 	est.tx_mcmlemetric.enable
 	est.f_mcmlemetric.enable
-	est.tx_h187.enable
-	est.f_mcmledampening.enable
 	est.tx_h188.enable
+	est.f_mcmledampening.enable
+	est.tx_h189.enable
 	est.tx_mcmledampminess.enable
 	est.f_mcmledampminess.enable
-	est.tx_h189.enable
+	est.tx_h190.enable
 	est.tx_mcmledamplevel.enable
 	est.f_mcmledamplevel.enable
-	est.tx_h190.enable
+	est.tx_h191.enable
 	est.tx_targetstats.enable
 	est.f_targetstats.enable
-	est.tx_h191.enable
+	est.tx_h192.enable
 	est.tx_proposal.enable
 	est.f_proposal.enable
-	est.tx_h210.enable
-	est.tx_parallel.enable
-	est.f_parallel.enable
 END
 
 SCRIPT ty_b_19
 BEGIN
 	est.tx_h211.enable
+	est.tx_parallel.enable
+	est.f_parallel.enable
+	est.tx_h212.enable
 	est.tx_cdnsteps.enable
 	est.f_cdnsteps.enable
-	est.tx_h212.enable
+	est.tx_h213.enable
 	est.tx_cdsamplesize.enable
 	est.f_cdsamplesize.enable
-	est.tx_h213.enable
+	est.tx_h214.enable
 	est.tx_saburnin.enable
 	est.f_saburnin.enable
-	est.tx_h214.enable
+	est.tx_h215.enable
 	est.tx_sainterval.enable
 	est.f_sainterval.enable
-	est.tx_h215.enable
+	est.tx_h216.enable
 	est.tx_saphase3.enable
 	est.f_saphase3.enable
-	est.tx_h216.enable
+	est.tx_h217.enable
 	est.tx_sagain.enable
 	est.f_sagain.enable
-	est.tx_h217.enable
+	est.tx_h218.enable
 	est.tx_sansub.enable
 	est.f_sansub.enable
-	est.tx_h218.enable
+	est.tx_h219.enable
 	est.tx_mcmcburnin.enable
 	est.f_mcmcburnin.enable
-	est.tx_h219.enable
+	est.tx_h220.enable
 	est.tx_mcmcinterval.enable
 	est.f_mcmcinterval.enable
-	est.tx_h220.enable
+	est.tx_h221.enable
 	est.tx_mcmcsamplesize.enable
 	est.f_mcmcsamplesize.enable
-	est.tx_h221.enable
+	est.tx_h222.enable
 	est.tx_seed.enable
 	est.f_seed.enable
-	est.tx_h222.enable
-	est.f_spcache.enable
 	est.tx_h223.enable
-	est.f_nonative.enable
+	est.f_spcache.enable
 	est.tx_h224.enable
-	est.tx_san.enable
-	est.f_san.enable
+	est.f_nonative.enable
 END
 
 SCRIPT ty_b_20
 BEGIN
 	est.tx_h225.enable
+	est.tx_san.enable
+	est.f_san.enable
+	est.tx_h226.enable
 	est.tx_sansteps.enable
 	est.f_sansteps.enable
-	est.tx_h226.enable
+	est.tx_h227.enable
 	est.tx_santau.enable
 	est.f_santau.enable
-	est.tx_h227.enable
+	est.tx_h228.enable
 	est.tx_godfather.enable
 	est.f_godfather.enable
-	est.tx_h228.enable
+	est.tx_h229.enable
 	est.tx_bridgesteps.enable
 	est.f_bridgesteps.enable
-	est.tx_h229.enable
+	est.tx_h230.enable
 	est.tx_bridgesamplesize.enable
 	est.f_bridgesamplesize.enable
-	est.tx_h230.enable
+	est.tx_h231.enable
 	est.tx_bridgeinterval.enable
 	est.f_bridgeinterval.enable
-	est.tx_h231.enable
-	est.f_nologlik.enable
 	est.tx_h232.enable
-	est.f_mcll.enable
+	est.f_nologlik.enable
 	est.tx_h233.enable
-	est.f_exactll.enable
+	est.f_mcll.enable
 	est.tx_h234.enable
-	est.f_nomcmcsample.enable
+	est.f_exactll.enable
 	est.tx_h235.enable
-	est.f_verbose.enable
+	est.f_nomcmcsample.enable
 	est.tx_h236.enable
+	est.f_verbose.enable
+	est.tx_h237.enable
 	est.tx_offset.enable
 	est.f_offset.enable
-	est.tx_h237.enable
+	est.tx_h238.enable
 	est.tx_coeflabel.enable
 	est.f_coeflabel.enable
-	est.tx_h238.enable
+	est.tx_h239.enable
 	est.tx_logstat.enable
 	est.f_logstat.enable
-	est.tx_h239.enable
-	est.tx_expstat.enable
-	est.f_expstat.enable
 END
 
 SCRIPT ty_b_21
 BEGIN
 	est.tx_h240.enable
+	est.tx_expstat.enable
+	est.f_expstat.enable
+	est.tx_h241.enable
 	bayes.tx_chains.enable
 	bayes.f_chains.enable
-	bayes.tx_h192.enable
+	bayes.tx_h193.enable
 	bayes.tx_burnin.enable
 	bayes.f_burnin.enable
-	bayes.tx_h193.enable
+	bayes.tx_h194.enable
 	bayes.tx_iterations.enable
 	bayes.f_iterations.enable
-	bayes.tx_h194.enable
+	bayes.tx_h195.enable
 	bayes.tx_thin.enable
 	bayes.f_thin.enable
-	bayes.tx_h195.enable
+	bayes.tx_h196.enable
 	bayes.tx_auxiterations.enable
 	bayes.f_auxiterations.enable
-	bayes.tx_h196.enable
+	bayes.tx_h197.enable
 	bayes.tx_gamma.enable
 	bayes.f_gamma.enable
-	bayes.tx_h197.enable
+	bayes.tx_h198.enable
 	bayes.tx_proposalvar.enable
 	bayes.f_proposalvar.enable
-	bayes.tx_h198.enable
+	bayes.tx_h199.enable
 	bayes.tx_targetaccept.enable
 	bayes.f_targetaccept.enable
-	bayes.tx_h199.enable
+	bayes.tx_h200.enable
 	bayes.tx_dainflate.enable
 	bayes.f_dainflate.enable
-	bayes.tx_h200.enable
-	bayes.f_noadapt.enable
 	bayes.tx_h201.enable
-	bayes.f_nodelayed.enable
+	bayes.f_noadapt.enable
 	bayes.tx_h202.enable
+	bayes.f_nodelayed.enable
+	bayes.tx_h203.enable
 	bayes.tx_priormean.enable
 	bayes.f_priormean.enable
-	bayes.tx_h203.enable
+	bayes.tx_h204.enable
 	bayes.tx_priorvar.enable
 	bayes.f_priorvar.enable
-	bayes.tx_h204.enable
-	bayes.tx_priorcov.enable
-	bayes.f_priorcov.enable
 END
 
 SCRIPT ty_b_22
 BEGIN
 	bayes.tx_h205.enable
+	bayes.tx_priorcov.enable
+	bayes.f_priorcov.enable
+	bayes.tx_h206.enable
 	bayes.tx_priordecay.enable
 	bayes.f_priordecay.enable
-	bayes.tx_h206.enable
+	bayes.tx_h207.enable
 	bayes.tx_startvals.enable
 	bayes.f_startvals.enable
-	bayes.tx_h207.enable
+	bayes.tx_h208.enable
 	bayes.tx_bframe.enable
 	bayes.f_bframe.enable
-	bayes.tx_h208.enable
-	bayes.f_nodraws.enable
 	bayes.tx_h209.enable
+	bayes.f_nodraws.enable
+	bayes.tx_h210.enable
 END
 
 SCRIPT ty_b
@@ -6728,9 +6740,13 @@ BEGIN
   TEXT      tx_op_offset_which 584 285 43 ., label("which:")
   EDIT      f_op_offset_which 627 283 80 ., nomem
   TEXT      tx_h149 715 285 270 ., label("held at coef (default 0)")
-  TEXT      tx_operators_extra 10 306 200 ., label("Other operator calls (typed)")
-  EDIT      f_operators_extra 215 304 330 ., option(operators) nomem
-  TEXT      tx_h150 555 306 430 ., label("added to operators(); blank-separated")
+  TEXT      tx_s304_oper 10 306 960 ., label("== Structural terms typed in R ergm syntax (not for two-mode networks) ==")
+  TEXT      tx_structural_extra 10 327 200 ., label("Further structural terms (R ergm)")
+  EDIT      f_structural_extra 215 325 330 ., option(structural) nomem
+  TEXT      tx_h150 555 327 430 ., label("e.g. cycle(k=3 4) kstar(2); help nwergm_structural")
+  TEXT      tx_operators_extra 10 348 200 ., label("Other operator calls (typed)")
+  EDIT      f_operators_extra 215 346 330 ., option(operators) nomem
+  TEXT      tx_h151 555 348 430 ., label("added to operators(); blank-separated")
 END
 
 DIALOG cons, tabtitle("Constraint")
@@ -6741,89 +6757,89 @@ BEGIN
   TEXT      tx_ch2_cons 290 45 270 ., label("obsconstraints()  (observation process)")
   CHECKBOX  cx_c_edges 10 64 120 ., label("edges") default(0) nomem
   CHECKBOX  o_cx_c_edges 290 64 120 ., label("edges") default(0) nomem
-  TEXT      tx_h151 570 66 415 ., label("keep the number of ties")
+  TEXT      tx_h152 570 66 415 ., label("keep the number of ties")
   CHECKBOX  cx_c_degrees 10 85 120 ., label("degrees") default(0) nomem
   CHECKBOX  o_cx_c_degrees 290 85 120 ., label("degrees") default(0) nomem
-  TEXT      tx_h152 570 87 415 ., label("keep node degrees (nodedegrees)")
+  TEXT      tx_h153 570 87 415 ., label("keep node degrees (nodedegrees)")
   CHECKBOX  cx_c_odegrees 10 106 120 ., label("odegrees") default(0) nomem
   CHECKBOX  o_cx_c_odegrees 290 106 120 ., label("odegrees") default(0) nomem
-  TEXT      tx_h153 570 108 415 ., label("directed")
+  TEXT      tx_h154 570 108 415 ., label("directed")
   CHECKBOX  cx_c_idegrees 10 127 120 ., label("idegrees") default(0) nomem
   CHECKBOX  o_cx_c_idegrees 290 127 120 ., label("idegrees") default(0) nomem
-  TEXT      tx_h154 570 129 415 ., label("directed")
+  TEXT      tx_h155 570 129 415 ., label("directed")
   CHECKBOX  cx_c_b1degrees 10 148 120 ., label("b1degrees") default(0) nomem
   CHECKBOX  o_cx_c_b1degrees 290 148 120 ., label("b1degrees") default(0) nomem
-  TEXT      tx_h155 570 150 415 ., label("two-mode")
+  TEXT      tx_h156 570 150 415 ., label("two-mode")
   CHECKBOX  cx_c_b2degrees 10 169 120 ., label("b2degrees") default(0) nomem
   CHECKBOX  o_cx_c_b2degrees 290 169 120 ., label("b2degrees") default(0) nomem
-  TEXT      tx_h156 570 171 415 ., label("two-mode")
+  TEXT      tx_h157 570 171 415 ., label("two-mode")
   CHECKBOX  cx_c_degreedist 10 190 120 ., label("degreedist") default(0) nomem
   CHECKBOX  o_cx_c_degreedist 290 190 120 ., label("degreedist") default(0) nomem
-  TEXT      tx_h157 570 192 415 ., label("degree distribution")
+  TEXT      tx_h158 570 192 415 ., label("degree distribution")
   CHECKBOX  cx_c_idegreedist 10 211 120 ., label("idegreedist") default(0) nomem
   CHECKBOX  o_cx_c_idegreedist 290 211 120 ., label("idegreedist") default(0) nomem
-  TEXT      tx_h158 570 213 415 ., label("in-degree distribution")
+  TEXT      tx_h159 570 213 415 ., label("in-degree distribution")
   CHECKBOX  cx_c_bd 10 232 120 ., label("bd") default(0) nomem
   EDIT      f_c_bd 135 232 130 ., nomem
   CHECKBOX  o_cx_c_bd 290 232 120 ., label("bd") default(0) nomem
   EDIT      o_f_c_bd 415 232 130 ., nomem
-  TEXT      tx_h159 570 234 415 ., label("attribs, maxout=, maxin=, minout=, minin=")
+  TEXT      tx_h160 570 234 415 ., label("attribs, maxout=, maxin=, minout=, minin=")
   CHECKBOX  cx_c_blocks 10 253 120 ., label("blocks") default(0) nomem
   EDIT      f_c_blocks 135 253 130 ., nomem
   CHECKBOX  o_cx_c_blocks 290 253 120 ., label("blocks") default(0) nomem
   EDIT      o_f_c_blocks 415 253 130 ., nomem
-  TEXT      tx_h160 570 255 415 ., label("attr, b1levels, b2levels, levels, levels2")
+  TEXT      tx_h161 570 255 415 ., label("attr, b1levels, b2levels, levels, levels2")
   CHECKBOX  cx_c_blockdiag 10 274 120 ., label("blockdiag") default(0) nomem
   EDIT      f_c_blockdiag 135 274 130 ., nomem
   CHECKBOX  o_cx_c_blockdiag 290 274 120 ., label("blockdiag") default(0) nomem
   EDIT      o_f_c_blockdiag 415 274 130 ., nomem
-  TEXT      tx_h161 570 276 415 ., label("attr, noncontig")
+  TEXT      tx_h162 570 276 415 ., label("attr, noncontig")
   CHECKBOX  cx_c_fixedas 10 295 120 ., label("fixedas") default(0) nomem
   EDIT      f_c_fixedas 135 295 130 ., nomem
   CHECKBOX  o_cx_c_fixedas 290 295 120 ., label("fixedas") default(0) nomem
   EDIT      o_f_c_fixedas 415 295 130 ., nomem
-  TEXT      tx_h162 570 297 415 ., label("fixed.dyads, present, absent")
+  TEXT      tx_h163 570 297 415 ., label("fixed.dyads, present, absent")
   CHECKBOX  cx_c_fixallbut 10 316 120 ., label("fixallbut") default(0) nomem
   EDIT      f_c_fixallbut 135 316 130 ., nomem
   CHECKBOX  o_cx_c_fixallbut 290 316 120 ., label("fixallbut") default(0) nomem
   EDIT      o_f_c_fixallbut 415 316 130 ., nomem
-  TEXT      tx_h163 570 318 415 ., label("free.dyads (network)")
+  TEXT      tx_h164 570 318 415 ., label("free.dyads (network)")
   CHECKBOX  cx_c_observed 10 337 120 ., label("observed") default(0) nomem
   CHECKBOX  o_cx_c_observed 290 337 120 ., label("observed") default(0) nomem
-  TEXT      tx_h164 570 339 415 ., label("only missing dyads vary")
+  TEXT      tx_h165 570 339 415 ., label("only missing dyads vary")
   CHECKBOX  cx_c_egocentric 10 358 120 ., label("egocentric") default(0) nomem
   EDIT      f_c_egocentric 135 358 130 ., nomem
   CHECKBOX  o_cx_c_egocentric 290 358 120 ., label("egocentric") default(0) nomem
   EDIT      o_f_c_egocentric 415 358 130 ., nomem
-  TEXT      tx_h165 570 360 415 ., label("attr (0/1 variable), direction")
+  TEXT      tx_h166 570 360 415 ., label("attr (0/1 variable), direction")
   CHECKBOX  cx_c_dyadnoise 10 379 120 ., label("dyadnoise") default(0) nomem
   EDIT      f_c_dyadnoise 135 379 130 ., nomem
   CHECKBOX  o_cx_c_dyadnoise 290 379 120 ., label("dyadnoise") default(0) nomem
   EDIT      o_f_c_dyadnoise 415 379 130 ., nomem
-  TEXT      tx_h166 570 381 415 ., label("p01, p10")
+  TEXT      tx_h167 570 381 415 ., label("p01, p10")
   TEXT      tx_n10_space 10 45 960 ., label("Missing ties: dyads that are missing in the network are detected automatically. They are left out of the")
   TEXT      tx_n31_space 10 66 960 ., label("(pseudo)likelihood and, in a dyad-dependent model, handled by the missing-data MCMLE as in R. Nothing to set here.")
   TEXT      tx_n52_space 10 87 960 ., label("Missing values in node covariates are refused (as in R): drop or impute them first.")
   TEXT      tx_constraints_extra 10 108 200 ., label("constraints()  typed terms")
   EDIT      f_constraints_extra 215 106 330 ., option(constraints) nomem
-  TEXT      tx_h167 555 108 430 ., label("e.g. blockdiag(g) + bd(maxout=5)")
+  TEXT      tx_h168 555 108 430 ., label("e.g. blockdiag(g) + bd(maxout=5)")
   TEXT      tx_obsconstraints_extra 10 129 200 ., label("obsconstraints()  typed terms")
   EDIT      f_obsconstraints_extra 215 127 330 ., option(obsconstraints) nomem
-  TEXT      tx_h168 555 129 430 ., label("e.g. fixallbut(unobserved); mcmle")
+  TEXT      tx_h169 555 129 430 ., label("e.g. fixallbut(unobserved); mcmle")
   TEXT      tx_freedyads 10 150 200 ., label("freedyads()")
   COMBOBOX  f_freedyads 215 148 150 ., dropdown contents(netlist) option(freedyads) nomem
-  TEXT      tx_h169 375 150 610 ., label("network: its ties mark the free dyads")
+  TEXT      tx_h170 375 150 610 ., label("network: its ties mark the free dyads")
   TEXT      tx_blockdiag 10 171 200 ., label("blockdiag()")
   VARNAME   f_blockdiag 215 169 150 ., label("var") option(blockdiag) nomem
-  TEXT      tx_h170 375 171 610 ., label("variable: only within-value dyads vary")
+  TEXT      tx_h171 375 171 610 ., label("variable: only within-value dyads vary")
   CHECKBOX  f_fixdensity 10 190 200 ., label("fixdensity") default(0) nomem
-  TEXT      tx_h171 220 192 765 ., label("hold the tie count fixed; method(mcmle)")
+  TEXT      tx_h172 220 192 765 ., label("hold the tie count fixed; method(mcmle)")
   TEXT      tx_mcmcprop 10 213 200 ., label("mcmcprop()")
   EDIT      f_mcmcprop 215 211 150 ., option(mcmcprop) nomem
-  TEXT      tx_h172 375 213 610 ., label("MCMC.prop hint formula, e.g. sparse")
+  TEXT      tx_h173 375 213 610 ., label("MCMC.prop hint formula, e.g. sparse")
   TEXT      tx_mcmcmaxedges 10 234 200 ., label("mcmcmaxedges()")
   EDIT      f_mcmcmaxedges 215 232 150 ., option(mcmcmaxedges) nomem
-  TEXT      tx_h173 375 234 610 ., label("stop sampling above this many ties")
+  TEXT      tx_h174 375 234 610 ., label("stop sampling above this many ties")
 END
 
 DIALOG est, tabtitle("Estimate")
@@ -6832,198 +6848,198 @@ BEGIN
   COMBOBOX  cb_sec_est 85 10 380 ., dropdownlist contents(l_sec_est) onselchangelist(l_sec_est_a) nomem
   TEXT      tx_method 10 45 200 ., label("method()")
   COMBOBOX  f_method 215 43 100 ., dropdownlist contents(l_f_method) values(l_f_method_v) option(method) nomem
-  TEXT      tx_h174 325 45 660 ., label("older spelling of estimate()")
+  TEXT      tx_h175 325 45 660 ., label("older spelling of estimate()")
   TEXT      tx_estimate 10 66 200 ., label("estimate()")
   COMBOBOX  f_estimate 215 64 100 ., dropdownlist contents(l_f_estimate) values(l_f_estimate_v) option(estimate) nomem
-  TEXT      tx_h175 325 66 660 ., label("mle (default), mple, cd, bayes (then see the Bayesian tab)")
+  TEXT      tx_h176 325 66 660 ., label("mle (default), mple, cd, bayes (then see the Bayesian tab)")
   TEXT      tx_mainmethod 10 87 200 ., label("mainmethod()")
   COMBOBOX  f_mainmethod 215 85 100 ., dropdownlist contents(l_f_mainmethod) values(l_f_mainmethod_v) option(mainmethod) nomem
-  TEXT      tx_h176 325 87 660 ., label("Monte Carlo algorithm")
+  TEXT      tx_h177 325 87 660 ., label("Monte Carlo algorithm")
   TEXT      tx_mpletype 10 108 200 ., label("mpletype()")
   COMBOBOX  f_mpletype 215 106 100 ., dropdownlist contents(l_f_mpletype) values(l_f_mpletype_v) option(mpletype) nomem
-  TEXT      tx_h177 325 108 660 ., label("penalized = Firth")
+  TEXT      tx_h178 325 108 660 ., label("penalized = Firth")
   TEXT      tx_mplecheck 10 129 200 ., label("mplecheck()")
   COMBOBOX  f_mplecheck 215 127 100 ., dropdownlist contents(l_f_mplecheck) values(l_f_mplecheck_v) option(mplecheck) nomem
-  TEXT      tx_h178 325 129 660 ., label("test whether the MPLE exists")
+  TEXT      tx_h179 325 129 660 ., label("test whether the MPLE exists")
   TEXT      tx_mplecovariance 10 150 200 ., label("mplecovariance()")
   COMBOBOX  f_mplecovariance 215 148 100 ., dropdownlist contents(l_f_mplecovariance) values(l_f_mplecovariance_v) option(mplecovariance) nomem
-  TEXT      tx_h179 325 150 660 ., label("dyad-dependent MPLE")
+  TEXT      tx_h180 325 150 660 ., label("dyad-dependent MPLE")
   TEXT      tx_init 10 171 200 ., label("init()")
   EDIT      f_init 215 169 180 ., option(init) nomem
-  TEXT      tx_h180 405 171 580 ., label("one value per coefficient; . leaves one free")
+  TEXT      tx_h181 405 171 580 ., label("one value per coefficient; . leaves one free")
   TEXT      tx_mcmleiterations 10 192 200 ., label("mcmleiterations()")
   EDIT      f_mcmleiterations 215 190 80 ., option(mcmleiterations) nomem
-  TEXT      tx_h181 305 192 680 ., label("default 60")
+  TEXT      tx_h182 305 192 680 ., label("default 60")
   TEXT      tx_mcmleconfidence 10 213 200 ., label("mcmleconfidence()")
   EDIT      f_mcmleconfidence 215 211 80 ., option(mcmleconfidence) nomem
-  TEXT      tx_h182 305 213 680 ., label("default 0.99")
+  TEXT      tx_h183 305 213 680 ., label("default 0.99")
   TEXT      tx_mcmletermination 10 234 200 ., label("mcmletermination()")
   COMBOBOX  f_mcmletermination 215 232 100 ., dropdownlist contents(l_f_mcmletermination) values(l_f_mcmletermination_v) option(mcmletermination) nomem
-  TEXT      tx_h183 325 234 660 ., label("stopping rule")
+  TEXT      tx_h184 325 234 660 ., label("stopping rule")
   TEXT      tx_mcmlesteplength 10 255 200 ., label("mcmlesteplength()")
   EDIT      f_mcmlesteplength 215 253 80 ., option(mcmlesteplength) nomem
-  TEXT      tx_h184 305 255 680 ., label("default 1")
+  TEXT      tx_h185 305 255 680 ., label("default 1")
   TEXT      tx_mcmlestepmargin 10 276 200 ., label("mcmlestepmargin()")
   EDIT      f_mcmlestepmargin 215 274 80 ., option(mcmlestepmargin) nomem
-  TEXT      tx_h185 305 276 680 ., label("default 0.05; . switches Hummel steps off")
+  TEXT      tx_h186 305 276 680 ., label("default 0.05; . switches Hummel steps off")
   TEXT      tx_mcmleeffectivesize 10 297 200 ., label("mcmleeffectivesize()")
   EDIT      f_mcmleeffectivesize 215 295 80 ., option(mcmleeffectivesize) nomem
-  TEXT      tx_h186 305 297 680 ., label("MCMLE.effectiveSize")
+  TEXT      tx_h187 305 297 680 ., label("MCMLE.effectiveSize")
   TEXT      tx_mcmlemetric 10 318 200 ., label("mcmlemetric()")
   COMBOBOX  f_mcmlemetric 215 316 100 ., dropdownlist contents(l_f_mcmlemetric) values(l_f_mcmlemetric_v) option(mcmlemetric) nomem
-  TEXT      tx_h187 325 318 660 ., label("MCMLE.metric: approximation of the log-likelihood (not with curved terms)")
+  TEXT      tx_h188 325 318 660 ., label("MCMLE.metric: approximation of the log-likelihood (not with curved terms)")
   CHECKBOX  f_mcmledampening 10 337 200 ., label("mcmledampening") default(0) nomem
-  TEXT      tx_h188 220 339 765 ., label("MCMLE.dampening (logtaylor metric)")
+  TEXT      tx_h189 220 339 765 ., label("MCMLE.dampening (logtaylor metric)")
   TEXT      tx_mcmledampminess 10 360 200 ., label("mcmledampminess()")
   EDIT      f_mcmledampminess 215 358 80 ., option(mcmledampminess) nomem
-  TEXT      tx_h189 305 360 680 ., label("minimum effective sample size of the dampening; default 20")
+  TEXT      tx_h190 305 360 680 ., label("minimum effective sample size of the dampening; default 20")
   TEXT      tx_mcmledamplevel 10 381 200 ., label("mcmledamplevel()")
   EDIT      f_mcmledamplevel 215 379 80 ., option(mcmledamplevel) nomem
-  TEXT      tx_h190 305 381 680 ., label("dampening level; default 0.1")
+  TEXT      tx_h191 305 381 680 ., label("dampening level; default 0.1")
   TEXT      tx_targetstats 10 402 200 ., label("targetstats()")
   EDIT      f_targetstats 215 400 180 ., option(targetstats) nomem
-  TEXT      tx_h191 405 402 580 ., label("fit to these statistics instead of those of the network (R target.stats)")
+  TEXT      tx_h192 405 402 580 ., label("fit to these statistics instead of those of the network (R target.stats)")
   TEXT      tx_proposal 10 45 200 ., label("proposal()")
   COMBOBOX  f_proposal 215 43 100 ., dropdownlist contents(l_f_proposal) values(l_f_proposal_v) option(proposal) nomem
-  TEXT      tx_h210 325 45 660 ., label("Metropolis-Hastings proposal (default tnt)")
+  TEXT      tx_h211 325 45 660 ., label("Metropolis-Hastings proposal (default tnt)")
   TEXT      tx_parallel 10 66 200 ., label("parallel()")
   EDIT      f_parallel 215 64 80 ., option(parallel) nomem
-  TEXT      tx_h211 305 66 680 ., label("MCMC chains in parallel processes (macOS, Linux); R parallel=")
+  TEXT      tx_h212 305 66 680 ., label("MCMC chains in parallel processes (macOS, Linux); R parallel=")
   TEXT      tx_cdnsteps 10 87 200 ., label("cdnsteps()")
   EDIT      f_cdnsteps 215 85 80 ., option(cdnsteps) nomem
-  TEXT      tx_h212 305 87 680 ., label("contrastive divergence; default 8")
+  TEXT      tx_h213 305 87 680 ., label("contrastive divergence; default 8")
   TEXT      tx_cdsamplesize 10 108 200 ., label("cdsamplesize()")
   EDIT      f_cdsamplesize 215 106 80 ., option(cdsamplesize) nomem
-  TEXT      tx_h213 305 108 680 ., label("CD draws; default 128 per coefficient")
+  TEXT      tx_h214 305 108 680 ., label("CD draws; default 128 per coefficient")
   TEXT      tx_saburnin 10 129 200 ., label("saburnin()")
   EDIT      f_saburnin 215 127 80 ., option(saburnin) nomem
-  TEXT      tx_h214 305 129 680 ., label("stochastic approximation; default 16384")
+  TEXT      tx_h215 305 129 680 ., label("stochastic approximation; default 16384")
   TEXT      tx_sainterval 10 150 200 ., label("sainterval()")
   EDIT      f_sainterval 215 148 80 ., option(sainterval) nomem
-  TEXT      tx_h215 305 150 680 ., label("default 1024")
+  TEXT      tx_h216 305 150 680 ., label("default 1024")
   TEXT      tx_saphase3 10 171 200 ., label("saphase3()")
   EDIT      f_saphase3 215 169 80 ., option(saphase3) nomem
-  TEXT      tx_h216 305 171 680 ., label("default 1000")
+  TEXT      tx_h217 305 171 680 ., label("default 1000")
   TEXT      tx_sagain 10 192 200 ., label("sagain()")
   EDIT      f_sagain 215 190 80 ., option(sagain) nomem
-  TEXT      tx_h217 305 192 680 ., label("initial gain; default 0.1")
+  TEXT      tx_h218 305 192 680 ., label("initial gain; default 0.1")
   TEXT      tx_sansub 10 213 200 ., label("sansub()")
   EDIT      f_sansub 215 211 80 ., option(sansub) nomem
-  TEXT      tx_h218 305 213 680 ., label("phase-2 sub-phases; default 4")
+  TEXT      tx_h219 305 213 680 ., label("phase-2 sub-phases; default 4")
   TEXT      tx_mcmcburnin 10 234 200 ., label("mcmcburnin()")
   EDIT      f_mcmcburnin 215 232 80 ., option(mcmcburnin) nomem
-  TEXT      tx_h219 305 234 680 ., label("default 16 x mcmcinterval (16384)")
+  TEXT      tx_h220 305 234 680 ., label("default 16 x mcmcinterval (16384)")
   TEXT      tx_mcmcinterval 10 255 200 ., label("mcmcinterval()")
   EDIT      f_mcmcinterval 215 253 80 ., option(mcmcinterval) nomem
-  TEXT      tx_h220 305 255 680 ., label("default 1024 (the old default was 50)")
+  TEXT      tx_h221 305 255 680 ., label("default 1024 (the old default was 50)")
   TEXT      tx_mcmcsamplesize 10 276 200 ., label("mcmcsamplesize()")
   EDIT      f_mcmcsamplesize 215 274 80 ., option(mcmcsamplesize) nomem
-  TEXT      tx_h221 305 276 680 ., label("default 3000")
+  TEXT      tx_h222 305 276 680 ., label("default 3000")
   TEXT      tx_seed 10 297 200 ., label("seed()")
   EDIT      f_seed 215 295 80 ., option(seed) nomem
-  TEXT      tx_h222 305 297 680 ., label("random-number seed")
+  TEXT      tx_h223 305 297 680 ., label("random-number seed")
   CHECKBOX  f_spcache 10 316 200 ., label("spcache") default(0) nomem
-  TEXT      tx_h223 220 318 765 ., label("shared-partner cache for dense undirected networks")
+  TEXT      tx_h224 220 318 765 ., label("shared-partner cache for dense undirected networks")
   CHECKBOX  f_nonative 10 337 200 ., label("nonative") default(0) nomem
-  TEXT      tx_h224 220 339 765 ., label("force the Mata backend (testing only)")
+  TEXT      tx_h225 220 339 765 ., label("force the Mata backend (testing only)")
   TEXT      tx_san 10 45 200 ., label("san()")
   EDIT      f_san 215 43 100 ., option(san) nomem
-  TEXT      tx_h225 325 45 660 ., label("anneal the network to targetstats() and store it under this name (R san()); nothing is estimated")
+  TEXT      tx_h226 325 45 660 ., label("anneal the network to targetstats() and store it under this name (R san()); nothing is estimated")
   TEXT      tx_sansteps 10 66 200 ., label("sansteps()")
   EDIT      f_sansteps 215 64 80 ., option(sansteps) nomem
-  TEXT      tx_h226 305 66 680 ., label("annealing steps; default 200000")
+  TEXT      tx_h227 305 66 680 ., label("annealing steps; default 200000")
   TEXT      tx_santau 10 87 200 ., label("santau()")
   EDIT      f_santau 215 85 80 ., option(santau) nomem
-  TEXT      tx_h227 305 87 680 ., label("starting temperature; default 1")
+  TEXT      tx_h228 305 87 680 ., label("starting temperature; default 1")
   TEXT      tx_godfather 10 108 200 ., label("godfather()")
   EDIT      f_godfather 215 106 100 ., option(godfather) nomem
-  TEXT      tx_h228 325 108 660 ., label("matrix of changes (time, tail, head[, value]); statistics after each time (ergm.godfather)")
+  TEXT      tx_h229 325 108 660 ., label("matrix of changes (time, tail, head[, value]); statistics after each time (ergm.godfather)")
   TEXT      tx_bridgesteps 10 129 200 ., label("bridgesteps()")
   EDIT      f_bridgesteps 215 127 80 ., option(bridgesteps) nomem
-  TEXT      tx_h229 305 129 680 ., label("bridges for the log-likelihood; default 16")
+  TEXT      tx_h230 305 129 680 ., label("bridges for the log-likelihood; default 16")
   TEXT      tx_bridgesamplesize 10 150 200 ., label("bridgesamplesize()")
   EDIT      f_bridgesamplesize 215 148 80 ., option(bridgesamplesize) nomem
-  TEXT      tx_h230 305 150 680 ., label("draws per bridge; default mcmcsamplesize()")
+  TEXT      tx_h231 305 150 680 ., label("draws per bridge; default mcmcsamplesize()")
   TEXT      tx_bridgeinterval 10 171 200 ., label("bridgeinterval()")
   EDIT      f_bridgeinterval 215 169 80 ., option(bridgeinterval) nomem
-  TEXT      tx_h231 305 171 680 ., label("thinning within bridges")
+  TEXT      tx_h232 305 171 680 ., label("thinning within bridges")
   CHECKBOX  f_nologlik 10 190 200 ., label("nologlik") default(0) nomem
-  TEXT      tx_h232 220 192 765 ., label("skip the bridge-sampling log-likelihood")
+  TEXT      tx_h233 220 192 765 ., label("skip the bridge-sampling log-likelihood")
   CHECKBOX  f_mcll 10 211 200 ., label("mcll") default(0) nomem
-  TEXT      tx_h233 220 213 765 ., label("Monte Carlo (bridge sampling) log-likelihood instead of the exact one")
+  TEXT      tx_h234 220 213 765 ., label("Monte Carlo (bridge sampling) log-likelihood instead of the exact one")
   CHECKBOX  f_exactll 10 232 200 ., label("exactll") default(0) nomem
-  TEXT      tx_h234 220 234 765 ., label("exact log-likelihood also after method(mple) (no dyad-dependent terms)")
+  TEXT      tx_h235 220 234 765 ., label("exact log-likelihood also after method(mple) (no dyad-dependent terms)")
   CHECKBOX  f_nomcmcsample 10 253 200 ., label("nomcmcsample") default(0) nomem
-  TEXT      tx_h235 220 255 765 ., label("do not post e(mcmcsample)")
+  TEXT      tx_h236 220 255 765 ., label("do not post e(mcmcsample)")
   CHECKBOX  f_verbose 10 274 200 ., label("verbose") default(0) nomem
-  TEXT      tx_h236 220 276 765 ., label("show iteration detail")
+  TEXT      tx_h237 220 276 765 ., label("show iteration detail")
   TEXT      tx_offset 10 297 200 ., label("offset()")
   EDIT      f_offset 215 295 250 ., option(offset) nomem
-  TEXT      tx_h237 475 297 510 ., label("coefname # [coefname # ...]: hold coefficients fixed")
+  TEXT      tx_h238 475 297 510 ., label("coefname # [coefname # ...]: hold coefficients fixed")
   TEXT      tx_coeflabel 10 318 200 ., label("coeflabel()")
   EDIT      f_coeflabel 215 316 250 ., option(coeflabel) nomem
-  TEXT      tx_h238 475 318 510 ., label("old new [old new ...]: rename coefficients")
+  TEXT      tx_h239 475 318 510 ., label("old new [old new ...]: rename coefficients")
   TEXT      tx_logstat 10 339 200 ., label("logstat()")
   EDIT      f_logstat 215 337 250 ., option(logstat) nomem
-  TEXT      tx_h239 475 339 510 ., label("coefficient names whose statistic is logged [, log0(#)]")
+  TEXT      tx_h240 475 339 510 ., label("coefficient names whose statistic is logged [, log0(#)]")
   TEXT      tx_expstat 10 360 200 ., label("expstat()")
   EDIT      f_expstat 215 358 250 ., option(expstat) nomem
-  TEXT      tx_h240 475 360 510 ., label("coefficient names whose statistic is exponentiated")
+  TEXT      tx_h241 475 360 510 ., label("coefficient names whose statistic is exponentiated")
 END
 
 DIALOG bayes, tabtitle("Bayesian")
 BEGIN
   TEXT      tx_chains 10 12 200 ., label("chains()")
   EDIT      f_chains 215 10 80 ., option(chains) nomem
-  TEXT      tx_h192 305 12 680 ., label("population of chains; default max(2 x coefficients, 4)")
+  TEXT      tx_h193 305 12 680 ., label("population of chains; default max(2 x coefficients, 4)")
   TEXT      tx_burnin 10 33 200 ., label("burnin()")
   EDIT      f_burnin 215 31 80 ., option(burnin) nomem
-  TEXT      tx_h193 305 33 680 ., label("adaptation iterations per chain; default 100")
+  TEXT      tx_h194 305 33 680 ., label("adaptation iterations per chain; default 100")
   TEXT      tx_iterations 10 54 200 ., label("iterations()")
   EDIT      f_iterations 215 52 80 ., option(iterations) nomem
-  TEXT      tx_h194 305 54 680 ., label("saved iterations per chain; default 1000")
+  TEXT      tx_h195 305 54 680 ., label("saved iterations per chain; default 1000")
   TEXT      tx_thin 10 75 200 ., label("thin()")
   EDIT      f_thin 215 73 80 ., option(thin) nomem
-  TEXT      tx_h195 305 75 680 ., label("keep every k-th iteration; default 1")
+  TEXT      tx_h196 305 75 680 ., label("keep every k-th iteration; default 1")
   TEXT      tx_auxiterations 10 96 200 ., label("auxiterations()")
   EDIT      f_auxiterations 215 94 80 ., option(auxiterations) nomem
-  TEXT      tx_h196 305 96 680 ., label("auxiliary network iterations per proposal; default 1000")
+  TEXT      tx_h197 305 96 680 ., label("auxiliary network iterations per proposal; default 1000")
   TEXT      tx_gamma 10 117 200 ., label("gamma()")
   EDIT      f_gamma 215 115 80 ., option(gamma) nomem
-  TEXT      tx_h197 305 117 680 ., label("start of the move scale; default 0.5")
+  TEXT      tx_h198 305 117 680 ., label("start of the move scale; default 0.5")
   TEXT      tx_proposalvar 10 138 200 ., label("proposalvar()")
   EDIT      f_proposalvar 215 136 80 ., option(proposalvar) nomem
-  TEXT      tx_h198 305 138 680 ., label("variance of the random noise; default 0.0025")
+  TEXT      tx_h199 305 138 680 ., label("variance of the random noise; default 0.0025")
   TEXT      tx_targetaccept 10 159 200 ., label("targetaccept()")
   EDIT      f_targetaccept 215 157 80 ., option(targetaccept) nomem
-  TEXT      tx_h199 305 159 680 ., label("acceptance rate to adapt towards; default 0.25")
+  TEXT      tx_h200 305 159 680 ., label("acceptance rate to adapt towards; default 0.25")
   TEXT      tx_dainflate 10 180 200 ., label("dainflate()")
   EDIT      f_dainflate 215 178 80 ., option(dainflate) nomem
-  TEXT      tx_h200 305 180 680 ., label("delayed-acceptance surrogate inflation; default 1.5")
+  TEXT      tx_h201 305 180 680 ., label("delayed-acceptance surrogate inflation; default 1.5")
   CHECKBOX  f_noadapt 10 199 200 ., label("noadapt") default(0) nomem
-  TEXT      tx_h201 220 201 765 ., label("keep the move scale fixed")
+  TEXT      tx_h202 220 201 765 ., label("keep the move scale fixed")
   CHECKBOX  f_nodelayed 10 220 200 ., label("nodelayed") default(0) nomem
-  TEXT      tx_h202 220 222 765 ., label("no delayed acceptance")
+  TEXT      tx_h203 220 222 765 ., label("no delayed acceptance")
   TEXT      tx_priormean 10 243 200 ., label("priormean()")
   EDIT      f_priormean 215 241 200 ., option(priormean) nomem
-  TEXT      tx_h203 425 243 560 ., label("prior means, one per coefficient; default 0")
+  TEXT      tx_h204 425 243 560 ., label("prior means, one per coefficient; default 0")
   TEXT      tx_priorvar 10 264 200 ., label("priorvar()")
   EDIT      f_priorvar 215 262 200 ., option(priorvar) nomem
-  TEXT      tx_h204 425 264 560 ., label("prior variances (one value or one per coefficient); default 100")
+  TEXT      tx_h205 425 264 560 ., label("prior variances (one value or one per coefficient); default 100")
   TEXT      tx_priorcov 10 285 200 ., label("priorcov()")
   EDIT      f_priorcov 215 283 150 ., option(priorcov) nomem
-  TEXT      tx_h205 375 285 610 ., label("name of a covariance matrix (instead of priorvar())")
+  TEXT      tx_h206 375 285 610 ., label("name of a covariance matrix (instead of priorvar())")
   TEXT      tx_priordecay 10 306 200 ., label("priordecay()")
   EDIT      f_priordecay 215 304 150 ., option(priordecay) nomem
-  TEXT      tx_h206 375 306 610 ., label("mean and sd of log(decay) for a free decay; default -0.693 0.75")
+  TEXT      tx_h207 375 306 610 ., label("mean and sd of log(decay) for a free decay; default -0.693 0.75")
   TEXT      tx_startvals 10 327 200 ., label("startvals()")
   EDIT      f_startvals 215 325 200 ., option(startvals) nomem
-  TEXT      tx_h207 425 327 560 ., label("starting values, one per coefficient")
+  TEXT      tx_h208 425 327 560 ., label("starting values, one per coefficient")
   TEXT      tx_bframe 10 348 200 ., label("frame()")
   EDIT      f_bframe 215 346 150 ., option(frame) nomem
-  TEXT      tx_h208 375 348 610 ., label("frame for the draws; default nwergm_bayes_draws")
+  TEXT      tx_h209 375 348 610 ., label("frame for the draws; default nwergm_bayes_draws")
   CHECKBOX  f_nodraws 10 367 200 ., label("nodraws") default(0) nomem
-  TEXT      tx_h209 220 369 765 ., label("do not keep the draws in a frame")
+  TEXT      tx_h210 220 369 765 ., label("do not keep the draws in a frame")
 END
 
 LIST netlist
@@ -8531,6 +8547,12 @@ BEGIN
 			put ")"
 		}
 	}
+	if oper.f_structural_extra {
+		if main.cx_density | main.cx_meandeg | main.cx_twopath | main.cx_isolates | main.cx_isolatededges | deg.cx_s_degree | deg.cx_s_odegree | deg.cx_s_idegree | deg.cx_s_degrange | deg.cx_s_odegrange | deg.cx_s_idegrange | deg.cx_s_kstar | deg.cx_s_ostar | deg.cx_s_istar | deg.cx_s_concurrent | deg.cx_concurrentties | deg.cx_degree1_5 | deg.cx_odegree1_5 | deg.cx_idegree1_5 | deg.cx_degcrossprod | deg.cx_degcor | deg.cx_m2star | tri.cx_s_triangle | tri.cx_transitive | tri.cx_intransitive | tri.cx_ttriple | tri.cx_s_ctriple | tri.cx_cycle | tri.cx_threetrail | tri.cx_balance | tri.cx_triadcensus | tri.cx_tripercent | tri.cx_nearsimmelian | tri.cx_simmelian | tri.cx_simmelianties | tri.cx_asymmetric | tri.cx_s_mutual | tri.cx_localtriangle | tri.cx_opentriad | tri.cx_nsp | tri.cx_s_altkstar {
+			put " "
+		}
+		put oper.f_structural_extra
+	}
 END
 
 PROGRAM o_oper1
@@ -9067,7 +9089,8 @@ BEGIN
 			deg.cx_idegree1_5 | deg.cx_degcrossprod | deg.cx_degcor | deg.cx_m2star | tri.cx_s_triangle | tri.cx_transitive | ///
 			tri.cx_intransitive | tri.cx_ttriple | tri.cx_s_ctriple | tri.cx_cycle | tri.cx_threetrail | tri.cx_balance | ///
 			tri.cx_triadcensus | tri.cx_tripercent | tri.cx_nearsimmelian | tri.cx_simmelian | tri.cx_simmelianties | ///
-			tri.cx_asymmetric | tri.cx_s_mutual | tri.cx_localtriangle | tri.cx_opentriad | tri.cx_nsp | tri.cx_s_altkstar {
+			tri.cx_asymmetric | tri.cx_s_mutual | tri.cx_localtriangle | tri.cx_opentriad | tri.cx_nsp | tri.cx_s_altkstar | ///
+			oper.f_structural_extra {
 			put " structural("
 			put /program o_struct1
 			put " "

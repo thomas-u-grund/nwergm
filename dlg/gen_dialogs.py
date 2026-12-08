@@ -349,6 +349,8 @@ def entries_for(which):
                 continue
             if not any(n in simset for n in names):
                 continue
+            if e.get("sim_tab"):
+                e = dict(e, tab=e["sim_tab"])
         out.append(e)
     return out
 
@@ -792,7 +794,7 @@ def command_program(b, ents, which):
         elif k == "opt":
             plain.append(lambda o, e=e: gen_opt(b, o, e))
         elif k == "ctl":
-            if e["id"] in ("operators_extra", "constraints_extra", "obsconstraints_extra"):
+            if e["id"] in ("operators_extra", "constraints_extra", "obsconstraints_extra", "structural_extra"):
                 continue
             plain.append(lambda o, e=e: gen_ctl(b, o, e))
         elif k == "struct":
@@ -800,11 +802,21 @@ def command_program(b, ents, which):
         elif k == "oper":
             ops.append(e)
     chunk_emit(out, "o_plain", plain)
-    if structs:
-        conds = [ref(b, cid_cx(e)) for e in structs]
+    sx = [e for e in ents if e["id"] == "structural_extra"]
+    if structs or sx:
+        conds = [ref(b, cid_cx(e)) for e in structs] + [ref(b, cid_f(e)) for e in sx]
         out.open(wrap_cond(conds))
         put(out, q(" structural("))
-        chunk_emit(out, "o_struct", [lambda o, e=e: gen_struct(b, o, e) for e in structs])
+
+        def one_sx(o, e):
+            o.open(ref(b, cid_f(e)))
+            if structs:
+                o.open(or_join([ref(b, cid_cx(x)) for x in structs]))
+                put(o, q(" "))
+                o.close()
+            put(o, ref(b, cid_f(e)))
+            o.close()
+        chunk_emit(out, "o_struct", [lambda o, e=e: gen_struct(b, o, e) for e in structs] + [lambda o, e=e: one_sx(o, e) for e in sx])
         put(out, q(")"))
         out.close()
     extra = [e for e in ents if e["id"] == "operators_extra"]

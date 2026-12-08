@@ -17,7 +17,7 @@ BEGIN
   TEXT      tx_h_nets 215 33 760 ., label("the networks in time order, e.g. y1 y2 y3 y4")
   TEXT      tx_terms 10 56 200 ., label("terms")
   EDIT      ed_terms 215 54 560 ., nomem
-  TEXT      tx_h_terms 215 75 760 ., label("nwergm terms, e.g. edges mutual gwesp(0.5, fixed); @ in an option stands for the time step")
+  TEXT      tx_h_terms 215 75 760 ., label("nwergm terms, e.g. edges mutual gwesp(0.5, fixed) structural(twopath cycle(k=3 4)); @ stands for the time step; help nwergm_structural")
   TEXT      tx_memory 10 98 200 ., label("memory()")
   COMBOBOX  cb_memory 215 96 150 ., dropdownlist contents(l_memory) values(l_memory_v) option(memory) nomem
   TEXT      tx_h_memory 375 98 600 ., label("temporal memory term")

@@ -17,7 +17,7 @@ BEGIN
   TEXT      tx_h_nets 215 33 760 ., label("the networks in time order, at least two")
   TEXT      tx_form 10 56 200 ., label("form()")
   EDIT      ed_form 215 54 560 ., option(form) nomem
-  TEXT      tx_h_form 215 75 760 ., label("terms of the formation model, e.g. edges mutual")
+  TEXT      tx_h_form 215 75 760 ., label("terms of the formation model, e.g. edges mutual structural(twopath); help nwergm_structural")
   TEXT      tx_persist 10 98 200 ., label("persist()")
   EDIT      ed_persist 215 96 560 ., option(persist) nomem
   TEXT      tx_h_persist 215 117 760 ., label("terms of the persistence model")

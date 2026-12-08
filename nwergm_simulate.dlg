@@ -1565,38 +1565,41 @@ BEGIN
 	mcmc.tx_h120.enable
 	mcmc.f_nonative.enable
 	mcmc.tx_h121.enable
+	simctl.tx_structural_extra.enable
+	simctl.f_structural_extra.enable
+	simctl.tx_h122.enable
 	simctl.tx_sim_nodes.enable
 	simctl.f_sim_nodes.enable
-	simctl.tx_h122.enable
+	simctl.tx_h123.enable
 	simctl.tx_theta.enable
 	simctl.f_theta.enable
-	simctl.tx_h123.enable
+	simctl.tx_h124.enable
 	simctl.tx_nsim.enable
 	simctl.f_nsim.enable
-	simctl.tx_h124.enable
+	simctl.tx_h125.enable
 	simctl.tx_generate.enable
 	simctl.f_generate.enable
-	simctl.tx_h125.enable
+	simctl.tx_h126.enable
 	simctl.tx_sim_name.enable
 	simctl.f_sim_name.enable
-	simctl.tx_h126.enable
+	simctl.tx_h127.enable
 	simctl.tx_sim_output.enable
 	simctl.f_sim_output.enable
-	simctl.tx_h127.enable
-	simctl.f_sim_replace.enable
 	simctl.tx_h128.enable
-	simctl.f_sim_directed.enable
+	simctl.f_sim_replace.enable
 	simctl.tx_h129.enable
-	simctl.tx_bipartite.enable
 END
 
 SCRIPT ty_auto_12
 BEGIN
-	simctl.f_bipartite.enable
+	simctl.f_sim_directed.enable
 	simctl.tx_h130.enable
+	simctl.tx_bipartite.enable
+	simctl.f_bipartite.enable
+	simctl.tx_h131.enable
 	simctl.tx_basis.enable
 	simctl.f_basis.enable
-	simctl.tx_h131.enable
+	simctl.tx_h132.enable
 END
 
 SCRIPT ty_auto
@@ -2119,38 +2122,41 @@ BEGIN
 	mcmc.tx_h120.enable
 	mcmc.f_nonative.enable
 	mcmc.tx_h121.enable
+	simctl.tx_structural_extra.enable
+	simctl.f_structural_extra.enable
+	simctl.tx_h122.enable
 	simctl.tx_sim_nodes.enable
 	simctl.f_sim_nodes.enable
-	simctl.tx_h122.enable
+	simctl.tx_h123.enable
 	simctl.tx_theta.enable
 	simctl.f_theta.enable
-	simctl.tx_h123.enable
+	simctl.tx_h124.enable
 	simctl.tx_nsim.enable
 	simctl.f_nsim.enable
-	simctl.tx_h124.enable
+	simctl.tx_h125.enable
 	simctl.tx_generate.enable
 	simctl.f_generate.enable
-	simctl.tx_h125.enable
+	simctl.tx_h126.enable
 	simctl.tx_sim_name.enable
 	simctl.f_sim_name.enable
-	simctl.tx_h126.enable
+	simctl.tx_h127.enable
 	simctl.tx_sim_output.enable
 	simctl.f_sim_output.enable
-	simctl.tx_h127.enable
-	simctl.f_sim_replace.enable
 	simctl.tx_h128.enable
-	simctl.f_sim_directed.enable
+	simctl.f_sim_replace.enable
 	simctl.tx_h129.enable
-	simctl.tx_bipartite.enable
 END
 
 SCRIPT ty_u_12
 BEGIN
-	simctl.f_bipartite.enable
+	simctl.f_sim_directed.enable
 	simctl.tx_h130.enable
+	simctl.tx_bipartite.enable
+	simctl.f_bipartite.enable
+	simctl.tx_h131.enable
 	simctl.tx_basis.enable
 	simctl.f_basis.enable
-	simctl.tx_h131.enable
+	simctl.tx_h132.enable
 END
 
 SCRIPT ty_u
@@ -2673,38 +2679,41 @@ BEGIN
 	mcmc.tx_h120.enable
 	mcmc.f_nonative.enable
 	mcmc.tx_h121.enable
+	simctl.tx_structural_extra.enable
+	simctl.f_structural_extra.enable
+	simctl.tx_h122.enable
 	simctl.tx_sim_nodes.enable
 	simctl.f_sim_nodes.enable
-	simctl.tx_h122.enable
+	simctl.tx_h123.enable
 	simctl.tx_theta.enable
 	simctl.f_theta.enable
-	simctl.tx_h123.enable
+	simctl.tx_h124.enable
 	simctl.tx_nsim.enable
 	simctl.f_nsim.enable
-	simctl.tx_h124.enable
+	simctl.tx_h125.enable
 	simctl.tx_generate.enable
 	simctl.f_generate.enable
-	simctl.tx_h125.enable
+	simctl.tx_h126.enable
 	simctl.tx_sim_name.enable
 	simctl.f_sim_name.enable
-	simctl.tx_h126.enable
+	simctl.tx_h127.enable
 	simctl.tx_sim_output.enable
 	simctl.f_sim_output.enable
-	simctl.tx_h127.enable
-	simctl.f_sim_replace.enable
 	simctl.tx_h128.enable
-	simctl.f_sim_directed.enable
+	simctl.f_sim_replace.enable
 	simctl.tx_h129.enable
-	simctl.tx_bipartite.enable
 END
 
 SCRIPT ty_d_12
 BEGIN
-	simctl.f_bipartite.enable
+	simctl.f_sim_directed.enable
 	simctl.tx_h130.enable
+	simctl.tx_bipartite.enable
+	simctl.f_bipartite.enable
+	simctl.tx_h131.enable
 	simctl.tx_basis.enable
 	simctl.f_basis.enable
-	simctl.tx_h131.enable
+	simctl.tx_h132.enable
 END
 
 SCRIPT ty_d
@@ -3227,38 +3236,41 @@ BEGIN
 	mcmc.tx_h120.enable
 	mcmc.f_nonative.enable
 	mcmc.tx_h121.enable
+	simctl.tx_structural_extra.disable
+	simctl.f_structural_extra.disable
+	simctl.tx_h122.disable
 	simctl.tx_sim_nodes.enable
 	simctl.f_sim_nodes.enable
-	simctl.tx_h122.enable
+	simctl.tx_h123.enable
 	simctl.tx_theta.enable
 	simctl.f_theta.enable
-	simctl.tx_h123.enable
+	simctl.tx_h124.enable
 	simctl.tx_nsim.enable
 	simctl.f_nsim.enable
-	simctl.tx_h124.enable
+	simctl.tx_h125.enable
 	simctl.tx_generate.enable
 	simctl.f_generate.enable
-	simctl.tx_h125.enable
+	simctl.tx_h126.enable
 	simctl.tx_sim_name.enable
 	simctl.f_sim_name.enable
-	simctl.tx_h126.enable
+	simctl.tx_h127.enable
 	simctl.tx_sim_output.enable
 	simctl.f_sim_output.enable
-	simctl.tx_h127.enable
-	simctl.f_sim_replace.enable
 	simctl.tx_h128.enable
-	simctl.f_sim_directed.enable
+	simctl.f_sim_replace.enable
 	simctl.tx_h129.enable
-	simctl.tx_bipartite.enable
 END
 
 SCRIPT ty_b_12
 BEGIN
-	simctl.f_bipartite.enable
+	simctl.f_sim_directed.enable
 	simctl.tx_h130.enable
+	simctl.tx_bipartite.enable
+	simctl.f_bipartite.enable
+	simctl.tx_h131.enable
 	simctl.tx_basis.enable
 	simctl.f_basis.enable
-	simctl.tx_h131.enable
+	simctl.tx_h132.enable
 END
 
 SCRIPT ty_b
@@ -3796,25 +3808,28 @@ BEGIN
 	mcmc.tx_h120.disable
 	mcmc.f_nonative.disable
 	mcmc.tx_h121.disable
+	simctl.tx_structural_extra.disable
+	simctl.f_structural_extra.disable
+	simctl.tx_h122.disable
 	simctl.tx_sim_nodes.disable
 	simctl.f_sim_nodes.disable
-	simctl.tx_h122.disable
+	simctl.tx_h123.disable
 	simctl.tx_theta.disable
 	simctl.f_theta.disable
-	simctl.tx_h123.disable
+	simctl.tx_h124.disable
 	simctl.tx_sim_name.disable
 	simctl.f_sim_name.disable
-	simctl.tx_h126.disable
+	simctl.tx_h127.disable
 	simctl.tx_sim_output.disable
 	simctl.f_sim_output.disable
-	simctl.tx_h127.disable
-	simctl.f_sim_replace.disable
 	simctl.tx_h128.disable
-	simctl.f_sim_directed.disable
+	simctl.f_sim_replace.disable
 	simctl.tx_h129.disable
+	simctl.f_sim_directed.disable
+	simctl.tx_h130.disable
 	simctl.tx_bipartite.disable
 	simctl.f_bipartite.disable
-	simctl.tx_h130.disable
+	simctl.tx_h131.disable
 	main.cb_type.disable
 END
 
@@ -4328,25 +4343,28 @@ BEGIN
 	mcmc.tx_h120.enable
 	mcmc.f_nonative.enable
 	mcmc.tx_h121.enable
+	simctl.tx_structural_extra.enable
+	simctl.f_structural_extra.enable
+	simctl.tx_h122.enable
 	simctl.tx_sim_nodes.enable
 	simctl.f_sim_nodes.enable
-	simctl.tx_h122.enable
+	simctl.tx_h123.enable
 	simctl.tx_theta.enable
 	simctl.f_theta.enable
-	simctl.tx_h123.enable
+	simctl.tx_h124.enable
 	simctl.tx_sim_name.enable
 	simctl.f_sim_name.enable
-	simctl.tx_h126.enable
+	simctl.tx_h127.enable
 	simctl.tx_sim_output.enable
 	simctl.f_sim_output.enable
-	simctl.tx_h127.enable
-	simctl.f_sim_replace.enable
 	simctl.tx_h128.enable
-	simctl.f_sim_directed.enable
+	simctl.f_sim_replace.enable
 	simctl.tx_h129.enable
+	simctl.f_sim_directed.enable
+	simctl.tx_h130.enable
 	simctl.tx_bipartite.enable
 	simctl.f_bipartite.enable
-	simctl.tx_h130.enable
+	simctl.tx_h131.enable
 	main.cb_type.enable
 END
 
@@ -4882,34 +4900,38 @@ END
 
 DIALOG simctl, tabtitle("Simulate")
 BEGIN
-  TEXT      tx_sim_nodes 10 12 200 ., label("Number of nodes")
-  EDIT      f_sim_nodes 215 10 80 ., nomem
-  TEXT      tx_h122 305 12 680 ., label("positional argument")
-  TEXT      tx_theta 10 33 200 ., label("theta()")
-  EDIT      f_theta 215 31 250 ., option(theta) nomem
-  TEXT      tx_h123 475 33 510 ., label("one coefficient per model term, in estimation order")
-  TEXT      tx_nsim 10 54 200 ., label("nsim()")
-  EDIT      f_nsim 215 52 80 ., option(nsim) nomem
-  TEXT      tx_h124 305 54 680 ., label("number of networks to draw (default 1)")
-  TEXT      tx_generate 10 75 200 ., label("generate()")
-  EDIT      f_generate 215 73 120 ., option(generate) nomem
-  TEXT      tx_h125 345 75 640 ., label("stub name of the simulated networks")
-  TEXT      tx_sim_name 10 96 200 ., label("name()")
-  EDIT      f_sim_name 215 94 120 ., option(name) nomem
-  TEXT      tx_h126 345 96 640 ., label("same as generate()")
-  TEXT      tx_sim_output 10 117 200 ., label("output()")
-  COMBOBOX  f_sim_output 215 115 100 ., dropdownlist contents(l_f_sim_output) values(l_f_sim_output_v) option(output) nomem
-  TEXT      tx_h127 325 117 660 ., label("what to produce (default network)")
-  CHECKBOX  f_sim_replace 10 136 200 ., label("replace") default(0) nomem
-  TEXT      tx_h128 220 138 765 ., label("replace networks of the same name")
-  CHECKBOX  f_sim_directed 10 157 200 ., label("directed") default(0) nomem
-  TEXT      tx_h129 220 159 765 ., label("simulate a directed network")
-  TEXT      tx_bipartite 10 180 200 ., label("bipartite()")
-  EDIT      f_bipartite 215 178 80 ., option(bipartite) nomem
-  TEXT      tx_h130 305 180 680 ., label("number of mode-1 nodes (two-mode network)")
-  TEXT      tx_basis 10 201 200 ., label("basis()")
-  COMBOBOX  f_basis 215 199 150 ., dropdown contents(netlist) option(basis) nomem
-  TEXT      tx_h131 375 201 610 ., label("start from (and take constraints from) this network")
+  TEXT      tx_s10_simctl 10 12 960 ., label("== Structural terms typed in R ergm syntax (not for two-mode networks) ==")
+  TEXT      tx_structural_extra 10 33 200 ., label("Further structural terms (R ergm)")
+  EDIT      f_structural_extra 215 31 330 ., option(structural) nomem
+  TEXT      tx_h122 555 33 430 ., label("e.g. cycle(k=3 4) kstar(2); help nwergm_structural")
+  TEXT      tx_sim_nodes 10 54 200 ., label("Number of nodes")
+  EDIT      f_sim_nodes 215 52 80 ., nomem
+  TEXT      tx_h123 305 54 680 ., label("positional argument")
+  TEXT      tx_theta 10 75 200 ., label("theta()")
+  EDIT      f_theta 215 73 250 ., option(theta) nomem
+  TEXT      tx_h124 475 75 510 ., label("one coefficient per model term, in estimation order")
+  TEXT      tx_nsim 10 96 200 ., label("nsim()")
+  EDIT      f_nsim 215 94 80 ., option(nsim) nomem
+  TEXT      tx_h125 305 96 680 ., label("number of networks to draw (default 1)")
+  TEXT      tx_generate 10 117 200 ., label("generate()")
+  EDIT      f_generate 215 115 120 ., option(generate) nomem
+  TEXT      tx_h126 345 117 640 ., label("stub name of the simulated networks")
+  TEXT      tx_sim_name 10 138 200 ., label("name()")
+  EDIT      f_sim_name 215 136 120 ., option(name) nomem
+  TEXT      tx_h127 345 138 640 ., label("same as generate()")
+  TEXT      tx_sim_output 10 159 200 ., label("output()")
+  COMBOBOX  f_sim_output 215 157 100 ., dropdownlist contents(l_f_sim_output) values(l_f_sim_output_v) option(output) nomem
+  TEXT      tx_h128 325 159 660 ., label("what to produce (default network)")
+  CHECKBOX  f_sim_replace 10 178 200 ., label("replace") default(0) nomem
+  TEXT      tx_h129 220 180 765 ., label("replace networks of the same name")
+  CHECKBOX  f_sim_directed 10 199 200 ., label("directed") default(0) nomem
+  TEXT      tx_h130 220 201 765 ., label("simulate a directed network")
+  TEXT      tx_bipartite 10 222 200 ., label("bipartite()")
+  EDIT      f_bipartite 215 220 80 ., option(bipartite) nomem
+  TEXT      tx_h131 305 222 680 ., label("number of mode-1 nodes (two-mode network)")
+  TEXT      tx_basis 10 243 200 ., label("basis()")
+  COMBOBOX  f_basis 215 241 150 ., dropdown contents(netlist) option(basis) nomem
+  TEXT      tx_h132 375 243 610 ., label("start from (and take constraints from) this network")
 END
 
 LIST netlist
@@ -5999,6 +6021,12 @@ BEGIN
 			put ")"
 		}
 	}
+	if simctl.f_structural_extra {
+		if main.cx_density | main.cx_meandeg | main.cx_twopath | main.cx_isolates | main.cx_isolatededges | deg.cx_s_degree | deg.cx_s_odegree | deg.cx_s_idegree | deg.cx_s_degrange | deg.cx_s_odegrange | deg.cx_s_idegrange | deg.cx_s_kstar | deg.cx_s_ostar | deg.cx_s_istar | deg.cx_s_concurrent | deg.cx_concurrentties | deg.cx_degree1_5 | deg.cx_odegree1_5 | deg.cx_idegree1_5 | deg.cx_degcrossprod | deg.cx_degcor | deg.cx_m2star | tri.cx_s_triangle | tri.cx_transitive | tri.cx_intransitive | tri.cx_ttriple | tri.cx_s_ctriple | tri.cx_cycle | tri.cx_threetrail | tri.cx_balance | tri.cx_triadcensus | tri.cx_tripercent | tri.cx_nearsimmelian | tri.cx_simmelian | tri.cx_simmelianties | tri.cx_asymmetric | tri.cx_s_mutual | tri.cx_localtriangle | tri.cx_opentriad | tri.cx_nsp | tri.cx_s_altkstar {
+			put " "
+		}
+		put simctl.f_structural_extra
+	}
 END
 
 PROGRAM o_con_1
@@ -6088,7 +6116,8 @@ BEGIN
 			deg.cx_idegree1_5 | deg.cx_degcrossprod | deg.cx_degcor | deg.cx_m2star | tri.cx_s_triangle | tri.cx_transitive | ///
 			tri.cx_intransitive | tri.cx_ttriple | tri.cx_s_ctriple | tri.cx_cycle | tri.cx_threetrail | tri.cx_balance | ///
 			tri.cx_triadcensus | tri.cx_tripercent | tri.cx_nearsimmelian | tri.cx_simmelian | tri.cx_simmelianties | ///
-			tri.cx_asymmetric | tri.cx_s_mutual | tri.cx_localtriangle | tri.cx_opentriad | tri.cx_nsp | tri.cx_s_altkstar {
+			tri.cx_asymmetric | tri.cx_s_mutual | tri.cx_localtriangle | tri.cx_opentriad | tri.cx_nsp | tri.cx_s_altkstar | ///
+			simctl.f_structural_extra {
 				put " structural("
 				put /program o_struct1
 				put " "

@@ -20,7 +20,7 @@ CMDS = {
    title="nwergm temporal - temporal ERGM for a sequence of networks (R: btergm)",
    first=("nets", "Networks", "the networks in time order, e.g. y1 y2 y3 y4"),
    tabs=[
-    ("Model", [raw("terms", "terms", "nwergm terms, e.g. edges mutual gwesp(0.5, fixed); @ in an option stands for the time step"),
+    ("Model", [raw("terms", "terms", "nwergm terms, e.g. edges mutual gwesp(0.5, fixed) structural(twopath cycle(k=3 4)); @ stands for the time step; help nwergm_structural"),
                combo("memory", "memory", ["autoregression", "stability", "innovation", "loss"], "temporal memory term"),
                opt("memlag", "memlag", "lag of the memory term; default 1"),
                chk("delrecip", "delrecip", "delayed reciprocity"),
@@ -40,7 +40,7 @@ CMDS = {
  "stergm": dict(
    title="nwergm stergm - separable temporal ERGM, formation and persistence (R: tergm, CMLE)",
    first=("nets", "Networks", "the networks in time order, at least two"),
-   tabs=[("Models", [opt("form", "form", "terms of the formation model, e.g. edges mutual", 560),
+   tabs=[("Models", [opt("form", "form", "terms of the formation model, e.g. edges mutual structural(twopath); help nwergm_structural", 560),
                      opt("persist", "persist", "terms of the persistence model", 560),
                      opt("diss", "diss", "terms of the dissolution model (signs reversed)", 560),
                      opt("cross", "cross", "terms evaluated on the network at t (R Cross()); edgecov(), hamming() allowed", 560),
@@ -52,7 +52,7 @@ CMDS = {
  "multi": dict(
    title="nwergm multi - ERGM for a sample of networks (R: ergm.multi)",
    first=("nets", "Networks", "the networks of the sample"),
-   tabs=[("Model", [raw("terms", "terms", "nwergm terms evaluated on the pooled sample, e.g. edges nodematch(x)"),
+   tabs=[("Model", [raw("terms", "terms", "nwergm terms evaluated on the pooled sample, e.g. edges nodematch(x) structural(twopath); help nwergm_structural"),
                     opt("nterms", "nterms", "terms evaluated on each network (R: N())", 560),
                     opt("lm", "lm", "network-level covariates (variables) of N()", 560),
                     opt("subset", "subset", "condition on the networks for N()", 560),

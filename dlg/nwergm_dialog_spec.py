@@ -382,6 +382,11 @@ oper("op_curve", "oper", "Curve", [F("terms", "edit", width=180, req=True, text=
      hint="map: rep | matrix(L)", smoke=dict(net="und", use=dict(terms="triangle kstar(2)", params="p", map="rep")))
 oper("op_offset", "oper", "Offset", [F("terms", "edit", width=200, req=True, text="terms"), F("coef", "edit", width=80, key="coef"), F("which", "edit", width=80, key="which")],
      hint="held at coef (default 0)", smoke=dict(net="und", use=dict(terms="triangle", coef="0.1")))
+_sx = ctl("structural_extra", "oper", "structural", "edit", "Further structural terms (R ergm)", width=330, ergm=[], nets="UD",
+    hint="e.g. cycle(k=3 4) kstar(2); help nwergm_structural",
+    smoke=dict(net="und", use=dict(main="cycle(k=3 4) kstar(k=2)")))
+_sx["sim_tab"] = "simctl"   # nwergm simulate has no Operators tab
+_sx["section"] = "Structural terms typed in R ergm syntax (not for two-mode networks)"
 ctl("operators_extra", "oper", "operators", "edit", "Other operator calls (typed)", width=330, ergm=[],
     hint="added to operators(); blank-separated", smoke=dict(net="und", use=dict(main="I(triangle)")))
 
