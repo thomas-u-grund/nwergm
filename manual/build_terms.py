@@ -278,10 +278,12 @@ nbinary = len(rows) - nvalued
 with open(os.path.join(here, "gen_counts.tex"), "w") as f:
     f.write("\\newcommand{\\ergmver}{%s}\\newcommand{\\nErgm}{%d}\\newcommand{\\nImpl}{%d}\\newcommand{\\nPartial}{%d}\\newcommand{\\nCovered}{%d}"
             "\\newcommand{\\nNotPlanned}{%d}\\newcommand{\\nValued}{%d}\\newcommand{\\nBinary}{%d}\\newcommand{\\pctCovered}{%.1f}"
-            "\\newcommand{\\nOther}{%d}\\newcommand{\\nTergm}{%d}\\newcommand{\\nMulti}{%d}\\newcommand{\\nCount}{%d}\\newcommand{\\nAllDoc}{%d}\n"
+            "\\newcommand{\\nOther}{%d}\\newcommand{\\nTergm}{%d}\\newcommand{\\nMulti}{%d}\\newcommand{\\nCount}{%d}\\newcommand{\\nAllDoc}{%d}\\newcommand{\\nOtherImpl}{%d}\\newcommand{\\nTergmImpl}{%d}\\newcommand{\\nMultiImpl}{%d}\\newcommand{\\nCountImpl}{%d}\\newcommand{\\nAllImpl}{%d}\n"
             % (ERGM_VERSION, len(rows), cnt["IMPLEMENTED"], cnt["PARTIAL"], ncovered, cnt["NOT PLANNED"] + cnt["NOT IMPLEMENTED"], nvalued, nbinary,
                100.0 * ncovered / len(rows), len(others), sum(1 for x in others if x["package"] == "tergm"),
-               sum(1 for x in others if x["package"] == "ergm.multi"), sum(1 for x in others if x["package"] == "ergm.count"), len(allrows)))
+               sum(1 for x in others if x["package"] == "ergm.multi"), sum(1 for x in others if x["package"] == "ergm.count"), len(allrows),
+               *[sum(1 for x in others if (pk is None or x["package"] == pk) and x["nwergm_status"] in ("IMPLEMENTED", "PARTIAL")) for pk in (None, "tergm", "ergm.multi", "ergm.count")],
+               ncovered + sum(1 for x in others if x["nwergm_status"] in ("IMPLEMENTED", "PARTIAL"))))
 
 # ---------------------------------------------------------------- the reference tables
 fams = collections.OrderedDict((k, []) for k in FAM)
@@ -326,10 +328,10 @@ with open(os.path.join(here, "gen_notimpl.tex"), "w") as f:
         f.write("%s & %s & %s\\\\\n" % (tt(x["term"]), tex(x["description"].replace("\n", " ")), tex(why(x))))
     f.write("\\end{longtable}\n\\normalsize\n")
 with open(os.path.join(here, "gen_other.tex"), "w") as f:
-    f.write("\\footnotesize\n\\begin{longtable}{@{}>{\\raggedright\\arraybackslash}p{3.2cm}>{\\raggedright\\arraybackslash}p{2.0cm}>{\\raggedright\\arraybackslash}p{9.6cm}@{}}\n")
-    f.write("\\toprule\nTerm & Package & What it does\\\\\n\\midrule\n\\endhead\n\\bottomrule\n\\endfoot\n")
+    f.write("\\footnotesize\n\\begin{longtable}{@{}>{\\raggedright\\arraybackslash}p{3.8cm}>{\\raggedright\\arraybackslash}p{1.8cm}>{\\raggedright\\arraybackslash}p{1.5cm}>{\\raggedright\\arraybackslash}p{7.7cm}@{}}\n")
+    f.write("\\toprule\nTerm & Package & In nwergm & What it does\\\\\n\\midrule\n\\endhead\n\\bottomrule\n\\endfoot\n")
     for x in sorted(others, key=lambda z: (z["package"], z["term"].lower())):
-        f.write("%s & %s & %s\\\\\n" % (tt(x["term"]), tex(x["package"]), tex(x["description"])))
+        f.write("%s & %s & %s & %s\\\\\n" % (tt(x["term"]), tex(x["package"]), "yes" if x["nwergm_status"] in ("IMPLEMENTED", "PARTIAL") else "no", tex(x["description"])))
     f.write("\\end{longtable}\n\\normalsize\n")
 print("ergm terms %d: implemented %d, partial %d, not implemented %d; other packages %d" % (len(rows), cnt["IMPLEMENTED"], cnt["PARTIAL"], len(nots), len(others)))
 print({k: len(v) for k, v in fams.items()})

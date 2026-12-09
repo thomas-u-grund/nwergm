@@ -1,9 +1,9 @@
 . nwergm version
-nwergm version 1.20.0, 08dec2026
+nwergm version 1.21.0, 09dec2026
   core package nwcommands : installed (development copy, no distribution date)
-  native plugin           : ~/Library/Application Support/Stata/ado/plus/e/
-> ergm_mcmc_macos.plugin
-> (ships with 
+  native plugin           : /private/tmp/claude-501/-Users-tgrund-FILES-NEW-SOFTWA
+> RE-nwcommands/adf7c246-3890-4721-b70b-15df7dbad5c9/scratchpad/nwergm_rel/lib/plu
+> gins/macos/ergm_mcmc_macos.plugin (ships with 
 > the package, no separate version number)
   compared with           : R ergm 4.12.0
   license                 : GNU GPL-3
@@ -13,7 +13,7 @@ nwergm version 1.20.0, 08dec2026
 macros:
             r(license) : "GPL-3"
           r(reference) : "ergm 4.12.0"
-             r(plugin) : "~/Library/Application Support/Stata/.."
+             r(plugin) : "~/Library/Application Support/Stata/ado/plus/e/ergm_mcmc_macos.plugin (ships wit.."
                r(core) : "installed (development copy, no distribution date)"
-               r(date) : "08dec2026"
-            r(version) : "1.20.0"
+               r(date) : "09dec2026"
+            r(version) : "1.21.0"

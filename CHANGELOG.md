@@ -3,7 +3,9 @@
 All notable changes to nwergm are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.21.0] - 2026-12-09
+
+**Summary.** `nwergm multi` takes two-mode layers (the four bipartite layer terms of ergm.multi), which completes the 15 terms of ergm.multi; two structural terms for two-mode networks with two kinds of affiliations; typed-swap constraints for two-mode networks. The manual describes version 1.21.
 
 ### Added
 - **`nwergm multi ..., layers`: two-mode layers (R ergm.multi `b1dspL`, `b2dspL`, `gwb1dspL`, `gwb2dspL`).** The layers of a multilayer network may be two-mode networks with the same two modes;
@@ -15,10 +17,11 @@ project uses [Semantic Versioning](https://semver.org/).
   and a club). They run in the native plugin; the statistics equal brute-force counts and, for a covariate between agencies and clubs, R's `b1twostar` (ergm 4.12.0). `constraints(degrees + bd(...))` and
   `constraints(b1degrees + b2degrees + bd(...))` on a two-mode network draw with a typed swap (two actors exchange one affiliation of the same `bd` group; every node keeps its degree, the bounds hold); on a toy space that
   was enumerated, the chain and the Monte Carlo fit agree with the exact distribution and the exact maximum likelihood estimate. `estimate(cd)` runs in the plugin for models with these terms.
-- Under a dyad-dependent constraint `method(mcmle)` and `method(cd)` no longer compute the discarded pseudolikelihood fit (faster on large networks); the values that `init()` or `offset()` fix are kept.
 
 ### Changed
 - `constraints(degrees + bd(...))` on a one-mode network keeps the bounds of `bd` as a rejection check of the tetrad proposal (before, `degrees` implied `bd` and `bd` was dropped); a network that satisfies the bounds gives the same sample space.
+- Under a dyad-dependent constraint `method(mcmle)` and `method(cd)` no longer compute the discarded pseudolikelihood fit (faster on large networks); the values that `init()` or `offset()` fix are kept.
+- Coverage: all 15 terms of ergm.multi are implemented (4 added), 161 of the 171 documented terms of ergm 4.12.0 and the packages built on it (all 139 ergm terms, two in part; 15 of 15 ergm.multi, 2 of 2 ergm.count, 5 of 15 tergm). The manual is rebuilt for the series 1.21.
 
 ## [1.20.0] - 2026-12-08
 

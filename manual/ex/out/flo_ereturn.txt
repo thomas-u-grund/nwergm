@@ -40,8 +40,8 @@ macros:
              e(method) : "mcmle"
              e(depvar) : "flomarriage"
               e(title) : "Exponential-family random graph model (MCMLE)"
-            e(version) : "1.20.0"
-             e(fittag) : " 8 Dec 2026 22:43:05 2"
+            e(version) : "1.21.0"
+             e(fittag) : " 9 Dec 2026 13:59:35 2"
                 e(cmd) : "nwergm"
          e(properties) : "b V"
 
