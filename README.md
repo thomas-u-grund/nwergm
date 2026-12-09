@@ -2,80 +2,98 @@
 
 <!--version-->**Version 1.21.0** (released 9 December 2026)<!--/version-->
 
-`nwergm` fits exponential-family random graph models (ERGM) to a network declared with `nwset`: maximum pseudolikelihood and Monte Carlo maximum likelihood estimation (with a native MCMC plugin), dyad-independent and dyad-dependent terms (structural, nodal and dyadic covariate, curved, bipartite terms, and the operator terms of ergm such as `Sum`, `S`, `F`, `Symmetrize` and `Project`), sampling constraints, missing data, simulation from a fit, goodness of fit and MCMC diagnostics (`estat gof`, `estat mcmcdiag`). A comparison with the R package `ergm` is in `docs/ERGM_COMPARISON.md`.
+Exponential-family random graph models (ERGM) for Stata, with a native MCMC plugin. Part of the [nwcommands](https://nwcommands.org) family of Stata packages for network analysis.
 
-Part of the nwcommands family of Stata packages for network analysis. nwergm is a separate package with its
-own repository; it needs the core package nwcommands but no other model package.
+## What it does
 
-## Manual
+`nwergm` fits exponential-family random graph models to a network declared with `nwset`. The model describes the probability of a whole network as a function of network statistics (edges, reciprocity, triangles, covariate effects, and many more), and estimates which of them make the observed network likely. `nwergm` follows the R package `ergm` (version 4.12.0), together with `ergm.multi` (0.3.0), `tergm` and `ergm.count`.
 
-The user manual is `manual/nwergm_manual.pdf` (about 100 pages; LaTeX source, the do-files of all examples and the scripts that generate the term tables are in `manual/`). It describes the model and the estimators, every option, every term of ergm 4.12.0 with its status and validation, diagnostics and goodness of fit, worked examples with output, the comparison with R's ergm, the limits of the package, and a translation table from ergm to nwergm. Build it with `make -C manual pdf`. The manual is also on Zenodo (all versions: https://doi.org/10.5281/zenodo.23661331); cite it by that address together with the package version printed by `nwergm version`.
+- Maximum pseudolikelihood and Monte Carlo maximum likelihood estimation; the MCMC runs in a native plugin, with the adaptive defaults of `ergm`.
+- Dyad-independent and dyad-dependent terms: structural, nodal and dyadic covariate, curved and bipartite terms, and the operator terms (`Sum`, `S`, `F`, `Symmetrize`, `Project` and others).
+- One-mode and two-mode networks, directed and undirected, valued networks (`ergm.count`), sampling constraints and missing data.
+- Several networks (`ergm.multi`), temporal models (`tergm`), egocentrically sampled data (`nwergm ego`) and Bayesian ERGM (`estimate(bayes)`, following Bergm).
+- Simulation from a fit (`nwergm simulate`), goodness of fit (`estat gof`) and MCMC diagnostics (`estat mcmcdiag`).
 
 ## Install
 
-1. Install the core package first (Stata): `net install nwcommands, from(https://nwcommands.org/net/) replace`
-   (alternative: `from(https://raw.githubusercontent.com/thomas-u-grund/nwcommands/main/)`). Required: nwcommands (core), version 3.52.0 or later.
-2. Install this package from the core: `nwinstall, modelpkg(nwergm)`.
-   `nwinstall, everything` installs the core and all four model packages in one step; `nwinstall, all` installs the core only and `nwinstall, models` adds the model packages to it.
+Install the core package first, then nwergm (Stata 17 or later; Stata/BE is enough):
 
-`nwinstall` installs the latest release (the state of the main branch). Without `nwinstall`, the package can be installed directly from GitHub:
+```stata
+. net install nwcommands, from(https://nwcommands.org/net/) replace
+. net install nwergm, from(https://raw.githubusercontent.com/thomas-u-grund/nwergm/main/) replace
+```
 
-       net install nwergm, from(https://raw.githubusercontent.com/thomas-u-grund/nwergm/main/) replace
+`nwergm` needs nwcommands (core) version 3.52.0 or later. `nwinstall, modelpkg(nwergm)` installs it from within the core, and `nwinstall, everything` installs the core and all model packages. For a given release, point `from()` at its tag, for example `from(https://raw.githubusercontent.com/thomas-u-grund/nwergm/vX.Y.Z/)` (the tags are listed under Releases). `nwergm version` shows the package, core and plugin versions. The package ships compiled plugins for macOS, Linux and Windows, with the C source in `native/`; if a plugin or the Mata library does not load in your Stata, `nwinstall, buildplugin(nwergm)` and `nwinstall, buildmata(nwergm)` rebuild them.
 
-To install a specific version, point `from()` at the release tag (GitHub serves every tag under its own raw URL), for example version 1.3.1:
+## Example
 
-       net install nwergm, from(https://raw.githubusercontent.com/thomas-u-grund/nwergm/v1.21.0/) replace
+Marriage ties among 16 Florentine families in the Renaissance (Padgett and Ansell; shipped with the core, loaded with `nwwebuse`). The model has an edges term, a triangle term and an effect of the families' wealth.
 
-`net describe nwergm` shows the version and distribution date, `nwergm version` the package, core and plugin versions, and `e(version)`
-holds the package version in the stored results. Release history: `CHANGELOG.md`; how releases are made: `RELEASING.md`.
+```stata
+. nwwebuse florentine, nwclear
+. nwergm flomarriage, edges triangle nodecov(wealth) seed(1)
+```
 
+```
+Exponential-family random graph model
 
-## MCMC defaults
+Network:               =  flomarriage
+Nodes:                 =  16
+Ties:                  =  20
+Directed:              =  No
+Estimation:            =  MCMLE
+MCMC sample size:      =  243
 
-ERGM for egocentrically sampled data (egos and their alters, no network) is available with `nwergm ego` (following R's ergm.ego; `help nwergm_ego`). Bayesian ERGM is available with `estimate(bayes)` (exchange algorithm with adaptive direction sampling, following R's Bergm); see `help nwergm_bayes`.
+-------------------------------------------------------
+   flomarriage | Coefficient  Std. err.      z    P>|z|
+---------------+---------------------------------------
+         edges |  -2.546391   .5550805    -4.59   0.000
+nodecov_wealth |   .0106433   .0051588     2.06   0.039
+      triangle |  -.0814356   .5740305    -0.14   0.887
+-------------------------------------------------------
 
-The Monte Carlo defaults follow R's `ergm` (4.12.0). The sample is adaptive: each MCMLE iteration draws a base sample of
-max(256, 32 p) draws for p parameters (`mcmcsamplesize()`) and keeps sampling until the effective sample size of the
-estimating equations reaches 64 (`mcmleeffectivesize()`, R's `MCMLE.effectiveSize`), thinning the chain further when the
-sample has doubled; the next iteration starts from half the interval that was needed. The interval starts at 1,024 proposals between recorded draws (`MCMLE.interval`) and the
-burn-in at 16 times the interval, 16,384 (`MCMLE.burnin`); `nwergm simulate` uses the same interval and burn-in (R's
-`simulate()`). An `mcmcinterval()` given alone also sets the burn-in to 16 times its value, as in R. `estat mcmcdiag` and
-`e(mcmc_interval_final)` report the interval at which the final sample was actually recorded. `mcmleeffectivesize(0)` asks for
-fixed-size samples (3,000 draws unless `mcmcsamplesize()` says otherwise), the algorithm of nwergm 1.2.3. Versions before 1.2.0
-used an interval of 50 and a burn-in of 3,000; these much faster, much less reliable settings are still available:
-`mcmcburnin(3000) mcmcinterval(50)`.
+MCMLE converged after 1 iteration(s).
+...
+Log-likelihood:   -51.5461 (df = 3)   AIC:     109.1   BIC:     117.5
+```
 
-## Requirements
+(Output shortened: the bridge-sampling message and the deviances are left out.) Wealthier families have more marriage ties; there is no sign of clustering into triangles beyond that. `estat gof` simulates networks from the fit and compares them with the observed network on the model statistics, the degree, edgewise shared partner and geodesic distance distributions, and `estat mcmcdiag` checks the chain.
 
-* Stata 17 or later. Tested on macOS with Stata 17, 18 and 19 and on Windows with Stata 19 (Stata/BE is enough). The Mata libraries are built with Stata 17, the oldest tested version, because a library built by a newer Stata is ignored by older ones; Stata 16 and older have not been tested and are not expected to work.
-* The core nwcommands package (see above), including its Mata library `lnwcommands.mlib`.
-* Platform plugins are shipped for macOS, Linux and Windows. The test suite passes on macOS and Windows; the Linux plugin is built by CI but has not yet been tested on a Linux machine.
+## Compared with ergm
+
+The manual documents 171 terms: 161 of them are implemented.
+
+- `ergm`: all 139 terms. 137 are complete; two are partial (`Curve` goes beyond linear maps only in part, and `altkstar` with an estimated decay is available for MPLE only).
+- `ergm.multi`: all 15 terms.
+- `ergm.count`: both terms.
+- `tergm`: 5 of 15 terms. The ten edge-age terms are the only ones not implemented.
+
+Two terms exist in `nwergm` only and are not part of these counts: `tpstarcov` and `tpcoloc`. The Monte Carlo defaults follow `ergm`, and the estimates agree with `ergm` within Monte Carlo error; the manual has the comparison chapter and a translation table from `ergm` to `nwergm` commands. MCMLE is stochastic, so results agree to Monte Carlo error, not to the last digit. If you can use R, `ergm` remains the reference.
+
+## Documentation
+
+- Manual (PDF with the worked examples, 134 pages): `manual/nwergm_manual.pdf` in this repository, and archived at Zenodo, <https://doi.org/10.5281/zenodo.23661331> (all versions).
+- Help in Stata: `help nwergm` once installed.
+- Website: <https://nwcommands.org/nwergm/> (what it is, install, terms, tutorials, how to cite), [terms](https://nwcommands.org/nwergm/terms/), [speed](https://nwcommands.org/nwergm/speed/)
+- Tutorials: <https://nwcommands.org/tutorials/nwergm/>
+- The nwcommands family of packages: <https://nwcommands.org> and the core repository <https://github.com/thomas-u-grund/nwcommands>.
+
+## How to cite
+
+See `CITATION.cff` (GitHub shows a "Cite this repository" box). Cite the manual by its all-versions DOI, <https://doi.org/10.5281/zenodo.23661331>, together with the package version printed by `nwergm version`.
 
 ## Tests
 
-The tests run against an installed or checked-out core. Point the environment variable NWCORE to the
-directory of the nwcommands (core) package (the directory that contains `unw_core.do` and the core `.ado`
-files) and run, from the root of this repository:
+The tests are Stata do-files in `cscripts/`. Point `NWCORE` at a checkout or installed copy of the core package (the directory with `unw_core.do`) and run from the root of this repository:
 
     NWCORE=/path/to/nwcommands cscripts/run_tests.sh
 
-Each test is a do-file in `cscripts/` that prints `PASS` or `ALL OK` lines; the runner prints the number of PASS
-lines and any Stata error per test. Stata is run with `-e`. Validation scripts that compare with the R
-reference implementation are in `dev/`.
+Each test runs in its own Stata process (`-e`); the runner prints the number of `PASS` lines and any Stata error per test. Comparisons with R `ergm` are in `dev/`.
 
-## Native plugin
+## Contributing and issues
 
-The package ships a native Stata plugin (ergm_mcmc.c) for macOS (universal), Linux and Windows (built by the GitHub Actions workflow `.github/workflows/build-plugins.yml`; the macOS build can be reproduced with `make -C native macos`). Platform without a plugin: see the help file. The C source is part of the package (`net get nwergm, from(https://raw.githubusercontent.com/thomas-u-grund/nwergm/main)` copies it into the current directory, with `ergm_native_readme.txt` explaining the build) and is in `native/` of this repository. If the shipped plugin does not work on your computer (missing for the platform, older than the `.ado` files, does not load), `nwinstall, buildplugin(nwergm)` compiles it there (macOS and Linux; needs a C compiler and `make`; restart Stata afterwards).
+Bug reports, questions and suggestions are welcome as [GitHub issues](https://github.com/thomas-u-grund/nwergm/issues). Please include the output of `nwergm version` and a small example that reproduces the problem.
 
-## Rebuilding the Mata library
+## License and author
 
-`lib/build.do` rebuilds `lib/lnwergm.mlib` from `unw_ergm.do` (run it from the repository root: `NWCORE=/path/to/nwcommands StataBE -e do lib/build.do`).
-
-## License
-
-GNU General Public License version 3 (see `LICENSE`); see `NOTICE.md` for what the package is derived from and
-how to cite it.
-
-## If the Mata library does not load
-
-The Mata library (lnwergm.mlib) is built with Stata 17. A library built by an older Stata loads in every later Stata; one built by a newer Stata is ignored by an older one (r(3499), "too new to be run by this version of Stata"). Build it with your own Stata: `nwinstall, buildmata(nwergm)` (or `nwinstall, buildmata(all)` for the core and every installed package). The command fetches the Mata source from this repository, compiles it, installs the library and keeps the old file as `.prev`. It clears the data and the Mata objects in memory, so save first; restart Stata afterwards. Needs nwcommands 3.14 or later.
+GNU General Public License, version 3 (see `LICENSE`; `NOTICE.md` says what the package is derived from). Author: Thomas U. Grund, RWTH Aachen University, <https://www.grund.co.uk>.
