@@ -4,7 +4,7 @@ A \emph{term} is one statistic of the network with one coefficient (or, for a te
 
 \section{Counts and how to read the tables}
 
-The package \ergm{}, version~\ergmver{}, documents \nErgm{} terms. \nwergm{} implements \nCovered{} of the \nErgm{} terms: \nImpl{} completely and \nPartial{} in part ($\pctCovered\%$). Of the \nErgm{} terms, \nValued{} are valued-network terms that \ergm{} itself refuses on a binary network, so that \nBinary{} terms can be used on a binary network at all, and \nCovered{} of those are implemented. The \nNotPlanned{} terms that are not implemented are the \nValued{} valued-network terms and the operator \texttt{B} (Section~\ref{sec:notimpl}). The packages built on \ergm{} document \nOther{} further terms ($\nTergm$ of \texttt{tergm}, $\nMulti$ of \texttt{ergm.multi}, $\nCount$ of \texttt{ergm.count}), none of which is implemented (Section~\ref{sec:otherpkg}). The tables below are generated from a table that records, for every term, its status and how it was validated.
+The package \ergm{}, version~\ergmver{}, documents \nErgm{} terms. \nwergm{} implements \nCovered{} of the \nErgm{} terms: \nImpl{} completely and \nPartial{} in part ($\pctCovered\%$). Of the \nErgm{} terms, \nValued{} are valued-network terms that \ergm{} itself refuses on a binary network, so that \nBinary{} terms can be used on a binary network at all, and \nCovered{} of those are implemented. Every term of \ergm{} is implemented, the valued-network terms in \texttt{nwergm valued} (Chapter~\ref{ch:valued}), the others in \texttt{nwergm} itself (Section~\ref{sec:notimpl}). The packages built on \ergm{} document \nOther{} further terms ($\nTergm$ of \texttt{tergm}, $\nMulti$ of \texttt{ergm.multi}, $\nCount$ of \texttt{ergm.count}), none of which is implemented (Section~\ref{sec:otherpkg}). The tables below are generated from a table that records, for every term, its status and how it was validated.
 
 Each implemented term is a row of one of the tables of Sections~\ref{sec:terms-dyad} to~\ref{sec:terms-ops}, with four columns.
 \begin{description}[style=nextline,nosep]
@@ -21,11 +21,10 @@ Because the statistics of the observed network and the change statistics are com
 
 \input{gen_terms.tex}
 
-\section{Terms that are not implemented}\label{sec:notimpl}
+\section{Terms implemented in part}\label{sec:notimpl}
 
-Of the \nErgm{} terms of \ergm{}~\ergmver{}, \nNotPlanned{} are not implemented: the \nValued{} terms that are defined only for \emph{valued} networks, and the operator \texttt{B}, which wraps binary terms for use in a valued model. \nwergm{} models binary ties; the values of a valued network are not used as an outcome, and a valued network is rejected with an error. Valued ERGMs are a different statistical framework (Krivitsky~\cite{krivitsky2012}), the count and valued models of the package \texttt{ergm.count}, and are not a small extension. Every other term of \ergm{} is implemented, completely or in part. The two terms that are implemented in part are the operator \texttt{Curve} (linear maps of the coefficients only: R's map functions, gradient, \texttt{minpar}, \texttt{maxpar} and \texttt{cov} are not available) and \texttt{altkstar} (the curved form with an estimated $\lambda$ is available for the pseudolikelihood with starting values from \opt{init()}; R cannot fit it with its default starting values, and its Monte Carlo maximum likelihood does not converge on the test networks, so there is nothing to compare a Monte Carlo fit with).
+Every one of the \nErgm{} terms of \ergm{}~\ergmver{} is implemented, completely or in part. The \nValued{} terms that are defined only for \emph{valued} networks and the operator \texttt{B} are fitted by \texttt{nwergm valued}, the valued ERGM of Krivitsky~\cite{krivitsky2012} (Chapter~\ref{ch:valued}); \texttt{nwergm} itself models binary ties. The two terms that are implemented in part are the operator \texttt{Curve} (linear maps of the coefficients only: R's map functions, gradient, \texttt{minpar}, \texttt{maxpar} and \texttt{cov} are not available) and \texttt{altkstar} (the curved form with an estimated $\lambda$ is available for the pseudolikelihood with starting values from \opt{init()}; R cannot fit it with its default starting values, and its Monte Carlo maximum likelihood does not converge on the test networks, so there is nothing to compare a Monte Carlo fit with).
 
-\input{gen_notimpl.tex}
 
 \section{Terms of the packages built on ergm}\label{sec:otherpkg}
 

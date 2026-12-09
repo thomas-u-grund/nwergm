@@ -35,7 +35,7 @@ Where the two programs differ in a way that matters to a user, this manual says 
   \item \textbf{Dialog boxes} for the model, for simulation and for the postestimation commands.
 \end{itemize}
 
-\paragraph{What \ergm{} has that \nwergm{} does not.} \nwergm{} models \emph{binary, static} networks. Not implemented are the \nValued{} terms of \ergm{} for valued networks and the operator \texttt{B}, which exist only for the valued-network framework of Krivitsky~\cite{krivitsky2012}; the packages built on \ergm{} for dynamic networks (\texttt{tergm}~\cite{krivitsky2014}), for count data (\texttt{ergm.count}) and for several networks (\texttt{ergm.multi}); the Curve operator beyond linear maps; the curved \texttt{altkstar} by Monte Carlo maximum likelihood; some constraints; parallel computation; and several controls of \texttt{control.ergm()}. Section~\ref{sec:differs} lists the differences in full. Temporal networks are rejected with an error and are never silently collapsed; a valued network is fitted as the binary graph and says so (Section~\ref{sec:data}).
+\paragraph{What \ergm{} has that \nwergm{} does not.} \nwergm{} fits binary networks. The valued-network terms of \ergm{} (the framework of \texttt{ergm.count}, Krivitsky~\cite{krivitsky2012}) are fitted by \texttt{nwergm valued} (Chapter~\ref{ch:valued}), samples of networks (\texttt{ergm.multi}) by \texttt{nwergm multi}, and a network over time (\texttt{tergm}~\cite{krivitsky2014}) by \texttt{nwergm stergm} (Chapter~\ref{ch:temporal}). Not available are the four bipartite layer terms of \texttt{ergm.multi} and the ten edge-age terms of \texttt{tergm}; the Curve operator beyond linear maps; the curved \texttt{altkstar} by Monte Carlo maximum likelihood; some constraints; parallel computation; and several controls of \texttt{control.ergm()}. Section~\ref{sec:differs} lists the differences in full. A temporal network given to \texttt{nwergm} itself is rejected with an error and never silently collapsed; \texttt{nwergm valued} models the values of ties.
 
 \section{Installation and requirements}
 
@@ -58,7 +58,7 @@ The core must be version 3.36.0 or later (the examples of this manual were run w
 
 \paragraph{Versions.} \texttt{net install nwergm} installs the state of the main branch. A specific release is installed from its tag, for example
 \begin{lstlisting}
-. net install nwergm, from(https://raw.githubusercontent.com/thomas-u-grund/nwergm/v1.17.0/) replace
+. net install nwergm, from(https://raw.githubusercontent.com/thomas-u-grund/nwergm/v1.20.0/) replace
 \end{lstlisting}
 Use a tagged release when an analysis has to be reproducible. \texttt{net describe nwergm} shows the installed version and distribution date. \texttt{nwergm version} reports the installed release of \nwergm{}, the version of the core, the native plugin in use, the version of \ergm{} that the results were compared with and the license, and stores them in \texttt{r(version)}, \texttt{r(date)}, \texttt{r(core)}, \texttt{r(plugin)}, \texttt{r(reference)} and \texttt{r(license)}. After estimation the release that produced the results is in \texttt{e(version)}; quote it when you report an analysis. \texttt{nwversion} lists the core and all installed model packages.
 
