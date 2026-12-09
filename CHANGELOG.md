@@ -10,6 +10,15 @@ project uses [Semantic Versioning](https://semver.org/).
   `lterms(L(edges, ls(lc)) b1dspL(0 1 2, ls(la ; lb)) gwb2dspL(0.5, ls(la ; lb)))` counts the pairs of nodes of the first (second) mode by their shared partners in the other mode, on the logical layers
   of the two ties. `L()` and `CMBL()` take the terms of an ordinary network on two-mode layers. Statistics, pseudolikelihood fits and a Monte Carlo fit equal ergm.multi 0.3.0; the change statistics run in the native sampler.
   The one-mode layer terms (`dspL`, `espL`, `nspL`, `twostarL`) stop with an error on two-mode layers, and the two-mode terms on one-mode layers. The decay of the gw forms is fixed.
+- **Two-mode networks with two kinds of affiliations (not in R).** Two structural terms for an undirected two-mode network: `structural(tpstarcov(x=net attr=var))`, the sum over the actors of the covariate-network values of
+  the pairs of their partners, and `structural(tpcoloc(attr=var))`, the pairs of actors that share an affiliation (`var` = -1) and have partners with the same key (`var` > 0; with the club as key, the pairs that share an agency
+  and a club). They run in the native plugin; the statistics equal brute-force counts and, for a covariate between agencies and clubs, R's `b1twostar` (ergm 4.12.0). `constraints(degrees + bd(...))` and
+  `constraints(b1degrees + b2degrees + bd(...))` on a two-mode network draw with a typed swap (two actors exchange one affiliation of the same `bd` group; every node keeps its degree, the bounds hold); on a toy space that
+  was enumerated, the chain and the Monte Carlo fit agree with the exact distribution and the exact maximum likelihood estimate. `estimate(cd)` runs in the plugin for models with these terms.
+- Under a dyad-dependent constraint `method(mcmle)` and `method(cd)` no longer compute the discarded pseudolikelihood fit (faster on large networks); the values that `init()` or `offset()` fix are kept.
+
+### Changed
+- `constraints(degrees + bd(...))` on a one-mode network keeps the bounds of `bd` as a rejection check of the tetrad proposal (before, `degrees` implied `bd` and `bd` was dropped); a network that satisfies the bounds gives the same sample space.
 
 ## [1.20.0] - 2026-12-08
 

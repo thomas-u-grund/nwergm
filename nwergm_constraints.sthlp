@@ -79,7 +79,8 @@ mix;
 {opt mcmcprop(sparse)} uses the tie/no-tie step alone (R's TNT), as do two-mode networks and {cmd:bd} with only maximum bounds. {opt proposal(uniform)} or {opt proposal(random)}: a uniformly drawn
 dyad.
 {cmd:edges}: swap a tie with a non-tie, also with dyad constraints and {cmd:bd}. {cmd:degrees} (or {cmd:idegrees} with {cmd:odegrees}, or {cmd:b1degrees} with {cmd:b2degrees}): tetrad moves, plus
-hexad moves for directed networks.
+hexad moves for directed networks. {cmd:degrees} (or {cmd:b1degrees} with {cmd:b2degrees}) together with {cmd:bd} on a two-mode network: a typed swap in which two mode-1 nodes exchange
+one partner of the same group of {cmd:bd}'s {opt attribs()}; every node keeps its degree and the {cmd:bd} bounds hold ({help nwergm_bipartite##affil:two kinds of affiliations}; not in R).
 {cmd:odegrees}, {cmd:idegrees}, {cmd:b1degrees}, {cmd:b2degrees}: move one end of a tie. {cmd:degreedist}, {cmd:idegreedist}: exchange the ends of a tie between nodes whose degrees differ by
 one. {cmd:dyadnoise}: tie/no-tie
 proposal with the noise likelihood in the acceptance ratio. Other combinations stop with the message R gives. {cmd:odegreedist} and the degree-distribution constraints on two-mode networks are refused

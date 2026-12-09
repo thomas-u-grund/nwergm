@@ -398,3 +398,14 @@ In nwergm the union of two-mode layers is an ordinary undirected network of K*(n
 operator; context column v[5] of the plugin), so they behave like the dyads between layers: inert, and counted in the log-likelihood correction of `nwergm multi`. The size of the first mode
 travels in `p1` of the constituent (`nb1 * 65536 + path2 * 64 + ...`, ergm_layersp.h) and as the 12th number of `opnum` of the Mata term.
 
+
+## Tripartite terms and the typed swap (integrated 2026-12-09 from the branch tripartite-1.5)
+
+(1) `tpstarcov` and `tpcoloc` are native-only: term codes 1046 and 1047 in `native/ergm_struct.h` (the branch used 1041 and 1042, which `main` had meanwhile given to `transitiveties(attr=)` and `cyclicalties(attr=)`; renumbered at the merge).
+The typed-swap proposal is `E6_TYPEDSWAP` = 38 in `native/ergm_mcmc_e6.h`. There is no plugin protocol number: the Mata side and the plugin travel together in one release.
+(2) The typed swap keeps the degree of EVERY node (as R's `degrees` constraint does), not only the bounds of `bd`: the sample space is the set of networks with the observed degree sequence. A hand-made "exact" reference must enumerate that
+space, not all networks with one agency and one club per player (`cscripts/ref/tripartite_ref.R` does it right; the first attempt did not and made the sampler look broken).
+(3) `nwergm simulate` draws from the LAST fit, constraints included: a `method(mple)` fit of a drawn network in between replaces the model and the next draw is unconstrained. Refit before every pair of draws (the test does).
+(4) The native CD sampler (`__ergm_native_cdsteps`) is used only for models with term codes 1046/1047; every other model keeps the Mata CD sampler and its numbers. Mata's `&` does not short-circuit: `cols(x) > 0 & x[1] != 0` fails on an empty `x`.
+(5) The skipped MPLE (dyad-dependent constraint with `mcmle` or `cd`) must still return the values fixed by `init()` (partial init) and `offset()`; `__b_mple` is `isfixed :* fixedvalue` then, not zeros.
+(6) MCMLE on the 39,200-network toy of the test overshoots at the third iteration with whole steps (`mcmlesteplength(1)`): the sample covariance of two discrete statistics is nearly singular. Half steps converge; the chain itself is exact.

@@ -40,6 +40,7 @@ parentheses.
 otherwise,
 {cmd:mple} is the maximum pseudolikelihood estimate and {cmd:cd} is contrastive divergence (CD.nsteps proposals from the observed network per draw, started from zeros; the
 covariance in {cmd:e(V)} is that of the CD sample, R reports it as missing). {cmd:method(mple|mcmle|cd)} is a synonym.
+With a dyad-dependent constraint, {cmd:cd} and {cmd:mcmle} start from zeros (or from {opt init()}) and do not fit the pseudolikelihood first.
 
 {phang}
 {opt mainmethod(mcmle|sa)} ({cmd:main.method=}) chooses the Monte Carlo algorithm: Monte Carlo maximum likelihood or Stochastic-Approximation
