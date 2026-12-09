@@ -6701,7 +6701,8 @@ program _nwergm_multi_union
 			di as err "{p 0 0 2}network {bf:`__x'} has `__r' nodes, but position `__k' of the sample has `__n'{p_end}"
 			exit 198
 		}
-		mata: __nwm_U[`=`__o'+1'::`=`__o'+`__n'', `=`__o'+1'::`=`__o'+`__n''] = (__nwm_Y :!= 0)
+		// the ties between the modes of a two-mode network: the dyads within a mode are missing in the matrix
+		mata: __nwm_U[`=`__o'+1'::`=`__o'+`__n'', `=`__o'+1'::`=`__o'+`__n''] = (__nwm_Y :!= 0) :* (__nwm_Y :< .)
 	}
 	mata: st_matrix("__nwm_Um", __nwm_U)
 	mata: mata drop __nwm_U __nwm_Y
@@ -6866,19 +6867,20 @@ program _nwergm_multi_layers, eclass
 		exit 198
 	}
 	local first 1
+	local nb1 0
 	foreach x of local nets {
 		_nwsyntax `x', max(1)
-		if "`is2mode'" == "true" {
-			di as err "{p 0 0 2}nwergm multi is for one-mode networks{p_end}"
-			exit 198
-		}
+		// two-mode layers: every layer has the same two modes (R: the layers of a bipartite multilayer network have the same bipartite size)
+		local xb1 0
+		if "`is2mode'" == "true" mata: st_local("xb1", strofreal(sum(strtoreal(`netobj'->get_modes()) :== 1)))
 		if `first' {
 			local nl `nodes'
 			local dir `directed'
+			local nb1 `xb1'
 			local first 0
 		}
-		else if `nodes' != `nl' | "`directed'" != "`dir'" {
-			di as err "{p 0 0 2}the layers of a multilayer network have the same nodes and the same direction; {bf:`x'} does not{p_end}"
+		else if `nodes' != `nl' | "`directed'" != "`dir'" | `xb1' != `nb1' {
+			di as err "{p 0 0 2}the layers of a multilayer network have the same nodes, the same modes and the same direction; {bf:`x'} does not{p_end}"
 			exit 198
 		}
 		local sizes `sizes' `nodes'
@@ -6911,7 +6913,7 @@ program _nwergm_multi_layers, eclass
 	forvalues c = 1/`ncall' {
 		mata: st_local("cname", strlower(__nwm_c[`c', 1]))
 		mata: st_local("cargs", __nwm_c[`c', 2])
-		if regexm("`cname'", "^(twostarl|d?espl|d?dspl|d?nspl|d?gwespl|d?gwdspl|d?gwnspl)$") {
+		if regexm("`cname'", "^(twostarl|d?espl|d?dspl|d?nspl|d?gwespl|d?gwdspl|d?gwnspl|b[12]dspl|gwb[12]dspl)$") {
 			// layer-aware shared partner and two-star terms (R ergm.multi): see _nwergm_lsp.ado
 			mata: __a = ergm_ops_split1(st_local("cargs"))
 			mata: st_local("lspfirst", __a[1])
@@ -6920,7 +6922,7 @@ program _nwergm_multi_layers, eclass
 				local lspopts `"`lspfirst' `lspopts'"'
 				local lspfirst ""
 			}
-			_nwergm_lsp_call `lspfirst', cname(`cname') names(`names') nl(`nl') k(`K') dir(`dir') `lspopts'
+			_nwergm_lsp_call `lspfirst', cname(`cname') names(`names') nl(`nl') k(`K') dir(`dir') nb1(`nb1') `lspopts'
 			local ops `"`ops' `s(op)'"'
 			local pnames `pnames' `s(pnames)'
 			continue
@@ -6993,7 +6995,7 @@ program _nwergm_multi_layers, eclass
 				foreach tb of local tabs {
 					local ++tbi
 					mata: st_local("sg", strofreal(ergm_ll_single(`tb', `K')))
-					local sm `"`sm'`=cond("`sm'"=="", "", " | ")'1: Layer(`word', nl(`nl') k(`K') t1(`tb') mode(0) dir(`=("`dir'"=="true")') dep(`=!`sg''))"'
+					local sm `"`sm'`=cond("`sm'"=="", "", " | ")'1: Layer(`word', nl(`nl') k(`K') t1(`tb') mode(0) dir(`=("`dir'"=="true")') dep(`=!`sg'') b1(`nb1'))"'
 				}
 				local lab ""
 				foreach t of local tn {
@@ -7016,7 +7018,7 @@ program _nwergm_multi_layers, eclass
 			local t1 : word 1 of `tabs'
 			local t2 : word 2 of `tabs'
 			local lname = subinstr(`"`logics'"', ";", ",", .)
-			local ops `"`ops' Sum(1: Layer(edges, nl(`nl') k(`K') t1(`t1') t2(`t2') mode(1) dir(1) dep(1)), label(L(`lname')~mutual))"'
+			local ops `"`ops' Sum(1: Layer(edges, nl(`nl') k(`K') t1(`t1') t2(`t2') mode(1) dir(1) dep(1) b1(`nb1')), label(L(`lname')~mutual))"'
 			local pnames `pnames' L(`lname')~mutual
 		}
 		else if "`cname'" == "cmbl" {
@@ -7035,7 +7037,7 @@ program _nwergm_multi_layers, eclass
 			}
 			// sum over dyads of g(E) = log(E! (R-E)! / R!) is a weighted sum of the numbers of dyads in which all layers of a subset have a tie
 			mata: __lg = ergm_ops_split(st_local("logics"), ";")
-			mata: st_local("cmb", ergm_cmbl_ops(__lg, st_local("names"), `nl', `K', ("`dir'" == "true")))
+			mata: st_local("cmb", ergm_cmbl_ops(__lg, st_local("names"), `nl', `K', ("`dir'" == "true"), `nb1'))
 			mata: mata drop __lg
 			local cmname "CMBL(~.)"
 			if "`ls'" != "" & `"`ls'"' != "." {
@@ -7054,6 +7056,8 @@ program _nwergm_multi_layers, eclass
 	// the sample space contains the dyads between layers, on which no statistic depends
 	local ntot = `tot' * (`tot' - 1) / `dd'
 	local nall = `K' * `nl' * (`nl' - 1) / `dd'
+	// two-mode layers: only the dyads between the modes of a layer belong to the model
+	if `nb1' > 0 local nall = `K' * `nb1' * (`nl' - `nb1')
 	local nd = `ntot' - `nall'
 	local __o `"$NWERGM_MOPTS"'
 	local __meth ""

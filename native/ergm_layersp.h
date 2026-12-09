@@ -10,8 +10,10 @@
        base  (con attr)   esp: the dyads with a tie, nsp: the dyads without a tie, dsp: none (all dyads)
        path1 (con cov)    the layer of one tie of a two-path / shared partnership
        path2 (p1 / 64)    the layer of the other tie
-   p1 packs  path2 * 64 + type * 8 + inorder * 4 + sk, p2 holds d or the decay.
-   type: 0 OTP, 1 ITP, 2 OSP, 3 ISP, 4 UTP (undirected); for twostarL 0 any, 1 out, 2 in, 3 path (inorder = distinct).
+   p1 packs  nb1 * 65536 + path2 * 64 + type * 8 + inorder * 4 + sk, p2 holds d or the decay.
+   type: 0 OTP, 1 ITP, 2 OSP, 3 ISP, 4 UTP (undirected), 5 B1 and 6 B2 (two-mode layers, undirected: b1dspL and b2dspL count the pairs of
+   nodes of the first or of the second mode, nb1 = size of the first mode; the layers hold ties between the modes only);
+   for twostarL 0 any, 1 out, 2 in, 3 path (inorder = distinct).
    sk: 0 esp, 1 nsp, 2 dsp.
    Unless inorder is set, a shared partner k counts when either of the two tie orders holds (R: any order): the number of
    k with (path1 tie, path2 tie) or (path2 tie, path1 tie).
@@ -148,7 +150,8 @@ static double lsp_twostar_c(graph_t *g1, graph_t *g2, int type, int distinct, lo
 static double lsp_change(const con_t *k, graph_t *g, long i, long j) {
 	int idb = k->attr, id1 = k->cov;
 	long pk = (long)k->p1;
-	int id2 = (int)(pk >> 6), type = (int)((pk >> 3) & 7), inord = (int)((pk >> 2) & 1), sk = (int)(pk & 3);
+	int id2 = (int)((pk >> 6) & 1023), type = (int)((pk >> 3) & 7), inord = (int)((pk >> 2) & 1), sk = (int)(pk & 3);
+	long nb1 = pk >> 16;
 	int ids[3], nt = 0, q, r, istwo = (k->code == LSP_CODE_TS), gw = (k->code == LSP_CODE_GW);
 	long tu[3], tv[3];
 	int tid[3];
@@ -199,6 +202,8 @@ static double lsp_change(const con_t *k, graph_t *g, long i, long j) {
 		for (t = 0; t < lsp_nc; t++) {
 			long a = lsp_ci[t], b = lsp_cj[t];
 			if (istwo) { tot += lsp_twostar_c(g1, g2, type, inord, a); continue; }
+			if (type == 5 && (a > nb1 || b > nb1)) continue;
+			if (type == 6 && (a <= nb1 || b <= nb1)) continue;
 			if (sk == 0 && !has_edge(gb, a, b)) continue;
 			if (sk == 1 && has_edge(gb, a, b)) continue;
 			tot += lsp_wt(gw, par, lsp_sp(g1, g2, type, inord, a, b));

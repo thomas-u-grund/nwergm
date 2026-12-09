@@ -37,7 +37,7 @@ BEGIN
   TEXT      tx_h_layers 220 14 765 ., label("the networks are layers of one multilayer network")
   TEXT      tx_lterms 10 35 200 ., label("lterms()")
   EDIT      ed_lterms 215 33 560 ., option(lterms) nomem
-  TEXT      tx_h_lterms 215 54 760 ., label("layer terms, e.g. L(edges, ls(la&!lb)) mutualL(ls(la ; lb))")
+  TEXT      tx_h_lterms 215 54 760 ., label("layer terms, e.g. L(edges, ls(la&!lb)) espL(0 1, lbase(lc) ls(la ; lb)) b1dspL(1, ls(la ; lb))")
   TEXT      tx_edgecov 10 77 200 ., label("edgecov()")
   EDIT      ed_edgecov 215 75 560 ., option(edgecov) nomem
   TEXT      tx_h_edgecov 215 96 760 ., label("covariate networks, c@ = one per position")

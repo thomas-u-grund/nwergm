@@ -87,6 +87,8 @@ def opt(id, tabkey, name, ergm=None, main="varlist", sub=False, nets="UD", hint=
                      has_sub=sub, subreq=subreq))
 
 
+# terms of ergm.multi: typed in the field lterms() of the dialog nwergm_multi.dlg
+MULTI_TERMS = set("CMBL L N b1dspL b2dspL ddspL despL dgwdspL dgwespL dgwnspL dnspL gwb1dspL gwb2dspL mutualL twostarL".split())
 TYPED_TERMS = set()   # terms of the removed tick boxes: typed in the field "Further terms"
 
 

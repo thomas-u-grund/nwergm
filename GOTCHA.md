@@ -385,3 +385,16 @@ move into `structural()`. There is one code path, so the two forms give the same
 a bare `mutual` inside `structural()` was the structural term until the next release (coefficient order and log-likelihood differed from the option, which allows the exact log-likelihood); since then it is the option. (2) Inside `structural()` a `gw*` term without
 `fixed` is the curved term (R); the options `gwesp(.5)` are fixed. (3) The scanner reads only plain option text (names, parentheses, blanks); anything else (a top-level quote or symbol) leaves the call untouched and the old
 messages appear. (4) Subcommands: `temporal`, `ergmito`, pooled `multi` are rewritten like `nwergm`; the word lists (`nterms()`, `L()` of `lterms()`, the lists of a joint `stergm`) are rewritten word by word (`_nwergm_unify_words`); `ego` accepts only its own terms; `valued` is not rewritten. `nwergm ergmito` cannot use structural terms that need the native sampler (error from the enumeration, as before). Probes that print a Stata command named `sh` do nothing (`sh` is the shell command): name test programs otherwise.
+
+## ergm.multi 0.3.0: Layer() mis-places the ties of two-mode layers; gwb2dspL(0) is NaN (found 2026-12-08)
+
+`Layer(la, lb, lc)` of bipartite networks gives a combined network (bipartite = sum of the first modes: the first modes of all layers come first, then the second modes) whose ties sit on the
+wrong dyads (`summary(L ~ edges)` is far below the number of ties, ties join the first mode of one layer with the second mode of another; `L(~edges, ~la)` is 0), so every layer term of R
+gives garbage. The reference script `cscripts/ref/multi_bip_ref.R` therefore builds the combined network with `Layer()`, deletes its ties and adds the ties of the layers on the dyads
+(layer k: first-mode node (k-1)*n1+i, second-mode node K*n1+(k-1)*n2+j). With that network `b1dspL()` equals a brute-force count of the pairs with d shared partners in either order.
+`gwb2dspL(0, fixed=TRUE)` returns NaN in R (0^0); nwergm gives the value 1 per pair with a shared partner. The MCMLE of `L(edges, ls(lc)) b1dspL(1, ls(la ; lb))` is degenerate in R (it ran for 15 minutes and ended with a coefficient of -9e29); the reference uses
+`gwb2dspL(0.5)`, which converges in seconds.
+In nwergm the union of two-mode layers is an ordinary undirected network of K*(n1+n2) nodes; the dyads within a mode are held out of every logical layer by the Layer context (`b1()` of the
+operator; context column v[5] of the plugin), so they behave like the dyads between layers: inert, and counted in the log-likelihood correction of `nwergm multi`. The size of the first mode
+travels in `p1` of the constituent (`nb1 * 65536 + path2 * 64 + ...`, ergm_layersp.h) and as the 12th number of `opnum` of the Mata term.
+
