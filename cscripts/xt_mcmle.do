@@ -100,6 +100,11 @@ estat ic
 di "PASS one-coefficient MCMLE and its postestimation (1 x 1 matrices)"
 
 * edges + nodematch(g), dyad-independent, forced to MCMLE: within 0.5 SE of the exact MLE (the logit fit)
+* the D12 fits above gave node names to the rows of the 14-row data (core 3.40: rows are matched to nodes by name, the
+* attribute of U14 would be shifted): the node attribute of U14 again, one row per node
+clear
+set obs 14
+gen double g = mod(_n - 1, 2) + 1
 qui nwergm U14, edges nodematch(g)
 matrix bx = e(b)
 matrix Vx = e(V)
