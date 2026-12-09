@@ -2540,7 +2540,8 @@ program _nwergm_fit, eclass
 		}
 	}
 	else if `__tp_skipmple' {
-		matrix `__b_mple' = J(1, `__ergm_p', 0)
+		// zeros, except the parameters that init() or offset() fix: they keep their values (as the MPLE fit would report them)
+		mata: st_matrix("`__b_mple'", __nwergm_last_M.isfixed :* __nwergm_last_M.fixedvalue)
 		matrix `__V_mple' = I(`__ergm_p')
 	}
 	else {

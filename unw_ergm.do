@@ -12048,7 +12048,8 @@ real matrix ergm_cd_sample(class ErgmModel scalar M, class ErgmGraph scalar G, r
 
 	// native CD (the plugin restores the network after each draw; cur starts at 0, so the
 	// returned rows are the changes). Needed for native-only structural terms, which have no Mata change statistic.
-	if (M.native_enabled_sample & cols(M.con_par) > 0 & M.con_par[1] != 0 & st_global("TP_CD_MATA") == "") {
+	// (used only when the model has such a term: every other model keeps the Mata CD sampler and its numbers)
+	if (M.native_enabled_sample & st_global("TP_CD_MATA") == "") if (any((M.native_termcodes :== 1046) :| (M.native_termcodes :== 1047))) if (cols(M.con_par) > 0) if (M.con_par[1] != 0) {
 		tin = G.all_ties()
 		st_numscalar("__ergm_native_cdsteps", nsteps)
 		out = ErgmNativeSampleCore(M, G, theta, 0, 1, samplesize, J(1, cols(theta), 0), tin, tout)
