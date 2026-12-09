@@ -254,7 +254,7 @@ static int e6_p_cond2(graph_t *g, rng_t *rng, long code, e6prop_t *P) {
 	return 0;
 }
 
-/* tripartite branch (experimental, not in R): TYPED SWAP for a two-mode network whose mode-2 nodes fall into
+/* (experimental, not in R): TYPED SWAP for a two-mode network whose mode-2 nodes fall into
    classes given by the bd() alter-group columns, with every mode-1 node's number of ties into each class fixed
    (bd minout = maxout). Move: pick a uniformly random tie (P1, X1); pick a uniformly random other mode-1 node P2
    and, uniformly, one of P2's ties (P2, X2) into the class of X1; replace (P1,X1),(P2,X2) by (P1,X2),(P2,X1).
