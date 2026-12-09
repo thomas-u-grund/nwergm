@@ -213,7 +213,9 @@ else {
 
 * ---------------------------------------------------------------------------------------------------------------
 * a dataset with fewer rows than the network has nodes: the attribute is incomplete. nwergm counts missing values with
-* "in 1/<nodes>" (_nwergm_covattr, _nwergm_numvar), which stops with r(198) "Obs. nos. out of range".
+* "in 1/<nodes>" (_nwergm_covattr, _nwergm_numvar). Since core 3.40 the rows are matched to the nodes by name: _nwrowalign adds
+* the missing node rows with missing attribute values, so nwergm stops with r(416) "attribute has missing data" (an attribute
+* shorter than the network is a missing-data case; r(198) is left for _N < nodes after the sync, which cannot happen any more).
 * (no preserve here: nwergm preserves the data itself in the MPLE step, and preserve cannot be nested)
 tempfile full
 qui save `full'
@@ -223,7 +225,7 @@ local rcs = _rc
 qui use `full', clear
 assert `rcs' != 0
 assert `rcs' < 3000 | `rcs' > 3999
-assert `rcs' == 198
+assert `rcs' == 416
 di "PASS dataset with fewer rows than nodes refused"
 
 if "$XT_FAILS" != "" {

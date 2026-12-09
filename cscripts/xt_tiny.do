@@ -81,6 +81,12 @@ di "PASS 2-node undirected and 1 x 2 two-mode networks"
 
 * ---------------------------------------------------------------------------------------------------------------
 * terms that expand into a single column on U5 (ties 1-2 1-3 2-3 3-4 4-5; degrees 2 2 3 2 1; g2 = 1 1 2 2 2)
+* the networks above have 2-3 nodes: nwergm gave node names to the rows of the 5-row data (core 3.40: rows are matched to
+* nodes by name), so the node attributes of the 5-node network U5 are made again, one row per node
+clear
+set obs 5
+gen double g2 = (_n > 2) + 1
+gen double x = _n
 * nodefactor(g2) with two levels -> one column: sum of degrees of level-2 nodes = 3 + 2 + 1 = 6
 * degree(1) -> one column: 1 node; kstar(2) = 1 + 1 + 3 + 1 + 0 = 6; triangle = 1
 nwergm U5, edges nodefactor(g2) method(mple)
