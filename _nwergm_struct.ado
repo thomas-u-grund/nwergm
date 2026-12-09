@@ -94,6 +94,7 @@ program _nwergm_struct, rclass
 		local useattr 0
 		local plain 0
 		local special ""
+		local tprawattr ""
 		// ---- dispatch ----
 		if "`tname'" == "density" {
 			_nwergm_struct_noargs `tname', pos(`POSV') attr(`ATTR')
@@ -578,6 +579,29 @@ program _nwergm_struct, rclass
 			local dep 1
 			continue
 		}
+		// native-only terms for player x affiliation two-mode networks (see native/ergm_struct.h)
+		else if "`tname'" == "tpstarcov" {
+			local covnet "`XV'"
+			if "`covnet'" == "" local covnet "`POSV'"
+			if "`covnet'" == "" | "`ATTR'" == "" {
+				di "{err}Term {bf:tpstarcov} requires {bf:x=}network and {bf:attr=}variable (0 = mode-1 node, nonzero = mode-2 node)."
+				error 198
+			}
+			local slots "1046,0,0,0,1,1"
+			local cn "tpstarcov_`covnet'"
+			local tprawattr "`ATTR'"
+		}
+		else if "`tname'" == "tpcoloc" {
+			local tpa "`ATTR'"
+			if "`tpa'" == "" local tpa "`POSV'"
+			if "`tpa'" == "" {
+				di "{err}Term {bf:tpcoloc} requires {bf:attr=}variable (0 = mode-1 node, -1 = centre class, > 0 = category)."
+				error 198
+			}
+			local slots "1047,0,0,0,1,0"
+			local cn "tpcoloc_`tpa'"
+			local tprawattr "`tpa'"
+		}
 		else {
 			di "{err}structural(): unknown or unsupported term {bf:`tname'}."
 			error 198
@@ -715,7 +739,22 @@ program _nwergm_struct, rclass
 				error 198
 			}
 			mata: `__td'.edgecovmat = *(`lt`nterm'netobj'->get_matrix_mod(0,("`directed'"=="true")))
-			mata: `__td'.edgecovmat = (`__td'.edgecovmat :* `__td'.edgecovmat') 
+			if "`tname'" == "tpstarcov" {
+				// valued covariate (get_matrix_mod(1, .) as edgecov reads it)
+				mata: `__td'.edgecovmat = *(`lt`nterm'netobj'->get_matrix_mod(1,("`directed'"=="true")))
+				// pairs {x, y}: use the matrix as given if symmetric, otherwise M + M' (each pair given once)
+				mata: `__td'.edgecovmat = (issymmetric(`__td'.edgecovmat) ? `__td'.edgecovmat : `__td'.edgecovmat + `__td'.edgecovmat')
+			}
+			else mata: `__td'.edgecovmat = (`__td'.edgecovmat :* `__td'.edgecovmat') 
+		}
+		if "`tprawattr'" != "" {
+			confirm numeric variable `tprawattr'
+			mata: `__td'.attr = st_data((1::`nodes'), "`tprawattr'")
+			mata: st_local("__tpmiss", strofreal(missing(`__td'.attr)))
+			if `__tpmiss' > 0 {
+				di "{err}`tname'(): attribute {bf:`tprawattr'} has missing values."
+				error 416
+			}
 		}
 		mata: `__td'.sptype = "`special'"
 		mata: `__td'.levelpairs = ns_slots("`slots'")

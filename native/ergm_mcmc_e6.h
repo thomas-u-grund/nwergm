@@ -33,6 +33,7 @@
 #define E6_CONDIN       32
 #define E6_CONDB1       33
 #define E6_CONDB2       34
+#define E6_TYPEDSWAP    38   /* swap same-type partners of two mode-1 nodes (see e6_p_typedswap) */
 #define E6_DEGDIST      35
 #define E6_ODEGDIST     36
 #define E6_IDEGDIST     37
@@ -253,6 +254,44 @@ static int e6_p_cond2(graph_t *g, rng_t *rng, long code, e6prop_t *P) {
 	return 0;
 }
 
+/* tripartite branch (experimental, not in R): TYPED SWAP for a two-mode network whose mode-2 nodes fall into
+   classes given by the bd() alter-group columns, with every mode-1 node's number of ties into each class fixed
+   (bd minout = maxout). Move: pick a uniformly random tie (P1, X1); pick a uniformly random other mode-1 node P2
+   and, uniformly, one of P2's ties (P2, X2) into the class of X1; replace (P1,X1),(P2,X2) by (P1,X2),(P2,X1).
+   Moves that are impossible (P2 has no tie of that class, X1 == X2, or a replacement tie exists already) are
+   null moves (the chain stays). Because the number of ties and every node's per-class degree are constant over
+   the sample space, q(x -> y) = q(y -> x), so the Metropolis-Hastings log ratio is 0 and the stationary
+   distribution at theta = 0 is uniform. (CondDegree redraws until a valid tetrad is found, so its proposal is
+   not symmetric once bd() rejections are added; that biased the theta = 0 null in testing.) */
+static long e6_class_of(e6con_t *c, long x) {
+	long k;
+	for (k = 0; k < c->bdK; k++) if (c->bd_att[(x-1) + k*c->n]) return k;
+	return -1;
+}
+static int e6_p_typedswap(graph_t *g, rng_t *rng, e6con_t *c, e6prop_t *P) {
+	long P1, X1, P2, X2, k, q, cnt, pick;
+	adjlist_t *l2;
+	P->m = 0; P->logratio = 0.0;
+	if (g->nties < 2 || g->n1 < 2 || c->bdK < 1) return 0;
+	e6_rand_edge(g, rng, &P1, &X1);                 /* oriented: P1 in mode 1 */
+	k = e6_class_of(c, X1);
+	if (k < 0) return 0;
+	do { P2 = g->mode1nodes[1 + rng_below(rng, g->n1)]; } while (P2 == P1);
+	l2 = &g->adj[P2];
+	cnt = 0;
+	for (q = 0; q < l2->len; q++) if (c->bd_att[(l2->nb[q]-1) + k*c->n]) cnt++;
+	if (cnt == 0) return 0;
+	pick = rng_below(rng, cnt);
+	X2 = 0;
+	for (q = 0; q < l2->len; q++) if (c->bd_att[(l2->nb[q]-1) + k*c->n]) { if (pick == 0) { X2 = l2->nb[q]; break; } pick--; }
+	if (X2 == 0 || X2 == X1) return 0;
+	if (e6_is_edge(g, P1, X2) || e6_is_edge(g, P2, X1)) return 0;
+	P->t[0] = P1; P->h[0] = X1; P->t[1] = P2; P->h[1] = X2;
+	P->t[2] = P1; P->h[2] = X2; P->t[3] = P2; P->h[3] = X1;
+	P->m = 4;
+	return 0;
+}
+
 /* neighbour lists by role */
 static adjlist_t *e6_outlist(graph_t *g, long i) { return g->directed ? &g->outadj[i] : &g->adj[i]; }
 static adjlist_t *e6_inlist(graph_t *g, long i)  { return g->directed ? &g->inadj[i]  : &g->adj[i]; }
@@ -388,6 +427,7 @@ static int e6_propose(graph_t *g, rng_t *rng, e6con_t *c, e6prop_t *P) {
 		case E6_CONDDEGREE:   return e6_p_condegree(g, rng, P);
 		case E6_CONDOUT: case E6_CONDIN: case E6_CONDB1: case E6_CONDB2:
 			return e6_p_cond2(g, rng, c->code, P);
+		case E6_TYPEDSWAP:    return e6_p_typedswap(g, rng, c, P);
 		case E6_DEGDIST:      return e6_p_degdist(g, rng, 0, P);
 		case E6_ODEGDIST:     return e6_p_degdist(g, rng, 1, P);
 		case E6_IDEGDIST:     return e6_p_degdist(g, rng, 2, P);

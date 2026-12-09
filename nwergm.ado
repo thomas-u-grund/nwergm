@@ -443,8 +443,14 @@ program _nwergm_fit, eclass
 				error 198
 			}
 		if `"`structural'"' != "" {
-			di "{p 0 0 2}{err}structural() terms are not available for a two-mode network; use the bipartite terms.{p_end}"
-			error 198
+			// only the tp* structural terms are allowed on a two-mode network
+			local __tp_rest `"`structural'"'
+			local __tp_rest : subinstr local __tp_rest "tpstarcov" "", all
+			local __tp_rest : subinstr local __tp_rest "tpcoloc" "", all
+			if regexm(`"`__tp_rest'"', "(^|[ )])[a-z][a-z0-9.]*[ ]*\(") | regexm(`"`__tp_rest'"', "^[ ]*[a-z]") {
+				di "{p 0 0 2}{err}structural() terms are not available for a two-mode network; use the bipartite terms (the structural terms tpstarcov() and tpcoloc() are the exception).{p_end}"
+				error 198
+			}
 		}
 		}
 	}
@@ -2367,12 +2373,19 @@ program _nwergm_fit, eclass
 		// global NWERGM_NOSPARSE (certification scripts only): keep the dense design, to compare the two
 		if !`__ergm_has_offset' & "$NWERGM_NOSPARSE" == "" & "`exactll'" == "" & !(`__exauto' & `__exkind' == 1) mata: st_local("__ergm_sparse", strofreal(ergm_sp_use(__nwergm_last_M, __nwergm_last_G)))
 	}
+	// under a dyad-dependent constraint MCMLE starts from zero and the MPLE is discarded
+	// (see below), so do not build the (large) MPLE design or fit it at all
+	local __tp_skipmple = (`__con_active' & "`con_dind'" == "0" & inlist("`method'", "mcmle", "cd") & !`__ergm_curved')
+	if `__tp_skipmple' local __ergm_sparse 0
 	if "`nonative'" == "" & !`__ergm_sparse' {
 		mata: __ergm_mple_native_setup_rc = ErgmNativeSetup(__nwergm_last_M, `__spdcode', __nwergm_last_G)
 		mata: mata drop __ergm_mple_native_setup_rc
 	}
 	mata: st_local("__ergm_mple_native_used", strofreal(__nwergm_last_M.native_enabled))
-	if `__ergm_sparse' {
+	if `__tp_skipmple' {
+		mata: `__nw_D' = J(1, __nwergm_last_M.nparam() + 1, 0)
+	}
+	else if `__ergm_sparse' {
 		local __ergm_mple_native_used 0
 		mata: __nwergm_sp = ergm_sp_build(__nwergm_last_M, __nwergm_last_G)
 		mata: `__nw_D' = J(0, 0, .)
@@ -2525,6 +2538,10 @@ program _nwergm_fit, eclass
 		if `__ergm_curved_converged' == 0 {
 			di "{p 0 0 2}{err}note: the curved MPLE fit did not converge within 100 Newton-Raphson iterations - treat these results with caution.{p_end}"
 		}
+	}
+	else if `__tp_skipmple' {
+		matrix `__b_mple' = J(1, `__ergm_p', 0)
+		matrix `__V_mple' = I(`__ergm_p')
 	}
 	else {
 		local __ergm_xlist ""

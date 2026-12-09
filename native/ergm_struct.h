@@ -61,6 +61,15 @@
 #define STC_GWODEG_ATTR     1044
 #define STC_GWIDEG_ATTR     1045
 #define STC_BALANCE         1040  /* balance: triads of type 102 or 300 (directed), with 1 or 3 ties (undirected) */
+/* (not in R; undirected two-mode networks whose mode-1 nodes have attr == 0):
+   TP_STARCOV: sum over mode-1 nodes p of sum over unordered pairs {x, y} of p's partners of cm[x, y] (cm symmetric);
+               attr: 0 = mode-1 node, nonzero = mode-2 node.
+   TP_COLOC:   sum over "centre" nodes a (attr == -1) of sum over unordered pairs {p, q} of a's partners of the number of
+               pairs (y, z), y a partner of p and z a partner of q, both with attr > 0 and attr[y] == attr[z];
+               attr: 0 = mode-1 node, -1 = centre class, > 0 = category of the matched class.
+   Both identify the mode-1 endpoint of a toggled dyad by attr == 0, so they need no bipartite bookkeeping. */
+#define STC_TP_STARCOV      1046
+#define STC_TP_COLOC        1047
 
 #define S_OUT(g, v) ((g)->directed ? &(g)->outadj[(v)] : &(g)->adj[(v)])
 #define S_IN(g, v)  ((g)->directed ? &(g)->inadj[(v)] : (adjlist_t *)NULL)
@@ -328,6 +337,97 @@ static double s_ties_attr(graph_t *g, long i, long j, double *attr, int cyc) {
 		chg += ((oldb + delta >= 1.0) ? 1.0 : 0.0) - ((oldb >= 1.0) ? 1.0 : 0.0);
 	}
 	return chg;
+}
+
+/* ---- count cache for STC_TP_COLOC ------------------------------------------------------------
+   cnt[a][k] = number of (q, z) with q a partner of centre a and z a partner of q whose key is k (> 0). With it the
+   change statistic of a toggle costs O(deg(p)^2) instead of O(portfolio x deg). Built lazily from the graph on the
+   first use for a key array, kept in step by tpc_update() (called from toggle() before every toggle of the graph it
+   was built on), freed by tpc_free() at the start and end of every plugin call. Keys must be integers in
+   1..TPC_MAXKEY; otherwise, or with scalar __ergm_native_tpcdirect = 1, the direct count is used. */
+#define TPC_MAX 4
+#define TPC_MAXKEY 100000
+typedef struct { double *attr; long K; long *cnt; } tpc_t;
+static tpc_t g_tpc[TPC_MAX];
+static int g_ntpc = 0;
+static graph_t *g_tpc_graph = NULL;
+static int g_tpc_disabled = 0;
+
+static void tpc_free(void) {
+	int t;
+	for (t = 0; t < g_ntpc; t++) free(g_tpc[t].cnt);
+	g_ntpc = 0; g_tpc_graph = NULL;
+}
+static tpc_t *tpc_get(graph_t *g, double *attr, long n) {
+	int t;
+	long a, m, m2, K = 0, v;
+	tpc_t *c;
+	if (g_tpc_disabled || !g->adj) return NULL;
+	if (g_tpc_graph != NULL && g_tpc_graph != g) return NULL;
+	for (t = 0; t < g_ntpc; t++) if (g_tpc[t].attr == attr) return &g_tpc[t];
+	if (g_ntpc >= TPC_MAX) return NULL;
+	for (v = 1; v <= n; v++) {
+		double k = attr[v];
+		if (k > 0.0) {
+			if (k != floor(k) || k > TPC_MAXKEY) return NULL;
+			if ((long)k > K) K = (long)k;
+		}
+	}
+	c = &g_tpc[g_ntpc];
+	c->cnt = (long *)calloc((size_t)(n + 1) * (size_t)(K + 1), sizeof(long));
+	if (!c->cnt) return NULL;
+	c->attr = attr; c->K = K;
+	for (a = 1; a <= n; a++) {
+		adjlist_t *L;
+		if (attr[a] != -1.0) continue;
+		L = &g->adj[a];
+		for (m = 0; m < L->len; m++) {
+			adjlist_t *L2 = &g->adj[L->nb[m]];
+			for (m2 = 0; m2 < L2->len; m2++) {
+				double k = attr[L2->nb[m2]];
+				if (k > 0.0) c->cnt[a * (K + 1) + (long)k]++;
+			}
+		}
+	}
+	g_ntpc++;
+	g_tpc_graph = g;
+	return c;
+}
+/* called BEFORE the tie (i, j) is toggled; adding = 1 if the tie is being added */
+static void tpc_update(graph_t *g, long i, long j, int adding) {
+	int t;
+	long m, d = adding ? 1 : -1;
+	if (g != g_tpc_graph) return;
+	for (t = 0; t < g_ntpc; t++) {
+		tpc_t *c = &g_tpc[t];
+		double *attr = c->attr;
+		long p, x;
+		if (attr[i] == 0.0 && attr[j] != 0.0) { p = i; x = j; }
+		else if (attr[j] == 0.0 && attr[i] != 0.0) { p = j; x = i; }
+		else continue;
+		if (attr[x] == -1.0) {
+			adjlist_t *L = &g->adj[p];
+			for (m = 0; m < L->len; m++) {
+				double k = attr[L->nb[m]];
+				if (k > 0.0) c->cnt[x * (c->K + 1) + (long)k] += d;
+			}
+		}
+		else if (attr[x] > 0.0) {
+			adjlist_t *L = &g->adj[p];
+			long k = (long)attr[x];
+			for (m = 0; m < L->len; m++) {
+				long a = L->nb[m];
+				if (attr[a] == -1.0) c->cnt[a * (c->K + 1) + k] += d;
+			}
+		}
+	}
+}
+/* number of partners of p with key k */
+static long tpc_own(graph_t *g, double *attr, long p, double k) {
+	adjlist_t *L = &g->adj[p];
+	long m, o = 0;
+	for (m = 0; m < L->len; m++) if (attr[L->nb[m]] == k) o++;
+	return o;
 }
 
 static double change_struct(graph_t *g, int code, double p1, double p2, double *attr, double *cm, long n, double delta, long i, long j) {
@@ -655,6 +755,88 @@ static double change_struct(graph_t *g, int code, double p1, double p2, double *
 				return tied ? -c : c;
 			}
 			return 0.0;
+		}
+		case STC_TP_STARCOV: {
+			long pnode, x, m;
+			double c = 0.0;
+			adjlist_t *L;
+			if (attr[i] == 0.0 && attr[j] != 0.0) { pnode = i; x = j; }
+			else if (attr[j] == 0.0 && attr[i] != 0.0) { pnode = j; x = i; }
+			else return 0.0;
+			L = &g->adj[pnode];
+			for (m = 0; m < L->len; m++) {
+				long y = L->nb[m];
+				if (y != x) c += cm[(x - 1) * n + (y - 1)];
+			}
+			return tied ? -c : c;
+		}
+		case STC_TP_COLOC: {
+			long pnode, x, m, m2, m3;
+			double c = 0.0;
+			adjlist_t *L, *L2, *L3;
+			if (attr[i] == 0.0 && attr[j] != 0.0) { pnode = i; x = j; }
+			else if (attr[j] == 0.0 && attr[i] != 0.0) { pnode = j; x = i; }
+			else return 0.0;
+			{
+				tpc_t *tc = tpc_get(g, attr, n);
+				if (tc) {
+					long KK = tc->K + 1;
+					adjlist_t *Lp = &g->adj[pnode];
+					if (attr[x] == -1.0) {
+						int pin = has_edge(g, pnode, x);
+						for (m2 = 0; m2 < Lp->len; m2++) {
+							double k = attr[Lp->nb[m2]];
+							if (!(k > 0.0)) continue;
+							c += (double)tc->cnt[x * KK + (long)k] - (pin ? (double)tpc_own(g, attr, pnode, k) : 0.0);
+						}
+					}
+					else if (attr[x] > 0.0) {
+						double own = (double)tpc_own(g, attr, pnode, attr[x]);
+						for (m2 = 0; m2 < Lp->len; m2++) {
+							long a = Lp->nb[m2];
+							if (attr[a] != -1.0) continue;
+							c += (double)tc->cnt[a * KK + (long)attr[x]] - own;
+						}
+					}
+					return tied ? -c : c;
+				}
+			}
+			if (attr[x] == -1.0) {
+				/* x is a centre: pairs (pnode, q), q another partner of x */
+				L = &g->adj[x]; L2 = &g->adj[pnode];
+				for (m = 0; m < L->len; m++) {
+					long q = L->nb[m];
+					if (q == pnode) continue;
+					L3 = &g->adj[q];
+					for (m2 = 0; m2 < L2->len; m2++) {
+						long y = L2->nb[m2];
+						if (!(attr[y] > 0.0)) continue;
+						for (m3 = 0; m3 < L3->len; m3++) {
+							long z = L3->nb[m3];
+							if (attr[z] > 0.0 && attr[z] == attr[y]) c += 1.0;
+						}
+					}
+				}
+			}
+			else if (attr[x] > 0.0) {
+				/* x is matched-class: for every centre a of pnode, partners q != pnode of a with a partner z matching x */
+				L2 = &g->adj[pnode];
+				for (m2 = 0; m2 < L2->len; m2++) {
+					long a = L2->nb[m2];
+					if (attr[a] != -1.0) continue;
+					L = &g->adj[a];
+					for (m = 0; m < L->len; m++) {
+						long q = L->nb[m];
+						if (q == pnode) continue;
+						L3 = &g->adj[q];
+						for (m3 = 0; m3 < L3->len; m3++) {
+							long z = L3->nb[m3];
+							if (attr[z] == attr[x]) c += 1.0;
+						}
+					}
+				}
+			}
+			return tied ? -c : c;
 		}
 		case STC_TRIADCENSUS:
 			return s_triadcensus(g, i, j, tied, (long)p1);

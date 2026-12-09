@@ -2671,8 +2671,20 @@ static double **g_covp = NULL;
 
 static void ctx_commit(int parent, graph_t *gp, long pi, long pj);
 
+/* toggle log for native contrastive divergence (undo a CD draw by re-toggling in reverse) */
+static long *g_tlog_i = NULL, *g_tlog_j = NULL, g_tlog_n = 0, g_tlog_cap = 0;
+static int g_tlog_on = 0;
 static int toggle(graph_t *g, long i, long j) {
+	if (g_tlog_on) {
+		if (g_tlog_n >= g_tlog_cap) {
+			g_tlog_cap = g_tlog_cap ? 2 * g_tlog_cap : 1024;
+			g_tlog_i = (long *)realloc(g_tlog_i, (size_t)g_tlog_cap * sizeof(long));
+			g_tlog_j = (long *)realloc(g_tlog_j, (size_t)g_tlog_cap * sizeof(long));
+		}
+		g_tlog_i[g_tlog_n] = i; g_tlog_j[g_tlog_n] = j; g_tlog_n++;
+	}
 	if (g == g_main && g->spc_on) spc_update(g, i, j);
+	if (g_ntpc > 0) tpc_update(g, i, j, !has_edge(g, i, j));
 	if (g == g_main && g_nctx > 0) ctx_commit(0, g, i, j);
 	return toggle_core(g, i, j);
 }
@@ -3366,6 +3378,7 @@ static void graph_unmake(graph_t *g) {
 }
 static void fb_free(void);
 static void ops_free(void) {
+	tpc_free();
 	int q;
 	for (q = 0; q < g_nctx; q++) {
 		graph_unmake(&g_ctx[q].g);
@@ -3944,6 +3957,11 @@ STDLL stata_call(int argc, char *argv[]) {
 		}
 	}
 	g_main = &g; g_attrp = attrs; g_covp = covmats; g_covn = n;
+	tpc_free();
+	{
+		ST_double tv = 0.0;
+		g_tpc_disabled = (SF_scal_use("__ergm_native_tpcdirect", &tv) == 0 && tv == 1.0);
+	}
 	{
 		int q, r;
 		long t;
@@ -4239,6 +4257,31 @@ STDLL stata_call(int argc, char *argv[]) {
 		SF_display("Warning:  Initial network does not satisfy degree constraints. Proceeding anyway, but final network may not satisfy constraints.\n");
 	}
 	if (e6c.dn_mode > 0 && e6c.code == 0) e6c.code = E6_DYADNOISETNT;
+
+	/* native contrastive divergence. With scalar __ergm_native_cdsteps = k > 0, each of the
+	   samplesize draws starts at the input network, takes k Metropolis-Hastings steps of the constraint proposal
+	   and records the statistics; the network is then restored. No burn-in. */
+	{
+		ST_double cdv = 0.0;
+		long cdsteps = 0, d, s2, e;
+		if (SF_scal_use("__ergm_native_cdsteps", &cdv) == 0 && cdv >= 1.0) cdsteps = (long)cdv;
+		if (cdsteps > 0) {
+			if (!e6c.code) { SF_error("ergm_mcmc: native CD needs a constraint proposal\n"); free(cur); return(198); }
+			for (d = 0; d < samplesize; d++) {
+				g_tlog_n = 0; g_tlog_on = 1;
+				for (s2 = 0; s2 < cdsteps; s2++) {
+					int e6r = e6_step(&g, &rng, &e6c, nterms, termcodes, attridx, p1, p2, covidx, attrs, covmats, n, theta, cur);
+					if (e6r < 0) { g_tlog_on = 0; SF_error("ergm_mcmc: the Metropolis-Hastings proposal failed (no valid move for this constraint)\n"); return(198); }
+					ntried++; naccept += e6r;
+				}
+				g_tlog_on = 0;
+				for (k = 0; k < nterms; k++) SF_vstore((int)(outcol_base + k), d + 1, cur[k]);
+				for (e = g_tlog_n - 1; e >= 0; e--) toggle(&g, g_tlog_i[e], g_tlog_j[e]);
+				for (k = 0; k < nterms; k++) cur[k] = obs[k];
+			}
+			burnin = 0; samplesize = 0;
+		}
+	}
 
 	if (fixed_density && (g.nties == 0 || (double)g.nties == total_dyads(&g))) {
 		SF_error("ergm_mcmc: fixdensity: network has no ties, or is complete - no valid tie/non-tie swap exists.\n");
