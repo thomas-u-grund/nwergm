@@ -9,7 +9,7 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 - **The messages about an unusable plugin say why and how to fix it.** When the plugin file of the platform is missing, or exists but cannot be loaded (for example built against a newer C library than the computer has), the warning before a run on the slower Mata sampler, and the errors for models that need the plugin (constraints, `estimate(bayes)`, operator terms), now quote the system's own load error and say to compile the plugin on this computer with `nwinstall, buildplugin(nwergm)` (needs a C compiler: gcc and make on Linux), with a pointer to https://nwcommands.org/nwergm/install/. Before, an unloadable file was reported as "the model is outside the capacity of the plugin". New helper file `_nwergm_pluginhint.ado`.
-- **The Linux plugin loads on Ubuntu 22.04.** It is now built on Ubuntu 22.04, so it needs a C library (glibc) no newer than 2.34; the build checks this. Before, the file could be built against a newer glibc and fail to load on Ubuntu 22.04 and similar systems.
+- **The Linux plugin loads on Ubuntu 22.04.** It is now built on Ubuntu 22.04 and runs on systems with glibc 2.14 or newer. Before, the file could be built against a newer glibc and fail to load on Ubuntu 22.04 and similar systems.
 
 ## [1.21.0] - 2026-12-09
 

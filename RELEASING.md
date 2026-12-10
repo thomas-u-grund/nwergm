@@ -37,7 +37,7 @@ Most tests print no PASS marker: failure is an `r()` error and a missing log is 
 
 ## Plugin
 
-`native/ergm_mcmc.c` builds `ergm_mcmc` (macOS, Windows, Linux; CI commits the binaries to `lib/plugins/` on `main`; wait for the bot commit, `pull --rebase`, tag after it). The operator terms run in the plugin only, so a changed plugin must be rebuilt for every platform before the release.
+`native/ergm_mcmc.c` builds `ergm_mcmc` (macOS, Windows, Linux; CI commits the binaries to `lib/plugins/` on `main`; wait for the bot commit, `pull --rebase`, tag after it, push the tag by name). The Linux plugin is built on `ubuntu-22.04` (not `ubuntu-latest`) and the workflow fails when it needs a glibc newer than 2.34; the shipped plugin needs at most glibc 2.14. The macOS runner (`macos-15`) is sometimes unavailable: rerun the failed jobs; the bot commits only when all three platform jobs succeed. The operator terms run in the plugin only, so a changed plugin must be rebuilt for every platform before the release.
 Do not copy a rebuilt plugin over a loaded one (`rm` first); test through a scratch `adopath`.
 
 ## R reference, manual, Zenodo
