@@ -3,6 +3,11 @@
 All notable changes to nwergm are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- **The messages about an unusable plugin say why and how to fix it.** When the plugin file of the platform is missing, or exists but cannot be loaded (for example built against a newer C library than the computer has), the warning before a run on the slower Mata sampler, and the errors for models that need the plugin (constraints, `estimate(bayes)`, operator terms), now quote the system's own load error and say to compile the plugin on this computer with `nwinstall, buildplugin(nwergm)` (needs a C compiler: gcc and make on Linux), with a pointer to https://nwcommands.org/nwergm/install/. Before, an unloadable file was reported as "the model is outside the capacity of the plugin". New helper file `_nwergm_pluginhint.ado`.
+
 ## [1.21.0] - 2026-12-09
 
 **Summary.** `nwergm multi` takes two-mode layers (the four bipartite layer terms of ergm.multi), which completes the 15 terms of ergm.multi; two structural terms for two-mode networks with two kinds of affiliations; typed-swap constraints for two-mode networks. The manual describes version 1.21.

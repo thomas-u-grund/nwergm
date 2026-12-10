@@ -2853,6 +2853,7 @@ program _nwergm_fit, eclass
 			mata: st_local("__con_ok", strofreal(__nwergm_last_M.native_enabled_sample))
 			if `__con_ok' != 1 {
 				di "{p 0 0 2}{err}constraints() and mcmcmaxedges() need the native plugin, which is not available for this model, platform or the nonative option.{p_end}"
+				_nwergm_pluginhint
 				error 198
 			}
 			if `__con_active' {
@@ -2868,6 +2869,7 @@ program _nwergm_fit, eclass
 			mata: st_local("__con_ok", strofreal(__nwergm_last_M.native_enabled_sample))
 			if `__con_ok' != 1 {
 				di "{p 0 0 2}{err}obsconstraints() needs the native plugin, which is not available for this model, platform or the nonative option.{p_end}"
+				_nwergm_pluginhint
 				error 198
 			}
 		}
@@ -2910,6 +2912,7 @@ program _nwergm_fit, eclass
 			mata: st_local("__ergm_gen", strofreal(ergm_native_gen()))
 			if !`__ergm_native_used' | `__ergm_gen' < 7 {
 				di "{p 0 0 2}{err}a curved term with an estimated decay and {bf:gwcutoff(`gwcutoff')} below the number of nodes needs the native plugin of this version of nwergm, which is not available for this model, platform, the {bf:nonative} option or an installed older plugin; reinstall nwergm (or run {bf:nwinstall, models}) or raise {bf:gwcutoff()} to the number of nodes.{p_end}"
+				_nwergm_pluginhint
 				exit 498
 			}
 		}
@@ -2946,6 +2949,7 @@ program _nwergm_fit, eclass
 		if `__bayes' {
 			if !`__ergm_native_used' {
 				di as err "{p 0 0 2}estimate(bayes) needs the native plugin, which is not available for this model or platform.{p_end}"
+				_nwergm_pluginhint
 				error 198
 			}
 			if `__ergm_nmiss' > 0 {
@@ -4651,6 +4655,7 @@ program nwergm_simulate
 		mata: st_local("__sim_ok", strofreal(__nwergm_last_M.native_enabled_sample))
 		if `__sim_ok' != 1 {
 			di "{p 0 0 2}{err}basis()/constraints() need the native plugin, which is not available for this model or platform.{p_end}"
+			_nwergm_pluginhint
 			error 198
 		}
 		if `"`constraints'"' != "" {
@@ -6305,6 +6310,7 @@ program _nwergm_valued, eclass
 		mata: st_local("__hasn", strofreal(ErgmNativeAvailable()))
 		if `__needn' & !`__hasn' {
 			di as err "{p 0 0 2}this model (operator terms, continuous reference, constraints or binary terms of the nonzero network) needs the native plugin, which could not be loaded; compile it with {bf:nwinstall, buildplugin(nwergm)}{p_end}"
+			_nwergm_pluginhint
 			exit 198
 		}
 	}

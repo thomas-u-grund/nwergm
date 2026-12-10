@@ -12,12 +12,16 @@ capture program drop _nwergm_slowwarn
 program _nwergm_slowwarn
 	args what nonative
 	local os = cond(c(os) == "Windows", "windows", cond(c(os) == "MacOSX" | substr(c(machine_type), 1, 3) == "Mac", "macos", "unix"))
+	local hint 0
 	if "`nonative'" == "fit" local why "the fit ran without it"
 	else if "`nonative'" != "" local why "option nonative"
 	else {
-		capture findfile ergm_mcmc_`os'.plugin
-		if _rc local why "the plugin file ergm_mcmc_`os'.plugin was not found; reinstall the package with {bf:net install nwergm, replace}"
+		quietly _nwergm_pluginhint, quiet
+		local hint = r(state)
+		if `hint' == 1 local why "the plugin file ergm_mcmc_`os'.plugin was not found"
+		else if `hint' == 2 local why "the plugin file ergm_mcmc_`os'.plugin cannot be loaded"
 		else local why "the model is outside the capacity of the plugin"
 	}
-	di as txt "{p 0 0 2}(Warning: the compiled plugin is not used for `what' (`why'); the Mata fallback is much slower, possibly minutes to hours. See {help nwergm##native:Performance}. If the plugin of your platform does not work, compile it on this computer: {cmd:nwinstall, buildplugin(nwergm)}.){p_end}"
+	di as txt "{p 0 0 2}(Warning: the compiled plugin is not used for `what' (`why'); the Mata fallback is much slower, possibly minutes to hours. See {help nwergm##native:Performance}.){p_end}"
+	if `hint' > 0 _nwergm_pluginhint
 end
