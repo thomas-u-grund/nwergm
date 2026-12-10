@@ -3,10 +3,13 @@
 All notable changes to nwergm are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.21.1] - 2026-12-10
+
+**Summary.** Patch release: a clearer message when the compiled plugin is missing or cannot be loaded. No change to estimates, syntax or the manual.
 
 ### Changed
 - **The messages about an unusable plugin say why and how to fix it.** When the plugin file of the platform is missing, or exists but cannot be loaded (for example built against a newer C library than the computer has), the warning before a run on the slower Mata sampler, and the errors for models that need the plugin (constraints, `estimate(bayes)`, operator terms), now quote the system's own load error and say to compile the plugin on this computer with `nwinstall, buildplugin(nwergm)` (needs a C compiler: gcc and make on Linux), with a pointer to https://nwcommands.org/nwergm/install/. Before, an unloadable file was reported as "the model is outside the capacity of the plugin". New helper file `_nwergm_pluginhint.ado`.
+- **The Linux plugin loads on Ubuntu 22.04.** It is now built on Ubuntu 22.04, so it needs a C library (glibc) no newer than 2.34; the build checks this. Before, the file could be built against a newer glibc and fail to load on Ubuntu 22.04 and similar systems.
 
 ## [1.21.0] - 2026-12-09
 

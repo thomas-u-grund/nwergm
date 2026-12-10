@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.21.0  09dec2026 nwergm_bipartite.sthlp  two-mode terms of nwergm}{...}
+{* *! version 1.21.1  10dec2026 nwergm_bipartite.sthlp  two-mode terms of nwergm}{...}
 {vieweralsosee "nwergm" "help nwergm"}{...}
 {viewerjumpto "Syntax" "nwergm_bipartite##syntax"}{...}
 {viewerjumpto "Terms" "nwergm_bipartite##terms"}{...}
@@ -131,4 +131,4 @@ See {help nwergm##plugin:compiled plugin and Mata library}, {help nwergm##manual
 {help nwergm}
 
 {hline}
-{pstd}{it:nwergm version 1.21.0, 9 December 2026}{p_end}{* nwversion}
+{pstd}{it:nwergm version 1.21.1, 10 December 2026}{p_end}{* nwversion}

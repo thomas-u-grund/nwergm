@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.21.0  09dec2026 author: Thomas Grund}{...}
+{* *! version 1.21.1  10dec2026 author: Thomas Grund}{...}
 {vieweralsosee "nwergm" "help nwergm"}{...}
 {vieweralsosee "nwergm temporal" "help nwergm_temporal"}{...}
 {vieweralsosee "nwergm ergmito" "help nwergm_ergmito"}{...}
@@ -204,4 +204,4 @@ stop with an error for two-mode layers, and the two-mode terms for one-mode laye
 {helpb nwergm}, {helpb nwergm_temporal}, {helpb nwergm_ergmito}, {helpb nwergm_operators}
 
 {hline}
-{pstd}{it:nwergm version 1.21.0, 9 December 2026}{p_end}{* nwversion}
+{pstd}{it:nwergm version 1.21.1, 10 December 2026}{p_end}{* nwversion}

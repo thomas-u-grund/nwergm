@@ -1,6 +1,6 @@
 # nwergm
 
-<!--version-->**Version 1.21.0** (released 9 December 2026)<!--/version-->
+<!--version-->**Version 1.21.1** (released 10 December 2026)<!--/version-->
 
 Exponential-family random graph models (ERGM) for Stata, with a native MCMC plugin. Part of the [nwcommands](https://nwcommands.org) family of Stata packages for network analysis.
 
