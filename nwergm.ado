@@ -1090,6 +1090,10 @@ program _nwergm_fit, eclass
 	foreach __ergm_bo in bdegree1 bdegree2 bstar1 bstar2 bnodematch1 bnodematch2 bgwdegree1 bgwdegree2 {
 		if strpos(`"``__ergm_bo''"', ",") > 0 local __ergm_bipdep 1
 	}
+	if "`is2mode'" == "true" & strpos(`"`nodemix'"', " @@ ") {
+		di "{p 0 0 2}{err}option {bf:nodemix()} is given more than once with different suboptions; for a two-mode network give it once.{p_end}"
+		exit 198
+	}
 	if "`is2mode'" == "true" {
 		_nwergm_bip, nodes(`nodes') bconcurrent1(`"`bconcurrent1'"') bconcurrent2(`"`bconcurrent2'"') bmindegree1(`"`bmindegree1'"') bmindegree2(`"`bmindegree2'"') bdegrange1(`"`bdegrange1'"') bdegrange2(`"`bdegrange2'"') bdegree1(`"`bdegree1'"') bdegree2(`"`bdegree2'"') bstar1(`"`bstar1'"') bstar2(`"`bstar2'"') bcovrange1(`"`bcovrange1'"') bcovrange2(`"`bcovrange2'"') bfactordistinct1(`"`bfactordistinct1'"') bfactordistinct2(`"`bfactordistinct2'"') bsociality1(`"`bsociality1'"') bsociality2(`"`bsociality2'"') bstarmix1(`"`bstarmix1'"') bstarmix2(`"`bstarmix2'"') btwostar1(`"`btwostar1'"') btwostar2(`"`btwostar2'"') coincidence(`"`coincidence'"') bdsp1(`"`bdsp1'"') bdsp2(`"`bdsp2'"') bgwdsp1(`"`bgwdsp1'"') bgwdsp2(`"`bgwdsp2'"') bnodematch1(`"`bnodematch1'"') bnodematch2(`"`bnodematch2'"') bgwdegree1(`"`bgwdegree1'"') bgwdegree2(`"`bgwdegree2'"') nodemix(`"`nodemix'"')
 		local __ergm_matatemps "`__ergm_matatemps' `__ergm_bipnewtemps'"
@@ -1737,15 +1741,15 @@ program _nwergm_fit, eclass
 		local __ergm_matatemps "`__ergm_matatemps' `__td_hm`__ergm_termidx''"
 	}
 
-	if "`gwesp'" != "" {
-		confirm number `gwesp'
+	foreach __ergm_gv of local gwesp {
+		confirm number `__ergm_gv'
 		local __td_gwesp "__netd_`++__ne_n'"
 		mata: `__td_gwesp' = ErgmTermData()
-		mata: `__td_gwesp'.decay = `gwesp'
+		mata: `__td_gwesp'.decay = `__ergm_gv'
 		if "`directed'" == "true" {
 			mata: `__td_gwesp'.sptype = "`type'"
 		}
-		mata: __nwergm_last_M.addterm("gwesp", 1, &stat_gwesp(), &change_gwesp(), `__td_gwesp', ("gwesp_`gwesp'"))
+		mata: __nwergm_last_M.addterm("gwesp", 1, &stat_gwesp(), &change_gwesp(), `__td_gwesp', ("gwesp_`__ergm_gv'"))
 		local __ergm_matatemps "`__ergm_matatemps' `__td_gwesp'"
 		// ErgmGraph::enable_sp_cache() (Part XXV performance work,
 		// the development notes unit 82) is DELIBERATELY NOT called here.
@@ -1774,50 +1778,50 @@ program _nwergm_fit, eclass
 		// discipline this project used for the batch-means variance
 		// estimator (unit 80).
 	}
-	if "`gwdsp'" != "" {
-		confirm number `gwdsp'
+	foreach __ergm_gv of local gwdsp {
+		confirm number `__ergm_gv'
 		local __td_gwdsp "__netd_`++__ne_n'"
 		mata: `__td_gwdsp' = ErgmTermData()
-		mata: `__td_gwdsp'.decay = `gwdsp'
+		mata: `__td_gwdsp'.decay = `__ergm_gv'
 		if "`directed'" == "true" {
 			mata: `__td_gwdsp'.sptype = "`type'"
 		}
-		mata: __nwergm_last_M.addterm("gwdsp", 1, &stat_gwdsp(), &change_gwdsp(), `__td_gwdsp', ("gwdsp_`gwdsp'"))
+		mata: __nwergm_last_M.addterm("gwdsp", 1, &stat_gwdsp(), &change_gwdsp(), `__td_gwdsp', ("gwdsp_`__ergm_gv'"))
 		local __ergm_matatemps "`__ergm_matatemps' `__td_gwdsp'"
 	}
-	if "`gwnsp'" != "" {
-		confirm number `gwnsp'
+	foreach __ergm_gv of local gwnsp {
+		confirm number `__ergm_gv'
 		local __td_gwnsp "__netd_`++__ne_n'"
 		mata: `__td_gwnsp' = ErgmTermData()
-		mata: `__td_gwnsp'.decay = `gwnsp'
+		mata: `__td_gwnsp'.decay = `__ergm_gv'
 		if "`directed'" == "true" {
 			mata: `__td_gwnsp'.sptype = "`type'"
 		}
-		mata: __nwergm_last_M.addterm("gwnsp", 1, &stat_gwnsp(), &change_gwnsp(), `__td_gwnsp', ("gwnsp_`gwnsp'"))
+		mata: __nwergm_last_M.addterm("gwnsp", 1, &stat_gwnsp(), &change_gwnsp(), `__td_gwnsp', ("gwnsp_`__ergm_gv'"))
 		local __ergm_matatemps "`__ergm_matatemps' `__td_gwnsp'"
 	}
-	if "`gwdegree'" != "" {
-		confirm number `gwdegree'
+	foreach __ergm_gv of local gwdegree {
+		confirm number `__ergm_gv'
 		local __td_gwdeg "__netd_`++__ne_n'"
 		mata: `__td_gwdeg' = ErgmTermData()
-		mata: `__td_gwdeg'.decay = `gwdegree'
-		mata: __nwergm_last_M.addterm("gwdegree", 1, &stat_gwdegree(), &change_gwdegree(), `__td_gwdeg', ("gwdegree_`gwdegree'"))
+		mata: `__td_gwdeg'.decay = `__ergm_gv'
+		mata: __nwergm_last_M.addterm("gwdegree", 1, &stat_gwdegree(), &change_gwdegree(), `__td_gwdeg', ("gwdegree_`__ergm_gv'"))
 		local __ergm_matatemps "`__ergm_matatemps' `__td_gwdeg'"
 	}
-	if "`gwodegree'" != "" {
-		confirm number `gwodegree'
+	foreach __ergm_gv of local gwodegree {
+		confirm number `__ergm_gv'
 		local __td_gwod "__netd_`++__ne_n'"
 		mata: `__td_gwod' = ErgmTermData()
-		mata: `__td_gwod'.decay = `gwodegree'
-		mata: __nwergm_last_M.addterm("gwodegree", 1, &stat_gwodegree(), &change_gwodegree(), `__td_gwod', ("gwodegree_`gwodegree'"))
+		mata: `__td_gwod'.decay = `__ergm_gv'
+		mata: __nwergm_last_M.addterm("gwodegree", 1, &stat_gwodegree(), &change_gwodegree(), `__td_gwod', ("gwodegree_`__ergm_gv'"))
 		local __ergm_matatemps "`__ergm_matatemps' `__td_gwod'"
 	}
-	if "`gwidegree'" != "" {
-		confirm number `gwidegree'
+	foreach __ergm_gv of local gwidegree {
+		confirm number `__ergm_gv'
 		local __td_gwid "__netd_`++__ne_n'"
 		mata: `__td_gwid' = ErgmTermData()
-		mata: `__td_gwid'.decay = `gwidegree'
-		mata: __nwergm_last_M.addterm("gwidegree", 1, &stat_gwidegree(), &change_gwidegree(), `__td_gwid', ("gwidegree_`gwidegree'"))
+		mata: `__td_gwid'.decay = `__ergm_gv'
+		mata: __nwergm_last_M.addterm("gwidegree", 1, &stat_gwidegree(), &change_gwidegree(), `__td_gwid', ("gwidegree_`__ergm_gv'"))
 		local __ergm_matatemps "`__ergm_matatemps' `__td_gwid'"
 	}
 	// gwespfree() (harmonisation unit 136): registered as a curved
@@ -5009,12 +5013,15 @@ program _nwergm_decaycheck
 		if regexm(`"`opt'"', "^([a-z0-9]+)\((.*)\)$") {
 			local nm = regexs(1)
 			local val = regexs(2)
-			gettoken first : val, parse(" ,")
-			capture confirm number `first'
-			if !_rc {
-				if `first' < 0 {
-					di as error "{p 0 0 2}option {bf:`nm'()}: the decay must be zero or positive; got `first'.{p_end}"
-					exit 198
+			// the decays of a repeated gw term arrive as one list
+			while `"`val'"' != "" {
+				gettoken first val : val, parse(" ,")
+				capture confirm number `first'
+				if !_rc {
+					if `first' < 0 {
+						di as error "{p 0 0 2}option {bf:`nm'()}: the decay must be zero or positive; got `first'.{p_end}"
+						exit 198
+					}
 				}
 			}
 		}

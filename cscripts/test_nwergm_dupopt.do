@@ -1,5 +1,5 @@
-* test_nwergm_dupopt: an option given twice (edgecov(a) edgecov(b)) stops with a message that says to
-* list the networks in one option; one edgecov() with several networks equals the fit it describes
+* test_nwergm_dupopt: an option that cannot be given twice (gwespfree(), hamweight(), ...) stops with a clear message; edgecov() given
+* twice is one list; one edgecov() with several networks equals the fit it describes
 cscript
 
 * The core package nwcommands is found through the environment variable NWCORE (path of the core checkout).
@@ -36,29 +36,27 @@ program define _t_msg
 	c_local `lname' `"`all'"'
 	c_local rc `rc'
 end
-* 1. edgecov() twice
-_t_msg out nwergm lazega_adv, edges edgecov(lazega_fr) edgecov(lazega_cow)
-assert `rc' == 198
-assert strpos(`"`out'"', "edgecov() is given more than once")
-assert strpos(`"`out'"', "edgecov(lazega_fr lazega_cow)")
-assert !strpos(`"`out'"', "not allowed")
-di as text "PASS: edgecov() twice names the one-option form"
-* 2. the form the message names works and has one coefficient per network
-nwergm lazega_adv, edges edgecov(lazega_fr lazega_cow)
+* 1. edgecov() twice is joined into one option (terms that may be repeated: see test_nwergm_repeat)
+nwergm lazega_adv, edges edgecov(lazega_fr) edgecov(lazega_cow) method(mple)
+matrix b0 = e(b)
+nwergm lazega_adv, edges edgecov(lazega_fr lazega_cow) method(mple)
+assert mreldif(e(b), b0) == 0
 local names : colnames e(b)
 assert "`names'" == "edges edgecov_lazega_fr edgecov_lazega_cow"
-di as text "PASS: edgecov(lazega_fr lazega_cow)"
-* 3. other options: variables, and an option with suboptions
-_t_msg out nwergm lazega_adv, edges nodecov(seniority) nodecov(age)
+di as text "PASS: edgecov() twice equals edgecov(lazega_fr lazega_cow)"
+* 2. an option that cannot be repeated names the one-option form or says to give it once
+_t_msg out nwergm lazega_adv, edges gwespfree(.3) gwespfree(.8) method(mple)
 assert `rc' == 198
-assert strpos(`"`out'"', "nodecov(seniority age)")
-_t_msg out nwergm lazega_adv, edges hamming(lazega_fr) hamming(lazega_cow)
+assert strpos(`"`out'"', "gwespfree() is given more than once")
+assert !strpos(`"`out'"', "not allowed")
+_t_msg out nwergm lazega_adv, edges hamweight(lazega_fr) hamweight(lazega_cow) method(mple)
 assert `rc' == 198
-assert strpos(`"`out'"', "hamming(lazega_fr lazega_cow)")
-_t_msg out nwergm lazega_adv, edges nodefactor(seniority, base(1)) nodefactor(age)
-assert `rc' == 198
-assert strpos(`"`out'"', "nodefactor() is given more than once")
-di as text "PASS: other repeated options"
+assert strpos(`"`out'"', "hamweight() is given more than once")
+assert strpos(`"`out'"', "hamweight(lazega_fr lazega_cow)")
+di as text "PASS: options that cannot be repeated"
+* 3. a repeated option with suboptions is accepted
+nwergm lazega_adv, edges nodefactor(seniority, levels(1)) nodefactor(age, levels(2)) method(mple)
+di as text "PASS: repeated options with suboptions"
 * 4. names inside an option (structural(), operators()) are not counted, nor are options given once
 _t_msg out nwergm lazega_adv, edges nodecov(seniority) edgecov(lazega_fr) method(mple)
 assert `rc' == 0

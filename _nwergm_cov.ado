@@ -9,6 +9,47 @@ capture program drop _nwergm_cov
 program _nwergm_cov, rclass
 	version 14
 	syntax anything(name=term), SPEC(string) NODES(integer) DIRECTED(string) [TWOMODE(string)]
+	// a term given more than once with different suboptions (nodematch(a, diff) nodematch(b)) arrives as one spec whose
+	// pieces are separated by " @@ " (_nwergm_unify); every piece is registered like a term of its own, in the order given
+	if strpos(`"`spec'"', " @@ ") == 0 {
+		_nwergm_cov1 `term', spec(`"`spec'"') nodes(`nodes') directed(`directed') twomode(`twomode')
+		return add
+		exit
+	}
+	local rest `"`spec'"'
+	local allc ""
+	local allt ""
+	while `"`rest'"' != "" {
+		local p = strpos(`"`rest'"', " @@ ")
+		if `p' {
+			local piece = substr(`"`rest'"', 1, `p' - 1)
+			local rest = substr(`"`rest'"', `p' + 4, .)
+		}
+		else {
+			local piece `"`rest'"'
+			local rest ""
+		}
+		mata: st_local("__pre", (cols(__nwergm_last_M.coefnames) > 0 ? invtokens(__nwergm_last_M.coefnames) : ""))
+		_nwergm_cov1 `term', spec(`"`piece'"') nodes(`nodes') directed(`directed') twomode(`twomode')
+		local pc `"`r(cnames)'"'
+		local pt `"`r(temps)'"'
+		foreach n of local pc {
+			if `: list n in __pre' {
+				di "{p 0 0 2}{err}the term {bf:`term'(`piece')} gives the coefficient {bf:`n'} a second time; give each combination of term, variable and suboptions once.{p_end}"
+				exit 198
+			}
+		}
+		local allc "`allc' `pc'"
+		local allt "`allt' `pt'"
+	}
+	return local cnames "`allc'"
+	return local temps "`allt'"
+end
+
+capture program drop _nwergm_cov1
+program _nwergm_cov1, rclass
+	version 14
+	syntax anything(name=term), SPEC(string) NODES(integer) DIRECTED(string) [TWOMODE(string)]
 	if "`twomode'" == "true" & !inlist("`term'", "nodecov", "nodefactor", "nodematch", "nodematchdiff", "absdist", "edgecov") {
 		di "{err}{bf:`term'()} is not available for two-mode networks."
 		error 198

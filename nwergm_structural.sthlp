@@ -12,7 +12,8 @@
 {title:Terms and their option form}
 
 {pstd}
-Every term is an option of {cmd:nwergm}, written as in the table, and each term is given once: {cmd:nwergm net, edges nodematch(sex) gwesp(.5) twopath cycle(3 4)}. The same options work in
+Every term is an option of {cmd:nwergm}, written as in the table, and a term may be given more than once, each time with its own arguments (see
+{help nwergm_covterms##repeat:terms given more than once}): {cmd:nwergm net, edges nodematch(sex) gwesp(.5) twopath cycle(3 4)}. The same options work in
 {cmd:nwergm temporal}, {cmd:ergmito}, {cmd:multi} (also in {opt nterms()} and {opt lterms()}), {cmd:stergm} (also in {opt cross()} and {opt change()}) and {cmd:simulate}. The older
 form {cmd:structural(}{it:termlist}{cmd:)} with R's argument style is still accepted and gives the same fit.
 

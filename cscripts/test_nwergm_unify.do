@@ -3,7 +3,7 @@
 *      fit is the one of the option form (coefficients, names, V, ll);
 *  (2) the structural terms twopath, isolates, density, meandeg, transitive, cycle(), altkstar() may be
 *      given as options: the fit is the one of the structural() form;
-*  (3) both forms in one call; a term given twice is an error (r(198)).
+*  (3) both forms in one call; exactly the same term twice is an error (r(198)); other repeats are test_nwergm_repeat.
 cscript
 
 local nwcore : env NWCORE
@@ -217,8 +217,8 @@ _uni_cmp "nwergm lazega_adv, edges mutual nodematch(officenum) gwesp(.5) twopath
 * (3) duplicates and errors
 * ---------------------------------------------------------------------------
 _uni_bad 198 "nwergm lazega_adv, edges gwesp(.5) structural(gwesp(.5 fixed)) `m'"
-_uni_bad 198 "nwergm lazega_adv, edges nodematch(officenum) structural(nodematch(gender)) `m'"
-_uni_bad 198 "nwergm lazega_adv, edges structural(nodematch(officenum) nodematch(gender)) `m'"
+_uni_bad 198 "nwergm lazega_adv, edges nodematch(officenum) structural(nodematch(officenum)) `m'"
+_uni_bad 198 "nwergm lazega_adv, edges structural(nodematch(officenum) nodematch(officenum)) `m'"
 _uni_bad 198 "nwergm lazega_adv, edges structural(edges) `m'"
 _uni_bad 198 "nwergm lazega_adv, edges sender structural(sender) `m'"
 _uni_bad 198 "nwergm lazega_adv, edges twopath structural(twopath) `m'"

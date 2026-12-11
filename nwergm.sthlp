@@ -74,8 +74,9 @@ follow Stata's varlist rules); a token that is not a varlist is read as an expre
 {synopt:{opth nodeicov(varlist)}}Directed receiver-covariate effect; directed networks only{p_end}
 {synopt:{opth nodeocov(varlist)}}Directed sender-covariate effect; directed networks only{p_end}
 {synopt:{opt edgecov(netnames)}}Dyadic covariate effect, taken from an already-loaded network's own tie values; one coefficient per network. Several
-networks go into ONE {opt edgecov()}, for example {cmd:edgecov(lazega_fr lazega_cow)}; giving the option twice ({cmd:edgecov(lazega_fr) edgecov(lazega_cow)})
-is an error. The same holds for every option: list all variables or networks of a term in one option{p_end}
+networks go into one {opt edgecov()}, for example {cmd:edgecov(lazega_fr lazega_cow)}, or into several ({cmd:edgecov(lazega_fr) edgecov(lazega_cow)}); both give the same model.
+A term may be given more than once, each time with its own variables and suboptions, as in R: {cmd:nodematch(gender, diff) nodematch(office)}, {cmd:nodefactor(office, levels(1)) nodefactor(practice, levels(2))},
+{cmd:nodecov(age) nodecov(seniority)}, {cmd:gwesp(.3) gwesp(.8)}; see {help nwergm_covterms##repeat:terms given more than once}{p_end}
 {synopt:{it:more covariate terms}}{opt absdiffcat()}, {opt diff()}, {opt smalldiff()}, {opt sociality()}, {opt attrcov()}, {opt dyadcov()}, {opt mm()}, {opt nodecovrange()},
 {opt nodefactordistinct()}, level selection ({opt levels()}, {opt base()}) and {opt coeflabel()}: see {help nwergm_covterms}{p_end}
 {synopt:{opth absdist(varlist)}}Absolute-difference effect on a continuous node covariate: sum over ties of |x_i - x_j|{p_end}

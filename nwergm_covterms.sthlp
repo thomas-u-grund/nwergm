@@ -63,7 +63,7 @@ count.
 {opt nodes(numlist)} selects node positions, default {cmd:nodes(-1)} (first node dropped){p_end}
 {synopt:{opt attrcov(vars, mat(matname))}}edge covariate x(i,j) = mat(level of i, level of j) with a Stata matrix with one row and column per distinct level{p_end}
 {synopt:{opt edgecov(netnames|matnames)}}edge covariate from a network or an n x n Stata matrix (undirected: upper triangle); one coefficient each.
-Several networks or matrices go into one option, {cmd:edgecov(lazega_fr lazega_cow)}; {opt edgecov()} given twice is an error{p_end}
+Several networks or matrices go into one option, {cmd:edgecov(lazega_fr lazega_cow)}, or into several; both give the same model{p_end}
 {synopt:{opt dyadcov(netname|matname)}}directed networks: three coefficients (mutual, utri, ltri); undirected: same as {opt edgecov()}.
 An asymmetric directed covariate uses its upper triangle, as in R{p_end}
 {synoptline}
@@ -74,6 +74,34 @@ An asymmetric directed covariate uses its upper triangle, as in R{p_end}
 {phang}
 {opt coeflabel(old new [old new ...])} renames coefficients (R's {cmd:Label()} operator).
 
+
+{marker repeat}{...}
+{title:Terms given more than once}
+
+{pstd}
+As in R, a term may be given more than once, each time with its own variables and suboptions, and every call gives its own coefficients:
+{cmd:nwergm net, edges nodematch(gender, diff) nodematch(office)} is R's {cmd:nodematch("gender", diff=TRUE) + nodematch("office")};
+{cmd:nodefactor(office, levels(1)) nodefactor(practice, levels(2))}, {cmd:nodecov(age) nodecov(age^2)} and {cmd:gwesp(.3) gwesp(.8)} work the same way.
+The repeats may also stand inside {opt structural()} or be split between an option and {opt structural()}. The coefficients are named exactly as when the term is given once
+({cmd:nodematch_gender_1}, {cmd:nodematch_gender_2}, {cmd:nodematch_office}), they follow the order of the repeats, and the fit equals the fit of R's {cmd:ergm} for the same formula.
+Repeats with the same suboptions (or none) are one option to the program: {cmd:nodecov(age) nodecov(seniority)} is {cmd:nodecov(age seniority)}, {cmd:gwesp(.3) gwesp(.8)} is {cmd:gwesp(.3 .8)}.
+
+{pstd}
+These terms may be given more than once: {opt nodematch()}, {opt nodematchdiff()}, {opt nodecov()}, {opt nodeicov()}, {opt nodeocov()}, {opt nodefactor()}, {opt nodeifactor()}, {opt nodeofactor()},
+{opt nodemix()} (one-mode networks), {opt mm()}, {opt absdist()}, {opt absdiffcat()}, {opt diff()}, {opt smalldiff()}, {opt nodecovrange()},
+{opt nodeicovrange()}, {opt nodeocovrange()}, {opt nodefactordistinct()}, {opt nodeifactordistinct()}, {opt nodeofactordistinct()}, {opt edgecov()}, {opt dyadcov()}, {opt hamming()},
+{opt gwesp()}, {opt gwdsp()}, {opt gwnsp()}, {opt gwdegree()}, {opt gwodegree()}, {opt gwidegree()} (fixed decays), {opt esp()}, {opt dsp()}, {opt degree()}, {opt odegree()}, {opt idegree()},
+{opt kstar()}, {opt ostar()} and {opt istar()}. The last group takes a list of values and cannot carry different suboptions; the repeats are joined into one list.
+The terms of {opt structural()} that have no option of their own ({opt cycle()}, {opt twopath}, ...) were always repeatable inside {opt structural()}.
+
+{pstd}
+Exactly the same term, variable and suboptions twice is refused with a message (R would give a collinear term); so is a repeat that would give a coefficient name a second time,
+for example {cmd:nodefactor(office, levels(1)) nodefactor(office, levels(1 2))}. The terms that stay once-only are the flags ({cmd:edges}, {cmd:mutual}, {cmd:triangle}, ...), the curved
+terms with an estimated decay ({opt gwespfree()}, ... : a model has one curved term), the model-wide settings ({opt type()}, {opt gwcutoff()}, {opt hamweight()}), the two-mode terms
+with sub-arguments ({opt bcov1()}, {opt bdegree1()}, ...: give all their values in one option) and the operator terms; giving one of them twice stops with a message that says so.
+In {cmd:nwergm simulate} and for {opt nodemix()} of a two-mode network, repeats must be joinable into one list; a second decay of a {opt gw*()} term is refused there.
+In a model that mixes terms the coefficients stand in the fixed order of the program, as when each term is given once; the repeats of one term stay together in the order given. R orders the coefficients
+as the terms are written in the formula.
 
 {title:Differences from R}
 

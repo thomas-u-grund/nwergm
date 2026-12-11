@@ -25,7 +25,14 @@ program _nwergm_unify, rclass
 		di as err `"{p 0 0 2}`__err'{p_end}"'
 		exit 198
 	}
-	return local cmd `"`__new0'"'
+	// a term given more than once (nodematch(a, diff) nodematch(b), nodecov(x) nodecov(y), gwesp(.3) gwesp(.8)) is joined
+	// into one option; a call without a repeated term is returned as it is
+	mata: _nwergm_rep_run(st_local("__new0"))
+	if `"`__err'"' != "" {
+		di as err `"{p 0 0 2}`__err'{p_end}"'
+		exit 198
+	}
+	return local cmd `"`__new1'"'
 end
 
 mata:
@@ -430,6 +437,150 @@ string scalar _nwergm_unify_wordopts(string rowvector onm, string rowvector oar,
 	return(invtokens(outs))
 }
 
+// ---- terms given more than once ----
+// Terms that may be given more than once, each time with its own variables and suboptions, as in R's ergm
+// (nodematch("a", diff=TRUE) + nodematch("b")). Group A: the covariate terms of _nwergm_cov (their suboptions belong to the
+// variables of one option, so a repeat with other suboptions becomes one piece of the option, pieces separated by " @@ ").
+// Group B: terms with a list of values or networks only (the repeats are joined into one list; other suboptions cannot differ).
+string rowvector _nwergm_rep_a()
+{
+	return(("nodematch", "nodematchdiff", "nodecov", "nodeicov", "nodeocov", "nodecovrange", "nodeocovrange", "nodeicovrange",
+		"nodefactor", "nodeofactor", "nodeifactor", "nodefactordistinct", "nodeofactordistinct", "nodeifactordistinct",
+		"nodemix", "mm", "absdist", "absdiffcat", "diff", "smalldiff"))
+}
+
+string rowvector _nwergm_rep_b()
+{
+	return(("edgecov", "dyadcov", "hamming", "gwesp", "gwdsp", "gwnsp", "gwdegree", "gwodegree", "gwidegree", "esp", "dsp",
+		"degree", "odegree", "idegree", "kstar", "ostar", "istar"))
+}
+
+string rowvector _nwergm_rep_names()
+{
+	return((_nwergm_rep_a(), _nwergm_rep_b()))
+}
+
+// two argument tokens that name the same thing: equal text, or equal numbers (.5 and 0.5)
+real scalar _nwergm_rep_same(string scalar a, string scalar b)
+{
+	if (a == b) return(1)
+	if (strtoreal(a) < . & strtoreal(b) < .) return(strtoreal(a) == strtoreal(b))
+	return(0)
+}
+
+// the variables (or values) a head lists, when it is a plain list (no expression); a head with operators, parentheses or
+// blanks around a minus sign is compared as a whole
+string rowvector _nwergm_rep_items(string scalar head)
+{
+	if (ustrregexm(head, "[()+*/^<>=!&|~,]") | ustrregexm(head, "[ ]-|-[ ]")) return(head)
+	return(tokens(head))
+}
+
+void _nwergm_rep_run(string scalar s)
+{
+	real scalar i, j, k, c0, ga, nd, c1, last
+	string scalar head, optstr, name, hd, tl, txt, piece
+	string rowvector tk, onm, oar, otx, outs, ra, rb, hds, tls, its, its2
+	real rowvector ohs, rem, idx
+
+	st_local("__err", "")
+	st_local("__new1", s)
+	tk = tokens(s)
+	if (cols(tk) == 0) return
+	if (any(tk[1] :== ("valued", "version", "stergm"))) return
+	if (tk[1] == "ego" & ustrregexm(s, "(egoid|alters|egodegree)[ ]*\\(")) return
+	c0 = _nwergm_unify_comma(s)
+	if (c0 == 0) return
+	head = substr(s, 1, c0)
+	optstr = substr(s, c0 + 1, .)
+	if (!_nwergm_unify_items(optstr, 1, onm, oar, ohs, otx)) return
+	if (any(onm :== "nterms") | any(onm :== "lterms")) return
+	ra = _nwergm_rep_a()
+	rb = _nwergm_rep_b()
+	outs = otx
+	rem = J(1, cols(onm), 0)
+	nd = 0
+	for (i = 1; i <= cols(onm); i++) {
+		if (rem[i] | !ohs[i]) continue
+		name = onm[i]
+		ga = any(ra :== name)
+		if (!ga & !any(rb :== name)) continue
+		idx = select(1..cols(onm), (onm :== name) :& ohs)
+		if (cols(idx) < 2) continue
+		// the heads (variables, values, networks) and the suboptions of every occurrence
+		hds = J(1, 0, "")
+		tls = J(1, 0, "")
+		for (j = 1; j <= cols(idx); j++) {
+			c1 = _nwergm_unify_comma(oar[idx[j]])
+			if (c1 > 0) {
+				hd = strtrim(substr(oar[idx[j]], 1, c1 - 1))
+				tl = strtrim(substr(oar[idx[j]], c1 + 1, .))
+			}
+			else {
+				hd = strtrim(oar[idx[j]])
+				tl = ""
+			}
+			if (hd == "") {
+				st_local("__err", "the option {bf:" + name + "()} is given more than once and one of them is empty; give each one its variables.")
+				return
+			}
+			hds = (hds, hd)
+			tls = (tls, tl)
+		}
+		// exactly the same item with the same suboptions twice is a duplicate term (R would give a collinear term)
+		for (j = 1; j <= cols(hds); j++) {
+			its = _nwergm_rep_items(hds[j])
+			for (k = j + 1; k <= cols(hds); k++) {
+				if (tls[j] != tls[k]) continue
+				its2 = _nwergm_rep_items(hds[k])
+				for (last = 1; last <= cols(its); last++) {
+					for (c1 = 1; c1 <= cols(its2); c1++) {
+						if (_nwergm_rep_same(its[last], its2[c1])) {
+							st_local("__err", "the term {bf:" + name + "(" + its[last] + (tls[j] != "" ? ", " + tls[j] : "") + ")} is given more than once with the same suboptions; give each combination of term, variable and suboptions once.")
+							return
+						}
+					}
+				}
+			}
+		}
+		// the pieces: neighbouring occurrences with the same suboptions are one piece, as one option holds them
+		txt = ""
+		piece = ""
+		for (j = 1; j <= cols(hds); j++) {
+			if (j == 1) piece = hds[j]
+			else if (tls[j] == tls[j - 1]) piece = piece + " " + hds[j]
+			else {
+				txt = txt + (txt == "" ? "" : " @@ ") + piece + (tls[j - 1] != "" ? ", " + tls[j - 1] : "")
+				piece = hds[j]
+			}
+		}
+		txt = txt + (txt == "" ? "" : " @@ ") + piece + (tls[cols(tls)] != "" ? ", " + tls[cols(tls)] : "")
+		if (strpos(txt, " @@ ")) {
+			if (!ga) {
+				st_local("__err", "the option {bf:" + name + "()} is given more than once with different suboptions; list all its values or networks in one {bf:" + name + "()}.")
+				return
+			}
+			if (tk[1] == "simulate") {
+				st_local("__err", "the option {bf:" + name + "()} is given more than once with different suboptions; this is available in a fit of a one-mode network, not here.")
+				return
+			}
+		}
+		if (tk[1] == "simulate" & ustrregexm(name, "^gw")) {
+			st_local("__err", "the option {bf:" + name + "()} is given more than once; nwergm simulate takes one decay for it.")
+			return
+		}
+		outs[idx[1]] = name + "(" + txt + ")"
+		for (j = 2; j <= cols(idx); j++) rem[idx[j]] = 1
+		nd = 1
+	}
+	if (!nd) return
+	txt = ""
+	for (i = 1; i <= cols(onm); i++) {
+		if (!rem[i]) txt = txt + " " + outs[i]
+	}
+	st_local("__new1", head + txt)
+}
+
 void _nwergm_unify_run(string scalar s)
 {
 	real scalar i, n, q, c0, sim, ego, iss, ntk, changed, r
@@ -521,12 +672,12 @@ void _nwergm_unify_run(string scalar s)
 			keptn = (keptn, name)
 			continue
 		}
-		if (any(done :== on)) {
+		if (any(done :== on) & !any(_nwergm_rep_names() :== on)) {
 			st_local("__err", "structural(): the term {bf:" + on + "} is given twice. List all variables or values of a term in one {bf:" + on + "()}.")
 			return
 		}
 		segs = select(onm, !rem)
-		if (any(segs :== on)) {
+		if (any(segs :== on) & !any(_nwergm_rep_names() :== on)) {
 			st_local("__err", "the term {bf:" + on + "} is given both as an option and inside structural(); give it once.")
 			return
 		}

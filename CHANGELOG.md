@@ -3,6 +3,18 @@
 All notable changes to nwergm are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **A term can be given more than once, each time with its own variables and suboptions, as in R's ergm.** `nodematch(gender, diff) nodematch(office)`, `nodefactor(office, levels(1)) nodefactor(practice, levels(2))`,
+  `nodecov(age) nodecov(seniority)`, `gwesp(.3) gwesp(.8)` (the geometrically weighted terms with a fixed decay now also take several decays in one option, `gwesp(.3 .8)`) and the other covariate, list and
+  decay terms work as options and inside `structural()`; the coefficient names are those of the single call, in the order given, and the estimates equal R's (ergm 4.12.0). The same term, variable and suboptions twice, or a repeat that
+  would give a coefficient name twice, stops with a message. The curved terms, flags, `hamweight()`, `type()`, `gwcutoff()`, the two-mode terms with sub-arguments and `sociality()`/`attrcov()` stay once-only. Calls that give each term once are unchanged
+  (coefficients, covariance matrix and log-likelihood are bit-identical). Test `test_nwergm_repeat`; no change to the plugin or the Mata library.
+
+### Changed
+- An option given twice that cannot be repeated still stops with the message that says to give it once; `nodecov(a) nodecov(b)`, `edgecov(a) edgecov(b)` and `nodefactor(x, levels(1)) nodefactor(y)` are now valid.
+
 ## [1.21.1] - 2026-12-10
 
 **Summary.** Patch release: a clearer message when the compiled plugin is missing or cannot be loaded. No change to estimates, syntax or the manual.
