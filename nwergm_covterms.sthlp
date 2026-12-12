@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.21.1  10dec2026 version 1.0.0  author: Thomas Grund}{...}
+{* *! version 1.22.0  12dec2026 version 1.0.0  author: Thomas Grund}{...}
 
 
 {title:Title}
@@ -124,4 +124,4 @@ See {help nwergm##plugin:compiled plugin and Mata library}, {help nwergm##manual
 {helpb nwergm}, {helpb nwergm_estat}
 
 {hline}
-{pstd}{it:nwergm version 1.21.1, 10 December 2026}{p_end}{* nwversion}
+{pstd}{it:nwergm version 1.22.0, 12 December 2026}{p_end}{* nwversion}

@@ -5,6 +5,10 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.22.0] - 2026-12-12
+
+**Summary.** A term can be given more than once, each time with its own variables and suboptions, as in R's ergm (`nodematch(gender, diff) nodematch(office)`, `gwesp(.3 .8)`). No change to the plugin or the Mata library. The manual describes version 1.22.
+
 ### Added
 - **A term can be given more than once, each time with its own variables and suboptions, as in R's ergm.** `nodematch(gender, diff) nodematch(office)`, `nodefactor(office, levels(1)) nodefactor(practice, levels(2))`,
   `nodecov(age) nodecov(seniority)`, `gwesp(.3) gwesp(.8)` (the geometrically weighted terms with a fixed decay now also take several decays in one option, `gwesp(.3 .8)`) and the other covariate, list and
