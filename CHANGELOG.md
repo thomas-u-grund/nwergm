@@ -5,6 +5,13 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.22.1] - 2026-12-13
+
+**Summary.** Help files only; no change to the commands, the plugin or the Mata library.
+
+### Changed
+- `help nwergm` and `help nwergm structural` show every term as a plain option (`nwergm mynet, edges gwesp(.5)`). The `structural()` term list is a legacy form that is still accepted for old do-files.
+
 ## [1.22.0] - 2026-12-12
 
 **Summary.** A term can be given more than once, each time with its own variables and suboptions, as in R's ergm (`nodematch(gender, diff) nodematch(office)`, `gwesp(.3 .8)`). No change to the plugin or the Mata library. The manual describes version 1.22.

@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.22.0  12dec2026 author: Thomas Grund}{...}
+{* *! version 1.22.1  13dec2026 author: Thomas Grund}{...}
 {marker topic}
 {helpb nwtopical##analysis_statmodels:[NW-2.6.6] Statistical Estimation of Networks}
 
@@ -935,4 +935,4 @@ For a yes/no outcome on the actors of one network (smoking, adoption, taking a s
 {p_end}
 
 {hline}
-{pstd}{it:nwergm version 1.22.0, 12 December 2026}{p_end}{* nwversion}
+{pstd}{it:nwergm version 1.22.1, 13 December 2026}{p_end}{* nwversion}
