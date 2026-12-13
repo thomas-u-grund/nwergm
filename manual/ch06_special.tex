@@ -1,48 +1,51 @@
 \chapter{Structural terms, operators, constraints and simulation}\label{ch:special}
 
-This chapter describes the parts of \nwergm{} that go beyond the plain options of the terms: the terms written like R's terms inside \opt{structural()}, the operators of \ergm{} inside \opt{operators()}, fixed coefficients, constraints and observation processes, and simulation. Examples with output are in Chapter~\ref{ch:examples}.
+This chapter describes the parts of \nwergm{} that go beyond the basic terms: the further terms of \ergm{} and their argument forms, the operators of \ergm{} inside \opt{operators()}, fixed coefficients, constraints and observation processes, and simulation. Examples with output are in Chapter~\ref{ch:examples}.
 
-\section{Structural terms: \texttt{structural()}}\label{sec:structural}
+\section{Further terms}\label{sec:structural}
 
+Every term of \nwergm{} is an option:
 \begin{lstlisting}
-nwergm [netname], edges structural(termlist) [other options]
-nwergm simulate nodes, edges structural(termlist) theta() [other options]
+nwergm [netname], edges term [term(arguments) ...] [other options]
+nwergm simulate nodes, edges term [term(arguments) ...] theta() [other options]
 \end{lstlisting}
-\emph{termlist} is a list of terms written like R's terms, separated by blanks: \emph{term} or \emph{term}\texttt{(}\emph{arguments}\texttt{)}. Arguments have R's names and defaults (\emph{name}\texttt{=}\emph{value}); values are numbers, variable names, network names, or lists of numbers separated by blanks (R's \texttt{c(1,2,3)} is written \texttt{d=1 2 3}), and R's logical arguments are written as bare words (\texttt{diff}, \texttt{fixed}, \texttt{semi}, \texttt{homophily}) or \emph{name}\texttt{=TRUE}. The first argument may be given without its name, as in R. For example,
+For example,
 \begin{lstlisting}
-. nwergm mynet, edges structural(twopath triangle(attr=sex diff) cycle(k=3 4) altkstar(lambda=0.8 fixed))
+. nwergm mynet, edges twopath triangle(attr=sex diff) cycle(3 4) altkstar(lambda=0.8 fixed)
 \end{lstlisting}
-A node attribute is a numeric variable of the current dataset, one row per node. The coefficients are named after R's coefficient names with \texttt{\_} for the period, for example \texttt{triangle\_sex\_1}, \texttt{cycle3}, \texttt{odeg1\_sex\_2}, \texttt{threetrail\_RRR}. Terms that depend on more than the covariates of a dyad make the model dyad-dependent, so that Monte Carlo maximum likelihood is the default. \texttt{density} and \texttt{meandeg} are collinear with \opt{edges}; \opt{edges} may be left out when one of them is used instead. \opt{structural()} runs in the native plugin and has no slower fallback.
+The arguments of the further terms have \ergm{}'s names and defaults (\emph{name}\texttt{=}\emph{value}); values are numbers, variable names, network names, or lists of numbers separated by blanks (R's \texttt{c(1,2,3)} is written \texttt{d=1 2 3}), and R's logical arguments are written as bare words (\texttt{diff}, \texttt{fixed}, \texttt{semi}, \texttt{homophily}) or \emph{name}\texttt{=TRUE}. The first argument may be given without its name, as in R. A node attribute is a numeric variable of the current dataset, one row per node. The coefficients are named after R's coefficient names with \texttt{\_} for the period, for example \texttt{triangle\_sex\_1}, \texttt{cycle3}, \texttt{odeg1\_sex\_2}, \texttt{threetrail\_RRR}. Terms that depend on more than the covariates of a dyad make the model dyad-dependent, so that Monte Carlo maximum likelihood is the default. \texttt{density} and \texttt{meandeg} are collinear with \opt{edges}; \opt{edges} may be left out when one of them is used instead. These terms run in the native plugin and have no slower fallback.
 
-\paragraph{Terms as options.} Every term of Table~\ref{tab:syntax} is an option of \nwergm{}, for example \texttt{nwergm net, edges nodematch(sex) gwesp(0.5) twopath cycle(3 4)}; the same options work in \texttt{nwergm temporal}, \texttt{ergmito}, \texttt{multi} (also in \opt{nterms()} and \opt{lterms()}), \texttt{stergm} (also in \opt{cross()} and \opt{change()}) and \texttt{simulate}. A term may be given more than once with its own arguments (Chapter~\ref{ch:options}), for example \texttt{nodematch(sex, diff) nodematch(office)} or \texttt{gwesp(.3) gwesp(.8)}. The older form \opt{structural(termlist)} with R's argument style is still accepted and gives the same fit; there the geometrically weighted terms follow R (\texttt{gwesp(decay=0.5 fixed)} is \opt{gwesp(0.5)}, without \texttt{fixed} it is \opt{gwespfree(0.5)}).
+The options work in the same way in \texttt{nwergm temporal}, \texttt{ergmito}, \texttt{multi} (also in \opt{nterms()} and \opt{lterms()}), \texttt{stergm} (also in \opt{cross()} and \opt{change()}) and \texttt{simulate}. A term may be given more than once with its own arguments (Chapter~\ref{ch:options}), for example \texttt{nodematch(sex, diff) nodematch(office)} or \texttt{gwesp(.3) gwesp(.8)}.
+
+\paragraph{The legacy form \texttt{structural()}.} Do-files written for earlier versions may list terms inside \opt{structural(termlist)}. This form is still accepted and gives the same fit, but the options are the preferred form. Inside it the geometrically weighted terms follow R's argument style (\texttt{gwesp(decay=0.5 fixed)} is \opt{gwesp(0.5)}, without \texttt{fixed} it is \opt{gwespfree(0.5)}).
 
 \begin{table}[ht]
 \centering\footnotesize
 \caption{Terms and their option form}\label{tab:syntax}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}p{4.8cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{8.6cm}@{}}
 \toprule
-Term & Network & Option form & In \opt{structural()}\\
+Term & Network & Option form\\
 \midrule
-density, meandeg, twopath, isolates, balance & both & \texttt{twopath} & \texttt{twopath}\\
-cycle & both & \texttt{cycle(3 4, semi)} & \texttt{cycle(k=3 4 semi)}\\
-triangle & both & \texttt{triangle}, \texttt{triangle(attr=a diff)} & \texttt{triangle(attr=a diff)}\\
-threetrail, threepath, triadcensus, localtriangle, nsp & both & \texttt{nsp(d=1 2 type=OTP)} & \texttt{nsp(d=1 2 type=OTP)}\\
-edges, sender, receiver & both & \texttt{edges} & \texttt{edges}\\
-covariate terms & both & \texttt{nodematch(a, diff)} & \texttt{nodematch(a, diff)}\\
-esp, dsp & both & \texttt{esp(1 2)} & \texttt{esp(d=1 2)}\\
-gwesp, gwdsp, gwnsp & both & \texttt{gwesp(.5)}; \texttt{gwespfree(.5)} & \texttt{gwesp(decay=.5 fixed)}; without \texttt{fixed}: curved\\
-isolatededges, degree1.5, degcrossprod, degcor, opentriad & undirected & \texttt{opentriad} & \texttt{opentriad}\\
-concurrent, concurrentties & undirected & \texttt{concurrent}, \texttt{concurrent(by=a)} & \texttt{concurrent(by=a)}\\
-altkstar & undirected & same text & \texttt{altkstar(lambda=2 fixed)}\\
-tripercent & undirected & same text & \texttt{tripercent(attr=a diff)}\\
-degree, degrange, kstar & undirected & \texttt{degree(1 2)}; \texttt{degree(d=1 2 by=a)} & \texttt{degree(d=1 2 by=a)}\\
-gwdegree & undirected & \texttt{gwdegree(.5)}; \texttt{gwdegree(decay=.5 fixed attr=a)} & \texttt{gwdegree(decay=.5 fixed)} with \texttt{attr=} for a by-attribute term\\
-m2star, odegree1.5, idegree1.5, transitive, intransitive, nearsimmelian, simmelian, simmelianties & directed & \texttt{transitive} & \texttt{transitive}\\
-asymmetric, ttriple, ctriple & directed & \texttt{ttriple(attr=a diff)}; \texttt{ctriple} & \texttt{ttriple(attr=a diff)}\\
-mutual & directed & \texttt{mutual}; \texttt{mutual(same=a diff)} & \texttt{mutual(same=a diff)}, \texttt{mutual(by=a)}\\
-odegree, idegree, odegrange, idegrange, ostar, istar & directed & \texttt{odegree(1 2)}; \texttt{odegree(d=1 2 by=a)} & \texttt{odegree(d=1 2 by=a)}\\
-transitiveties, cyclicalties & directed & \texttt{transitiveties}; \texttt{transitiveties(attr=a)} & \texttt{transitiveties(attr=a)}\\
-gwodegree, gwidegree & directed & \texttt{gwodegree(.5)}; \texttt{gwodegree(decay=.5 fixed attr=a)} & \texttt{gwodegree(decay=.5 fixed)}\\
+density, meandeg, twopath, isolates, balance & both & \texttt{twopath}\\
+cycle & both & \texttt{cycle(3 4, semi)}\\
+triangle & both & \texttt{triangle}, \texttt{triangle(attr=a diff)}\\
+threetrail, threepath, triadcensus, localtriangle, nsp & both & \texttt{nsp(d=1 2 type=OTP)}\\
+edges, sender, receiver & both & \texttt{edges}\\
+covariate terms & both & \texttt{nodematch(a, diff)}\\
+esp, dsp & both & \texttt{esp(1 2)}\\
+gwesp, gwdsp, gwnsp & both & \texttt{gwesp(.5)}; \texttt{gwespfree(.5)}\\
+isolatededges, degree1.5, degcrossprod, degcor, opentriad & undirected & \texttt{opentriad}\\
+concurrent, concurrentties & undirected & \texttt{concurrent}, \texttt{concurrent(by=a)}\\
+altkstar & undirected & \texttt{altkstar(lambda=2 fixed)}\\
+tripercent & undirected & \texttt{tripercent(attr=a diff)}\\
+degree, degrange, kstar & undirected & \texttt{degree(1 2)}; \texttt{degree(d=1 2 by=a)}\\
+gwdegree & undirected & \texttt{gwdegree(.5)}; \texttt{gwdegree(decay=.5 fixed attr=a)}\\
+m2star, odegree1.5, idegree1.5, transitive, intransitive, nearsimmelian, simmelian, simmelianties & directed & \texttt{transitive}\\
+asymmetric, ttriple, ctriple & directed & \texttt{ttriple(attr=a diff)}; \texttt{ctriple}\\
+mutual & directed & \texttt{mutual}; \texttt{mutual(same=a diff)}\\
+odegree, idegree, odegrange, idegrange, ostar, istar & directed & \texttt{odegree(1 2)}; \texttt{odegree(d=1 2 by=a)}\\
+transitiveties, cyclicalties & directed & \texttt{transitiveties}; \texttt{transitiveties(attr=a)}\\
+gwodegree, gwidegree & directed & \texttt{gwodegree(.5)}; \texttt{gwodegree(decay=.5 fixed attr=a)}\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -56,14 +59,14 @@ The terms (their definition is that of \ergm{}):
 
 \paragraph{Where the result is not simply R's.} (1) \texttt{degcor} and \texttt{degcrossprod} are scaled by quantities of the observed network, as in R, and are therefore not available in \texttt{nwergm simulate}. (2) \texttt{altkstar} without \texttt{fixed} is R's default, the curved form with an estimated $\lambda$. It is estimated by the pseudolikelihood with starting values given by \opt{init(\emph{edges weight lambda})}, as R needs them to fit this term, and has the coefficients \texttt{altkstar} and \texttt{altkstar\_lambda}; \texttt{altkstar(lambda=\emph{\#} fixed)} is the fixed form. (3) The \texttt{levels=} argument of the attribute terms is not available: all levels of the attribute are used.
 
-\paragraph{Two kinds of affiliations (not in \ergm{}).} On an undirected two-mode network two further terms are accepted in \opt{structural()}; they have no counterpart in \ergm{} and their statistics are evaluated in the native plugin. Let the first mode be the actors and the second mode affiliations of two or more kinds (players, agencies and clubs). \texttt{tpstarcov(x=}\emph{net}\texttt{ attr=}\emph{var}\texttt{)} is the sum, over the actors, of the values of the symmetric covariate network \emph{net} over the unordered pairs of partners of the actor (a covariate network that is not symmetric is used as $M+M'$); \emph{var} is 0 for the actors and not 0 for the affiliations. \texttt{tpcoloc(attr=}\emph{var}\texttt{)} counts, for every affiliation $a$ with $\emph{var}=-1$ and every pair of actors $p,q$ that both have $a$ as a partner, the pairs $(y,z)$ of a partner $y$ of $p$ and a partner $z$ of $q$ whose keys $\emph{var}>0$ are equal: with the club as the key it counts the pairs of actors who share an agency and a club, with the country of the club as the key the pairs who share an agency and the country of their clubs. The coefficient names are \texttt{tpstarcov\_}\emph{net} and \texttt{tpcoloc\_}\emph{var}. The check against \ergm{} 4.12.0: for a covariate network that is nonzero only between agencies and clubs, \texttt{tpstarcov} equals the weighted sum of the \ergm{} term \texttt{b1twostar} over the agency--club pairs, and \texttt{tpcoloc} equals brute-force counts and the matrix identity $\sum_{p<q}(\text{shared agencies})(\sum_k n_{pk}n_{qk})$, on three random networks; the sampler is checked against the exact distribution of a toy sample space (see the constraints below).
+\paragraph{Two kinds of affiliations (not in \ergm{}).} On an undirected two-mode network two further terms are available, which for now are written inside \opt{structural()}; they have no counterpart in \ergm{} and their statistics are evaluated in the native plugin. Let the first mode be the actors and the second mode affiliations of two or more kinds (players, agencies and clubs). \texttt{tpstarcov(x=}\emph{net}\texttt{ attr=}\emph{var}\texttt{)} is the sum, over the actors, of the values of the symmetric covariate network \emph{net} over the unordered pairs of partners of the actor (a covariate network that is not symmetric is used as $M+M'$); \emph{var} is 0 for the actors and not 0 for the affiliations. \texttt{tpcoloc(attr=}\emph{var}\texttt{)} counts, for every affiliation $a$ with $\emph{var}=-1$ and every pair of actors $p,q$ that both have $a$ as a partner, the pairs $(y,z)$ of a partner $y$ of $p$ and a partner $z$ of $q$ whose keys $\emph{var}>0$ are equal: with the club as the key it counts the pairs of actors who share an agency and a club, with the country of the club as the key the pairs who share an agency and the country of their clubs. The coefficient names are \texttt{tpstarcov\_}\emph{net} and \texttt{tpcoloc\_}\emph{var}. The check against \ergm{} 4.12.0: for a covariate network that is nonzero only between agencies and clubs, \texttt{tpstarcov} equals the weighted sum of the \ergm{} term \texttt{b1twostar} over the agency--club pairs, and \texttt{tpcoloc} equals brute-force counts and the matrix identity $\sum_{p<q}(\text{shared agencies})(\sum_k n_{pk}n_{qk})$, on three random networks; the sampler is checked against the exact distribution of a toy sample space (see the constraints below).
 
 \section{Operators: \texttt{operators()}}\label{sec:operators}
 
 \begin{lstlisting}
 nwergm [netname], edges operators(oplist) [other options]
 \end{lstlisting}
-\emph{oplist} is a list of operator calls separated by blanks, written like R's operator terms: \emph{Name}\texttt{(}\emph{terms}[\texttt{,} \emph{suboptions}]\texttt{)}; the names are not case sensitive. The \emph{terms} inside an operator are written as options of \nwergm{}, for example \texttt{triangle nodematch(sex) gwesp(0.5) kstar(2)} or \texttt{structural(twopath)}; they give the statistics of the operator in the order in which they are written, as in an R formula. An operator can be used inside another operator, for example \texttt{Sum(F(triangle, filter(nodematch(sex))) | S(triangle, attrs(age>30)), label(a))}. The coefficient names are those of R (\texttt{Sum\~{}a}, \texttt{S(age>30)\~{}triangle}, \texttt{Symmetrize(strong)\~{}triangle}, \texttt{Proj1\~{}edges}) with the period written as an underscore. An operator makes the model dyad-dependent unless its terms are dyad-independent and the operator itself introduces no dependence; Monte Carlo maximum likelihood is then the default. All operators run in the native plugin; there is no slower fallback.
+\emph{oplist} is a list of operator calls separated by blanks, written like R's operator terms: \emph{Name}\texttt{(}\emph{terms}[\texttt{,} \emph{suboptions}]\texttt{)}; the names are not case sensitive. The \emph{terms} inside an operator are written as options of \nwergm{}, for example \texttt{triangle nodematch(sex) gwesp(0.5) kstar(2)} or \texttt{twopath}; they give the statistics of the operator in the order in which they are written, as in an R formula. An operator can be used inside another operator, for example \texttt{Sum(F(triangle, filter(nodematch(sex))) | S(triangle, attrs(age>30)), label(a))}. The coefficient names are those of R (\texttt{Sum\~{}a}, \texttt{S(age>30)\~{}triangle}, \texttt{Symmetrize(strong)\~{}triangle}, \texttt{Proj1\~{}edges}) with the period written as an underscore. An operator makes the model dyad-dependent unless its terms are dyad-independent and the operator itself introduces no dependence; Monte Carlo maximum likelihood is then the default. All operators run in the native plugin; there is no slower fallback.
 
 \footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.5cm}>{\raggedright\arraybackslash}p{11.2cm}@{}}

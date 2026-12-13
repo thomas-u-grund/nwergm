@@ -31,7 +31,7 @@ nwwebuse lazega, nwclear
 encode practice, generate(prac)
 nwergm lazega_fr, edges mutual nodematch(prac) operators(Symmetrize(triangle, rule(strong))) seed(1)
 *# st_fit
-nwergm lazega_fr, edges mutual nodematch(prac) structural(twopath cycle(k=3)) seed(1)
+nwergm lazega_fr, edges mutual nodematch(prac) twopath cycle(3) seed(1)
 *# lab_fit
 nwergm lazega_fr, edges mutual nodematch(prac) coeflabel(nodematch_prac samepractice) 
 *# fix_fit

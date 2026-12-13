@@ -86,7 +86,7 @@ Option & Description\\
 \opt{odegrange()} \opt{odegrangeto()}, \opt{idegrange()} \opt{idegrangeto()} & The same for out- and in-degree. Directed.\\
 \opt{esp(numlist)} & One coefficient per $d$: tied dyads with exactly $d$ shared partners.\\
 \opt{dsp(numlist)} & One coefficient per $d$: all dyads with exactly $d$ shared partners. An exhaustive list of $d$ is collinear.\\
-\opt{triangle} & Number of triangles. On a directed network, as in R, the number of transitive plus cyclic triples (the statistic of \opt{structural(triangle)}).\\
+\opt{triangle} & Number of triangles. On a directed network, as in R, the number of transitive plus cyclic triples.\\
 \opt{ctriple} & Number of cyclic triples. Directed.\\
 \opt{transitiveties}, \opt{cyclicalties} & Tied arcs $i\to j$ for which a two-path $i\to k\to j$ (resp.\ $j\to k\to i$) exists. Directed.\\
 \bottomrule
@@ -128,8 +128,8 @@ Option & Description (R term)\\
 \toprule
 Option & Description\\
 \midrule\endhead
-\opt{structural(termlist)} & Further structural terms written like R's terms, with R's argument names (\opt{twopath}, \opt{transitive}, \opt{cycle(k=3 4)}, \opt{altkstar(lambda=0.8 fixed)}, \opt{degree(d=1 2 by=sex)}, \opt{triangle(attr=sex diff)}, \ldots). It also takes the terms that are options of their own (\opt{edges}, \opt{nodematch()}, \opt{gwesp()}, \ldots), so that one termlist can hold the whole model. Section~\ref{sec:structural}.\\
-\opt{twopath}, \opt{isolates}, \opt{cycle(3 4)}, \opt{opentriad}, \ldots & Every structural term of \opt{structural()} can be given as an option of the same name, with the same arguments and the same fit; a term is given in one of the two places only. Table~\ref{tab:syntax}.\\
+\opt{twopath}, \opt{isolates}, \opt{cycle(3 4)}, \opt{opentriad}, \ldots & The further terms of \ergm{}, each an option of the same name with \ergm{}'s arguments. Section~\ref{sec:structural}, Table~\ref{tab:syntax}.\\
+\opt{structural(termlist)} & Legacy form of these terms, still accepted for older do-files; use the options. Section~\ref{sec:structural}.\\
 \opt{operators(oplist)} & Operator terms of R: \texttt{Sum}, \texttt{Prod}, \texttt{S}, \texttt{F}, \texttt{NodematchFilter}, \texttt{Symmetrize}, \texttt{Project}, \texttt{I}, \texttt{For}, \texttt{Label}, \texttt{Log}, \texttt{Exp}, \texttt{Offset}, \texttt{Curve}. Section~\ref{sec:operators}.\\
 \opt{coeflabel(old new \ldots)} & Renames coefficients (R's \texttt{Label()}).\\
 \opt{logstat(names)}, \opt{expstat(names)} & Replaces the statistic of each named coefficient by its natural logarithm (suboption \opt{log0(\#)} for the value of $\log 0$, default $-1/\sqrt{\epsilon}$) or by its exponential (R's \texttt{Log()}, \texttt{Exp()} applied to one term of the model). Cannot be combined with \opt{fixdensity} or a curved term.\\

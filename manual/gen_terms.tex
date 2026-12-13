@@ -13,11 +13,11 @@ ergm term & nwergm syntax and remarks & Types, class & Validation against ergm \
 \endhead
 \bottomrule
 \endfoot
-\opt{density} & \opt{structural(density)} & u d b, DI & statistic equals R's; MPLE to $10^{-8}$\\\addlinespace[3pt]
+\opt{density} & \opt{density} & u d b, DI & statistic equals R's; MPLE to $10^{-8}$\\\addlinespace[3pt]
 \opt{edges} & \opt{edges}\newline Required in every model, unless density or meandeg (collinear with it) stands in for it. & u d b, DI & statistic equals R's; MPLE to $10^{-6}$\\\addlinespace[3pt]
 \opt{hamming} & \opt{hamming(netname)}\newline Reference must be a loaded network; R's cov=/attrname=/defaultweight= not supported. & u d b, DI & MPLE to $10^{-9}$\\\addlinespace[3pt]
-\opt{meandeg} & \opt{structural(meandeg)} & u d b, DI & statistic equals R's; MPLE to $10^{-8}$\\\addlinespace[3pt]
-\opt{mutual} & \opt{mutual}\newline \opt{structural(mutual[(same=attr [diff])]), structural(mutual(by=attr))}\newline Directed networks only. R's keep= and levels= are not available. & d, DD & statistic equals R's; MPLE to $10^{-5}$\\\addlinespace[3pt]
+\opt{meandeg} & \opt{meandeg} & u d b, DI & statistic equals R's; MPLE to $10^{-8}$\\\addlinespace[3pt]
+\opt{mutual} & \opt{mutual[(same=attr [diff])]}\newline \opt{mutual(by=attr)}\newline Directed networks only. R's keep= and levels= are not available. & d, DD & statistic equals R's; MPLE to $10^{-5}$\\\addlinespace[3pt]
 \end{longtable}
 \normalsize
 
@@ -36,26 +36,26 @@ ergm term & nwergm syntax and remarks & Types, class & Validation against ergm \
 \endhead
 \bottomrule
 \endfoot
-\opt{concurrent} & \opt{concurrent}\newline \opt{structural(concurrent[(by=attr)])}\newline Undirected networks only. & u b, DD & statistic equals R's; MPLE to $10^{-9}$\\\addlinespace[3pt]
-\opt{concurrentties} & \opt{structural(concurrentties[(by=attr)])} & u b, DD & statistic equals R's; MPLE to $10^{-6}$\\\addlinespace[3pt]
-\opt{degcor} & \opt{structural(degcor)} & u b, DD & statistic equals R's; MPLE to $10^{-7}$\\\addlinespace[3pt]
-\opt{degcrossprod} & \opt{structural(degcrossprod)} & u b, DD & statistic equals R's; MPLE to $10^{-8}$\\\addlinespace[3pt]
-\opt{degrange} & \opt{degrange(numlist) degrangeto(numlist)}\newline \opt{structural(degrange(from=numlist [to=numlist] [by=attr] [homophily]))}\newline Undirected networks only. & u b, DD & statistic equals R's; MPLE to $10^{-5}$\\\addlinespace[3pt]
-\opt{degree} & \opt{degree(numlist)}\newline \opt{structural(degree(d=numlist [by=attr] [homophily]))}\newline Undirected networks only, as in R. & u b, DD & statistic equals R's; MPLE to $10^{-7}$\\\addlinespace[3pt]
-\opt{degree1.5} & \opt{structural(degree1.5)} & u b, DD & statistic equals R's; MPLE to $10^{-7}$; MCMLE within noise\\\addlinespace[3pt]
-\opt{idegrange} & \opt{idegrange(numlist) idegrangeto(numlist)}\newline \opt{structural(idegrange(...))}\newline Directed only. & d, DD & statistic equals R's; MPLE to $10^{-8}$\\\addlinespace[3pt]
-\opt{idegree} & \opt{idegree(numlist)}\newline \opt{structural(idegree(d=numlist [by=attr] [homophily]))}\newline Directed networks only. A level with no node that R reports as -Inf or NA is reported as 0. & d, DD & statistic equals R's; MPLE to $10^{-7}$\\\addlinespace[3pt]
-\opt{idegree1.5} & \opt{structural(idegree1.5)} & d, DD & statistic equals R's; MPLE to $10^{-7}$\\\addlinespace[3pt]
-\opt{isolatededges} & \opt{structural(isolatededges)} & u b, DD & statistic equals R's; MPLE to $10^{-9}$\\\addlinespace[3pt]
-\opt{isolates} & \opt{structural(isolates)} & u b, DD & statistic equals R's; MPLE to $10^{-5}$\\\addlinespace[3pt]
-\opt{istar} & \opt{istar(numlist)}\newline \opt{structural(istar(k=numlist [attr=attr]))}\newline Directed only. & d, DD & statistic equals R's; MPLE to $10^{-5}$\\\addlinespace[3pt]
-\opt{kstar} & \opt{kstar(numlist)}\newline \opt{structural(kstar(k=numlist [attr=attr]))}\newline Undirected networks only. & u b, DD & statistic equals R's; MPLE to $10^{-6}$\\\addlinespace[3pt]
-\opt{m2star} & \opt{structural(m2star)} & d, DD & statistic equals R's; MPLE to $10^{-8}$; MCMLE within noise\\\addlinespace[3pt]
-\opt{odegrange} & \opt{odegrange(numlist) odegrangeto(numlist)}\newline \opt{structural(odegrange(...))}\newline Directed only. & d, DD & statistic equals R's; MPLE to $10^{-6}$\\\addlinespace[3pt]
-\opt{odegree} & \opt{odegree(numlist)}\newline \opt{structural(odegree(d=numlist [by=attr] [homophily]))}\newline Directed networks only. & d, DD & statistic equals R's; MPLE to $10^{-6}$\\\addlinespace[3pt]
-\opt{odegree1.5} & \opt{structural(odegree1.5)} & d, DD & statistic equals R's; MPLE to $10^{-7}$; MCMLE within noise\\\addlinespace[3pt]
-\opt{ostar} & \opt{ostar(numlist)}\newline \opt{structural(ostar(k=numlist [attr=attr]))}\newline Directed only. & d, DD & statistic equals R's; MPLE to $10^{-6}$\\\addlinespace[3pt]
-\opt{twopath} & \opt{structural(twopath)} & u d b, DD & statistic equals R's; MPLE to $10^{-6}$\\\addlinespace[3pt]
+\opt{concurrent} & \opt{concurrent[(by=attr)]}\newline Undirected networks only. & u b, DD & statistic equals R's; MPLE to $10^{-9}$\\\addlinespace[3pt]
+\opt{concurrentties} & \opt{concurrentties[(by=attr)]} & u b, DD & statistic equals R's; MPLE to $10^{-6}$\\\addlinespace[3pt]
+\opt{degcor} & \opt{degcor} & u b, DD & statistic equals R's; MPLE to $10^{-7}$\\\addlinespace[3pt]
+\opt{degcrossprod} & \opt{degcrossprod} & u b, DD & statistic equals R's; MPLE to $10^{-8}$\\\addlinespace[3pt]
+\opt{degrange} & \opt{degrange(numlist) degrangeto(numlist)}\newline \opt{degrange(from=numlist [to=numlist] [by=attr] [homophily])}\newline Undirected networks only. & u b, DD & statistic equals R's; MPLE to $10^{-5}$\\\addlinespace[3pt]
+\opt{degree} & \opt{degree(numlist)}\newline \opt{degree(d=numlist [by=attr] [homophily])}\newline Undirected networks only, as in R. & u b, DD & statistic equals R's; MPLE to $10^{-7}$\\\addlinespace[3pt]
+\opt{degree1.5} & \opt{degree1.5} & u b, DD & statistic equals R's; MPLE to $10^{-7}$; MCMLE within noise\\\addlinespace[3pt]
+\opt{idegrange} & \opt{idegrange(numlist) idegrangeto(numlist)}\newline \opt{idegrange(from=numlist [to=numlist] [by=attr] [homophily])}\newline Directed only. & d, DD & statistic equals R's; MPLE to $10^{-8}$\\\addlinespace[3pt]
+\opt{idegree} & \opt{idegree(numlist)}\newline \opt{idegree(d=numlist [by=attr] [homophily])}\newline Directed networks only. A level with no node that R reports as -Inf or NA is reported as 0. & d, DD & statistic equals R's; MPLE to $10^{-7}$\\\addlinespace[3pt]
+\opt{idegree1.5} & \opt{idegree1.5} & d, DD & statistic equals R's; MPLE to $10^{-7}$\\\addlinespace[3pt]
+\opt{isolatededges} & \opt{isolatededges} & u b, DD & statistic equals R's; MPLE to $10^{-9}$\\\addlinespace[3pt]
+\opt{isolates} & \opt{isolates} & u b, DD & statistic equals R's; MPLE to $10^{-5}$\\\addlinespace[3pt]
+\opt{istar} & \opt{istar(numlist)}\newline \opt{istar(k=numlist [attr=attr])}\newline Directed only. & d, DD & statistic equals R's; MPLE to $10^{-5}$\\\addlinespace[3pt]
+\opt{kstar} & \opt{kstar(numlist)}\newline \opt{kstar(k=numlist [attr=attr])}\newline Undirected networks only. & u b, DD & statistic equals R's; MPLE to $10^{-6}$\\\addlinespace[3pt]
+\opt{m2star} & \opt{m2star} & d, DD & statistic equals R's; MPLE to $10^{-8}$; MCMLE within noise\\\addlinespace[3pt]
+\opt{odegrange} & \opt{odegrange(numlist) odegrangeto(numlist)}\newline \opt{odegrange(from=numlist [to=numlist] [by=attr] [homophily])}\newline Directed only. & d, DD & statistic equals R's; MPLE to $10^{-6}$\\\addlinespace[3pt]
+\opt{odegree} & \opt{odegree(numlist)}\newline \opt{odegree(d=numlist [by=attr] [homophily])}\newline Directed networks only. & d, DD & statistic equals R's; MPLE to $10^{-6}$\\\addlinespace[3pt]
+\opt{odegree1.5} & \opt{odegree1.5} & d, DD & statistic equals R's; MPLE to $10^{-7}$; MCMLE within noise\\\addlinespace[3pt]
+\opt{ostar} & \opt{ostar(numlist)}\newline \opt{ostar(k=numlist [attr=attr])}\newline Directed only. & d, DD & statistic equals R's; MPLE to $10^{-6}$\\\addlinespace[3pt]
+\opt{twopath} & \opt{twopath} & u d b, DD & statistic equals R's; MPLE to $10^{-6}$\\\addlinespace[3pt]
 \end{longtable}
 \normalsize
 
@@ -74,27 +74,27 @@ ergm term & nwergm syntax and remarks & Types, class & Validation against ergm \
 \endhead
 \bottomrule
 \endfoot
-\opt{asymmetric} & \opt{structural(asymmetric[(attr=attr [diff])])} & d, DD & statistic equals R's; MPLE to $10^{-6}$\\\addlinespace[3pt]
-\opt{balance} & \opt{structural(balance)}\newline A triad-count term (types 102 and 300 of the triad census; an odd number of ties in an undirected triad), not a signed-network term. & u d b, DD & statistics, MPLE and MCMLE\\\addlinespace[3pt]
-\opt{ctriple} & \opt{ctriple}\newline \opt{structural(ctriple[(attr=attr [diff])])}\newline Directed networks only. & d, DD & statistic equals R's; MPLE to $10^{-7}$\\\addlinespace[3pt]
-\opt{cycle} & \opt{structural(cycle(k=numlist [semi]))} & d, DD & statistic equals R's; MPLE to $10^{-6}$; MCMLE within noise\\\addlinespace[3pt]
+\opt{asymmetric} & \opt{asymmetric[(attr=attr [diff])]} & d, DD & statistic equals R's; MPLE to $10^{-6}$\\\addlinespace[3pt]
+\opt{balance} & \opt{balance}\newline A triad-count term (types 102 and 300 of the triad census; an odd number of ties in an undirected triad), not a signed-network term. & u d b, DD & statistics, MPLE and MCMLE\\\addlinespace[3pt]
+\opt{ctriple} & \opt{ctriple[(attr=attr [diff])]}\newline Directed networks only. & d, DD & statistic equals R's; MPLE to $10^{-7}$\\\addlinespace[3pt]
+\opt{cycle} & \opt{cycle(numlist [, semi])} & d, DD & statistic equals R's; MPLE to $10^{-6}$; MCMLE within noise\\\addlinespace[3pt]
 \opt{cyclicalties} & \opt{cyclicalties}\newline Directed only (R also accepts undirected). & d, DD & MPLE to $10^{-9}$\\\addlinespace[3pt]
 \opt{dsp} & \opt{dsp(numlist) [type()]}\newline R's type= -> type() option (applies to the whole model). An exhaustive d-range is collinear (as in R). & u d b, DD & MPLE to $10^{-8}$\\\addlinespace[3pt]
 \opt{esp} & \opt{esp(numlist) [type()]}\newline R's type= -> type() option (applies to the whole model). & u d b, DD & MPLE to $10^{-8}$\\\addlinespace[3pt]
-\opt{intransitive} & \opt{structural(intransitive)} & d, DD & statistic equals R's; MPLE to $10^{-8}$\\\addlinespace[3pt]
-\opt{localtriangle} & \opt{structural(localtriangle(x=netname))} & u d b, DD & statistic equals R's on two networks\\\addlinespace[3pt]
-\opt{nearsimmelian} & \opt{structural(nearsimmelian)} & d, DD & statistic equals R's; MPLE to $10^{-10}$\\\addlinespace[3pt]
-\opt{nsp} & \opt{structural(nsp(d=numlist [type=OTP|ITP|OSP|ISP|RTP]))} & u d b, DD & statistic equals R's; MPLE to $10^{-5}$\\\addlinespace[3pt]
-\opt{opentriad} & \opt{structural(opentriad)} & u b, DD & statistic equals R's; MPLE equals that of ergm 4.13.0-8255 (development version)\\\addlinespace[3pt]
-\opt{simmelian} & \opt{structural(simmelian)} & d, DD & statistic equals R's; MPLE to $10^{-8}$\\\addlinespace[3pt]
-\opt{simmelianties} & \opt{structural(simmelianties)} & d, DD & statistic equals R's; MPLE to $10^{-8}$\\\addlinespace[3pt]
-\opt{threetrail} & \opt{structural(threetrail[(keep=numlist)])} & u d b, DD & statistic equals R's; MPLE to $10^{-7}$\\\addlinespace[3pt]
-\opt{transitive} & \opt{structural(transitive)} & d, DD & statistic equals R's; MPLE to $10^{-6}$; MCMLE within noise\\\addlinespace[3pt]
+\opt{intransitive} & \opt{intransitive} & d, DD & statistic equals R's; MPLE to $10^{-8}$\\\addlinespace[3pt]
+\opt{localtriangle} & \opt{localtriangle(x=netname)} & u d b, DD & statistic equals R's on two networks\\\addlinespace[3pt]
+\opt{nearsimmelian} & \opt{nearsimmelian} & d, DD & statistic equals R's; MPLE to $10^{-10}$\\\addlinespace[3pt]
+\opt{nsp} & \opt{nsp(d=numlist [type=OTP|ITP|OSP|ISP|RTP])} & u d b, DD & statistic equals R's; MPLE to $10^{-5}$\\\addlinespace[3pt]
+\opt{opentriad} & \opt{opentriad} & u b, DD & statistic equals R's; MPLE equals that of ergm 4.13.0-8255 (development version)\\\addlinespace[3pt]
+\opt{simmelian} & \opt{simmelian} & d, DD & statistic equals R's; MPLE to $10^{-8}$\\\addlinespace[3pt]
+\opt{simmelianties} & \opt{simmelianties} & d, DD & statistic equals R's; MPLE to $10^{-8}$\\\addlinespace[3pt]
+\opt{threetrail} & \opt{threetrail[(keep=numlist)]} & u d b, DD & statistic equals R's; MPLE to $10^{-7}$\\\addlinespace[3pt]
+\opt{transitive} & \opt{transitive} & d, DD & statistic equals R's; MPLE to $10^{-6}$; MCMLE within noise\\\addlinespace[3pt]
 \opt{transitiveties} & \opt{transitiveties}\newline Directed only (R also accepts undirected). & d, DD & MPLE to $10^{-7}$\\\addlinespace[3pt]
-\opt{triadcensus} & \opt{structural(triadcensus[(levels=numlist)])} & u d b, DD & statistic equals R's; MPLE to $10^{-7}$\\\addlinespace[3pt]
-\opt{triangle} & \opt{triangle}\newline \opt{structural(triangle[(attr=attr [diff])])} & u d b, DD & statistic equals R's; MPLE to $10^{-5}$; MCMLE within noise\\\addlinespace[3pt]
-\opt{tripercent} & \opt{structural(tripercent[(attr=attr [diff])])} & u b, DD & statistic equals R's (to $10^{-6}$); MPLE to $10^{-7}$\\\addlinespace[3pt]
-\opt{ttriple} & \opt{structural(ttriple[(attr=attr [diff])])} & d, DD & statistic equals R's; MPLE to $10^{-6}$; MCMLE within noise\\\addlinespace[3pt]
+\opt{triadcensus} & \opt{triadcensus[(levels=numlist)]} & u d b, DD & statistic equals R's; MPLE to $10^{-7}$\\\addlinespace[3pt]
+\opt{triangle} & \opt{triangle[(attr=attr [diff])]} & u d b, DD & statistic equals R's; MPLE to $10^{-5}$; MCMLE within noise\\\addlinespace[3pt]
+\opt{tripercent} & \opt{tripercent[(attr=attr [diff])]} & u b, DD & statistic equals R's (to $10^{-6}$); MPLE to $10^{-7}$\\\addlinespace[3pt]
+\opt{ttriple} & \opt{ttriple[(attr=attr [diff])]} & d, DD & statistic equals R's; MPLE to $10^{-6}$; MCMLE within noise\\\addlinespace[3pt]
 \end{longtable}
 \normalsize
 
@@ -113,7 +113,7 @@ ergm term & nwergm syntax and remarks & Types, class & Validation against ergm \
 \endhead
 \bottomrule
 \endfoot
-\opt{altkstar} & \opt{structural(altkstar(lambda=\# fixed))}\newline \opt{structural(altkstar) with init()}\newline {\itshape partial.} Estimated lambda (R: fixed = FALSE, the default) is available for method(mple) with init() only: R cannot fit it with its default starting values and its MCMLE does not converge on the test networks, so nothing exists to compare an MCMLE with. & u b, curved & fixed form: statistic and MPLE; curved form: map, gradient and MPLE from given starting values (to $10^{-5}$)\\\addlinespace[3pt]
+\opt{altkstar} & \opt{altkstar(lambda=\# fixed)}\newline \opt{altkstar with init()}\newline {\itshape partial.} Estimated lambda (R: fixed = FALSE, the default) is available for method(mple) with init() only: R cannot fit it with its default starting values and its MCMLE does not converge on the test networks, so nothing exists to compare an MCMLE with. & u b, curved & fixed form: statistic and MPLE; curved form: map, gradient and MPLE from given starting values (to $10^{-5}$)\\\addlinespace[3pt]
 \opt{gwdegree} & \opt{gwdegree(\#)}\newline \opt{gwdegreefree(\#)}\newline Fixed decay gwdegree(), curved gwdegreefree() (undirected). nwergm also accepts gwdegree() on a directed network, which R refuses. & u, curved & statistic equals R's; MPLE to $10^{-5}$ except the cases named in the remark\\\addlinespace[3pt]
 \opt{gwdsp} & \opt{gwdsp(\#)}\newline \opt{gwdspfree(\#)}\newline \opt{type()}\newline Fixed decay gwdsp(), curved gwdspfree(). The curved fit on a boundary solution can end elsewhere than R. & u d b, curved & MPLE to $10^{-8}$ except the cases named in the remark\\\addlinespace[3pt]
 \opt{gwesp} & \opt{gwesp(\#)}\newline \opt{gwespfree(\#)}\newline \opt{type(OTP|ITP|OSP|ISP|RTP)}\newline R's default is fixed=FALSE; in nwergm gwesp() has a fixed decay and gwespfree() estimates it. RTP agrees with R 4.12.0 only when R is run with cache.sp=FALSE (a defect of that release). R's cutoff= is not available. The curved fit on a boundary solution (decay near 0) can end elsewhere than R. & u d b, curved & statistic equals R's; MPLE to $10^{-6}$ except the cases named in the remark\\\addlinespace[3pt]

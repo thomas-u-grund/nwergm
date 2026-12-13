@@ -66,39 +66,40 @@ SYNTAX = {
     "nodemix": "nodemix(varlist [, levels() levelvalues() levels2() base()])",
     "smalldiff": "smalldiff(varlist, cutoff(#))",
     "sociality": "sociality(varlist [, nodes() levels()])",
-    # structural(): the argument forms of the help file nwergm_structural
+    # further argument forms of the help file nwergm_structural
     "edges": "edges",
     "gwesp": "gwesp(#); gwespfree(#); type(OTP|ITP|OSP|ISP|RTP)",
     "gwdsp": "gwdsp(#); gwdspfree(#); type()", "gwnsp": "gwnsp(#); gwnspfree(#); type()",
     "gwdegree": "gwdegree(#); gwdegreefree(#)", "gwodegree": "gwodegree(#); gwodegreefree(#)", "gwidegree": "gwidegree(#); gwidegreefree(#)",
     "gwb1degree": "bgwdegree1(# [, attr() levels()]); bgwdegreefree1(#)", "gwb2degree": "bgwdegree2(# [, attr() levels()]); bgwdegreefree2(#)",
     "gwb1dsp": "bgwdsp1(#); bgwdspfree1(#)", "gwb2dsp": "bgwdsp2(#); bgwdspfree2(#)",
-    "isolatededges": "structural(isolatededges)",
-    "degree1.5": "structural(degree1.5)", "odegree1.5": "structural(odegree1.5)", "idegree1.5": "structural(idegree1.5)",
-    "concurrentties": "structural(concurrentties[(by=attr)])",
-    "altkstar": "structural(altkstar(lambda=# fixed)); structural(altkstar) with init()",
-    "tripercent": "structural(tripercent[(attr=attr [diff])])",
-    "asymmetric": "structural(asymmetric[(attr=attr [diff])])",
-    "ttriple": "structural(ttriple[(attr=attr [diff])])",
-    "cycle": "structural(cycle(k=numlist [semi]))",
-    "threetrail": "structural(threetrail[(keep=numlist)])",
-    "triadcensus": "structural(triadcensus[(levels=numlist)])",
-    "localtriangle": "structural(localtriangle(x=netname))",
-    "nsp": "structural(nsp(d=numlist [type=OTP|ITP|OSP|ISP|RTP]))",
-    "triangle": "triangle; structural(triangle[(attr=attr [diff])])",
-    "ctriple": "ctriple; structural(ctriple[(attr=attr [diff])])",
-    "mutual": "mutual; structural(mutual[(same=attr [diff])]), structural(mutual(by=attr))",
-    "concurrent": "concurrent; structural(concurrent[(by=attr)])",
-    "degree": "degree(numlist); structural(degree(d=numlist [by=attr] [homophily]))",
-    "odegree": "odegree(numlist); structural(odegree(d=numlist [by=attr] [homophily]))",
-    "idegree": "idegree(numlist); structural(idegree(d=numlist [by=attr] [homophily]))",
-    "degrange": "degrange(numlist) degrangeto(numlist); structural(degrange(from=numlist [to=numlist] [by=attr] [homophily]))",
-    "odegrange": "odegrange(numlist) odegrangeto(numlist); structural(odegrange(...))",
-    "idegrange": "idegrange(numlist) idegrangeto(numlist); structural(idegrange(...))",
-    "kstar": "kstar(numlist); structural(kstar(k=numlist [attr=attr]))",
-    "ostar": "ostar(numlist); structural(ostar(k=numlist [attr=attr]))",
-    "istar": "istar(numlist); structural(istar(k=numlist [attr=attr]))",
+    "concurrentties": "concurrentties[(by=attr)]",
+    "altkstar": "altkstar(lambda=# fixed); altkstar with init()",
+    "tripercent": "tripercent[(attr=attr [diff])]", "asymmetric": "asymmetric[(attr=attr [diff])]",
+    "ttriple": "ttriple[(attr=attr [diff])]", "cycle": "cycle(numlist [, semi])",
+    "threetrail": "threetrail[(keep=numlist)]", "triadcensus": "triadcensus[(levels=numlist)]",
+    "localtriangle": "localtriangle(x=netname)", "nsp": "nsp(d=numlist [type=OTP|ITP|OSP|ISP|RTP])",
+    "triangle": "triangle[(attr=attr [diff])]", "ctriple": "ctriple[(attr=attr [diff])]",
+    "mutual": "mutual[(same=attr [diff])]; mutual(by=attr)", "concurrent": "concurrent[(by=attr)]",
+    "degree": "degree(numlist); degree(d=numlist [by=attr] [homophily])",
+    "odegree": "odegree(numlist); odegree(d=numlist [by=attr] [homophily])",
+    "idegree": "idegree(numlist); idegree(d=numlist [by=attr] [homophily])",
+    "degrange": "degrange(numlist) degrangeto(numlist); degrange(from=numlist [to=numlist] [by=attr] [homophily])",
+    "odegrange": "odegrange(numlist) odegrangeto(numlist); odegrange(from=numlist [to=numlist] [by=attr] [homophily])",
+    "idegrange": "idegrange(numlist) idegrangeto(numlist); idegrange(from=numlist [to=numlist] [by=attr] [homophily])",
+    "kstar": "kstar(numlist); kstar(k=numlist [attr=attr])", "ostar": "ostar(numlist); ostar(k=numlist [attr=attr])",
+    "istar": "istar(numlist); istar(k=numlist [attr=attr])",
 }
+
+
+def unwrap(s):
+    """the option form of a term: drop a structural( ... ) wrapper"""
+    while "structural(" in s:
+        i = s.index("structural("); j = i + len("structural("); depth = 1
+        while depth:
+            depth += {"(": 1, ")": -1}.get(s[j], 0); j += 1
+        s = s[:i] + s[i + len("structural("):j - 1] + s[j:]
+    return s
 
 # remarks: replace the free text of the inventory where that is out of date
 REMARK = {
@@ -301,11 +302,11 @@ with open(os.path.join(here, "gen_terms.tex"), "w") as f:
         f.write("\\bottomrule\n\\endfoot\n")
         for x in xs:
             t = x["term"]
-            syn = SYNTAX.get(t) or x["nwergm_syntax"]
+            syn = unwrap(SYNTAX.get(t) or x["nwergm_syntax"])
             if syn.startswith("operators("): syn = syn
             parts = [p.strip() for p in re.split(r";\s+(?=[a-z])", syn)] if k != "ops" else [syn]
             cell = "\\newline ".join(tt(p) for p in parts)
-            rm = remark(x)
+            rm = unwrap(remark(x))
             if status(x) == "partial": cell += "\\newline {\\itshape partial.} "
             elif rm: cell += "\\newline "
             if rm: cell += tex(rm)

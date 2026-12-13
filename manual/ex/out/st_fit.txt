@@ -1,4 +1,4 @@
-. nwergm lazega_fr, edges mutual nodematch(prac) structural(twopath cycle(k=3)) seed(1)
+. nwergm lazega_fr, edges mutual nodematch(prac) twopath cycle(3) seed(1)
 
 Exponential-family random graph model
 

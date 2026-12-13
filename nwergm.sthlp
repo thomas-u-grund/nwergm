@@ -48,7 +48,7 @@ diagnostic reports are described in {help nwergm_estimation}.{p_end}
 {p2col:{it:{help nwergm##sharedpartner_effects:sharedpartner_effects}}}fixed (non-geometric) shared-partner count terms, and the directed shared-partner {opt type()} selector{p_end}
 {p2col:{it:{help nwergm##triad_effects_directed:triad_effects_directed}}}directed triad-closure existence-indicator terms{p_end}
 {p2col:{it:{help nwergm##nodelevel_effects:nodelevel_effects}}}dyadic-covariate and per-node fixed-effect terms{p_end}
-{p2col:{opt structural(termlist)}}the terms of the model in R's style; an older form of the options, which give the same fit; see {help nwergm_structural}{p_end}
+{p2col:{opt structural(termlist)}}legacy form of the term options, kept for older do-files; see {help nwergm_structural}{p_end}
 {p2col:{opt operators(oplist)}}operator terms of R's ergm ({opt Sum}, {opt Prod}, {opt S}, {opt F}, {opt NodematchFilter}, {opt Symmetrize}, {opt Project}, {opt I}, {opt For}, {opt Label}, {opt Log},
 {opt Exp}, {opt Offset}, {opt Curve}) and the statistic transforms {opt logstat()}/{opt expstat()}, see {help nwergm_operators}{p_end}
 {p2col:{it:{help nwergm##estimation_control:estimation_control}}}estimation method, MCMC tuning, constraints, and output control{p_end}
@@ -57,8 +57,7 @@ diagnostic reports are described in {help nwergm_estimation}.{p_end}
 {synopthdr}
 {synoptline}
 {syntab:Required}
-{synopt:{opt edges}}Include the {cmd:edges} term (density/intercept); required, unless {opt structural()} contains {cmd:density} or {cmd:meandeg} (or one of them is given as an option), which
-stand in for it; may also be written {cmd:structural(edges ...)}{p_end}
+{synopt:{opt edges}}Include the {cmd:edges} term (density/intercept); required, unless {opt density} or {opt meandeg} is given, which stand in for it{p_end}
 
 {marker covariate_effects}{...}
 {syntab:Node and dyadic covariate effects}
@@ -545,7 +544,7 @@ also explains how missing dyads and missing covariate values are handled.
 {opt theta(numlist)}
 [{opt directed}
 {opt bipartite(#)}
-{opt structural(termlist)}
+{it:further terms}
 {opt nsim(int)}
 {opt mcmcburnin(int)}
 {opt mcmcinterval(int)}
@@ -574,7 +573,7 @@ the native plugin and cannot be combined with {opt bipartite()}.
 {marker simulate_terms}{...}
 {pstd}
 {cmd:nwergm simulate} supports the term options of the {cmd:nwergm} {bf:Syntax} section above with fixed decay, the
-two-mode terms of {help nwergm_bipartite:nwergm (two-mode)} without the curved ones, and {opt structural()}. The
+two-mode terms of {help nwergm_bipartite:nwergm (two-mode)} without the curved ones, and the terms of {help nwergm_structural}. The
 covariate terms of {help nwergm_covterms} ({opt absdiffcat()}, {opt diff()}, {opt smalldiff()}, {opt sociality()},
 {opt attrcov()}, {opt dyadcov()}, {opt mm()}, the {opt *covrange()} and {opt *factordistinct()} terms), the curved
 (free-decay) terms, {opt operators()}, {opt offset()}, {opt freedyads()}, {opt blockdiag()} and {opt fixdensity} are
@@ -615,7 +614,7 @@ Broadly: {opt edges}, {opt mutual}, the node-attribute terms ({opt nodematch()},
 {opt nodefactor()} ...), the degree and triad terms ({opt degree()}, {opt odegree()}, {opt idegree()},
 {opt concurrent}, {opt triangle}, {opt ctriple}), {opt nodeofactor()}/{opt nodeifactor()}, the star terms
 ({opt kstar()}, {opt ostar()}, {opt istar()}), the ranges and shared-partner counts ({opt degrange()},
-{opt esp()}, {opt dsp()}), {opt transitiveties}/{opt cyclicalties}, the terms of {opt structural()} (on a
+{opt esp()}, {opt dsp()}), {opt transitiveties}/{opt cyclicalties}, the terms of {help nwergm_structural} (on a
 directed network {opt triangle} is one of them), {opt sender}/{opt receiver}, the dyadic covariates
 ({opt edgecov()}, {opt hamming()}) and last the geometrically weighted terms. A term with several
 statistics (e.g. {opt nodefactor()} with several non-base levels, or {opt degree(2 3 4)}) takes that many
