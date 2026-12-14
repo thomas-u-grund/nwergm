@@ -28,7 +28,8 @@ observed density, as R does;{p_end}
 {phang2}- reports the number of missing dyads in {cmd:e(nmissing)}. Statistics of the observed network ({cmd:e(ties)}) count observed ties only.{p_end}
 
 {pstd}
-Missing dyads cannot be combined with {opt freedyads()}, {opt blockdiag()} or {opt fixdensity}.
+A missing dyad that a constraint on dyads holds fixed ({opt blockdiag()}, {opt freedyads()}, {opt constraints(fixedas())} and the like) is left out. Missing dyads cannot be
+combined with a constraint that fixes the number of ties or the degrees ({opt fixdensity}, {opt constraints(edges)}, {opt constraints(degrees)} and the like).
 
 {pstd}
 {bf:Missing covariates.} As in R, a nodal attribute with a missing value in a term ({opt nodecov()}, {opt nodematch()}, {opt nodefactor()} ...)

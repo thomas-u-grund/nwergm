@@ -113,8 +113,8 @@ The coefficient names are {cmd:tpstarcov_}{it:net} and {cmd:tpcoloc_}{it:var}. A
 group) draws networks with the observed degree of every node by a typed swap: two actors exchange one affiliation of the same group. The sample space is that of the networks with the observed
 degree sequence in which every actor keeps within its bounds; the number of ties is constant, so {opt edges} drops out of the model.
 {cmd:constraints(b1degrees + b2degrees + bd(}{it:...}{cmd:))} uses the same
-swap. With a dyad-dependent constraint {cmd:method(mcmle)} and {cmd:method(cd)} start from zeros and do not compute the (discarded) pseudolikelihood fit, and the starting values of
-{opt init()} are kept. {cmd:method(cd)} runs in the plugin for models with {opt tpstarcov()} or {opt tpcoloc()}.
+swap. With a dyad-dependent constraint {cmd:method(mcmle)} and {cmd:method(cd)} do not compute the pseudolikelihood fit. They start from zeros, or from the values of
+{opt init()}; with degree bounds {cmd:method(mcmle)} without {opt init()} starts from a contrastive-divergence fit. {cmd:method(cd)} runs in the plugin for models with {opt tpstarcov()} or {opt tpcoloc()}.
 
 {phang2}{cmd:. nwergm ex, edges structural(tpstarcov(x=we attr=cls) tpcoloc(attr=kclub)) constraints(degrees + bd(attribs = isag iscl, maxout = mx mx, minout = mn mn)) method(mcmle)}{p_end}
 

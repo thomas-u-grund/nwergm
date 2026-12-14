@@ -1020,9 +1020,15 @@ program _nwergm_fit, eclass
 		local __ergm_nmiss = r(nmiss)
 	}
 	else local __ergm_nmiss 0
-	if `__ergm_nmiss' > 0 & ("`freedyads'" != "" | "`blockdiag'" != "" | "`fixdensity'" != "") {
-		di "{p 0 0 2}{err}missing dyads cannot currently be combined with freedyads(), blockdiag() or fixdensity.{p_end}"
-		error 198
+	// constraints that fix the number of ties or the degrees cannot be combined with missing dyads: the missing-data
+	// chain toggles single dyads (ergm 4.12.0 stops on these too)
+	if `__ergm_nmiss' > 0 {
+		local __ergm_fixcount = "`fixdensity'" != ""
+		if regexm(lower(`"`constraints' `obsconstraints'"'), "(^|[^a-z0-9_])(edges|degrees|nodedegrees|odegrees|idegrees|b1degrees|b2degrees|degreedist|odegreedist|idegreedist|b1degreedist|b2degreedist)([^a-z0-9_]|$)") local __ergm_fixcount 1
+		if `__ergm_fixcount' {
+			di "{p 0 0 2}{err}missing dyads cannot be combined with a constraint that fixes the number of ties or the degrees (fixdensity, constraints(edges), constraints(degrees) and the like). Degree bounds (bd()) and constraints on dyads (blockdiag(), blocks(), fixedas(), fixallbut()) can be used.{p_end}"
+			error 198
+		}
 	}
 
 	// --- spcache (Part XXV performance work, the development notes unit
@@ -2402,7 +2408,8 @@ program _nwergm_fit, eclass
 	}
 	// the missing-dyad row filter must see the same dyad mask the design matrix was built with (the informative
 	// dyads), so it runs before the mask is restored below
-	if `__ergm_nmiss' > 0 {
+	// (no pseudolikelihood design is built under a dyad-dependent constraint, so there is nothing to filter)
+	if `__ergm_nmiss' > 0 & !`__tp_skipmple' {
 		mata: `__nw_D' = select(`__nw_D', ergm_mple_keep(__nwergm_last_G, __nwergm_missmat))
 	}
 	if `__obs_info' {
@@ -2981,6 +2988,22 @@ program _nwergm_fit, eclass
 		if `"`targetstats'"' != "" {
 			mata: ergm_tgt_set(__nwergm_last_M, `"`targetstats'"')
 		}
+		// Under a dyad-dependent constraint there is no pseudolikelihood to start from, and a start at zero can be far
+		// from the estimate (slow fits).  With degree bounds take the starting values from a contrastive-divergence fit
+		// (as R's ergm); the other constraints are no faster for it.
+		// init(), cd, sa and curved models are left as they are, and a failed start keeps the zeros.
+		if `__con_active' & "`method'" == "mcmle" & "`mainmethod'" != "sa" & !`__ergm_curved' & `"`init'"' == "" {
+			if "`con_dind'" == "0" & regexm(lower(`"`constraints'"'), "(^|[^a-z0-9_])bd *[(]") {
+				tempname __cdstart
+				capture mata: `__cdstart' = ErgmCD(__nwergm_last_M, __nwergm_last_G, `__theta0', `mcmleiterations', `cdnsteps', `cdsamplesize', `__ergm_propfn', 0, 0.5, 0.5)
+				local __rc_cd = _rc
+				if `__rc_cd' == 1 exit 1
+				if `__rc_cd' == 0 mata: if (!hasmissing(`__cdstart'.coef)) `__theta0' = `__cdstart'.coef;;
+				capture mata: mata drop `__cdstart'
+				mata: _ergm_con_resetG(__nwergm_last_G, __nwergm_ties0)
+			}
+		}
+
 		tempname __fit
 		if `__obs_active' {
 			mata: `__fit' = ErgmMCMLEObs(__nwergm_last_M, __nwergm_last_G, __nwergm_obs_G, __nwergm_obs_par, __nwergm_obs_cols, `__theta0', `mcmleiterations', `mcmcburnin', `mcmcinterval', `mcmcsamplesize', ("`verbose'"!=""))

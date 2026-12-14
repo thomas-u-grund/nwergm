@@ -17,6 +17,9 @@ program _nwergm_miss, rclass
 		capture mata: mata drop __nwergm_missmat
 		capture confirm number 0
 		mata: __nwergm_missmat = ergm_missing_dyads(*(`netobj'->get_matrix()), __nwergm_last_G)
+		// a missing dyad that the sample-space constraint holds fixed (blockdiag(), freedyads(), a dyad constraint) takes
+		// no part in the missing-data chain: only the free missing dyads are sampled, imputed and left out
+		mata: if (__nwergm_last_G.has_dyadmask) __nwergm_missmat = __nwergm_missmat :* (__nwergm_last_G.freedyadmat :!= 0);;
 		mata: st_numscalar("`nm'", ergm_count_missing(__nwergm_missmat, ("`directed'"=="true")))
 		return scalar nmiss = scalar(`nm')
 		if scalar(`nm') > 0 {

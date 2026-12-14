@@ -5,6 +5,17 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Results that change
+- With degree bounds (`constraints(bd())`), `method(mcmle)` without `init()` now starts from a contrastive-divergence fit instead of zeros. Estimates of such fits differ within their Monte Carlo error from those of 1.22.1.
+
+### Changed
+- Fits with degree bounds are about two to three times faster.
+- Missing dyads can be combined with `blockdiag()` and `freedyads()`. A missing dyad that a constraint on dyads holds fixed is left out of the missing-data sampling.
+
+### Fixed
+- Missing dyads with `constraints(bd())` stopped with a Mata conformability error.
+- Missing dyads with a constraint that fixes the number of ties or the degrees stopped with a Mata error; they now stop with a message.
+
 ## [1.22.1] - 2026-12-13
 
 **Summary.** Help files only; no change to the commands, the plugin or the Mata library.
