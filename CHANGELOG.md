@@ -5,6 +5,10 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.22.2] - 2026-12-14
+
+**Summary.** Missing dyads together with sample-space constraints (two crashes fixed), faster fits with degree bounds, known issues in the manual rewritten. No change to the plugin or the Mata library.
+
 ### Results that change
 - With degree bounds (`constraints(bd())`), `method(mcmle)` without `init()` now starts from a contrastive-divergence fit instead of zeros. Estimates of such fits differ within their Monte Carlo error from those of 1.22.1.
 

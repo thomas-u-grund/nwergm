@@ -1,6 +1,6 @@
 # NOTICE
 
-<!--version-->**Version 1.22.1** (released 13 December 2026)<!--/version-->
+<!--version-->**Version 1.22.2** (released 14 December 2026)<!--/version-->
 
 nwergm is Copyright (C) 2026 Thomas U. Grund and is distributed under the GNU General Public License, version 3 (file `LICENSE`).
 
