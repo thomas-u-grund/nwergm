@@ -5,6 +5,11 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.22.3] - 2026-12-20
+
+### Changed
+- Rebuilt for nwcommands 3.60.0 (the core Mata library changed); requires core 3.60.0 or later. No change of results or syntax.
+
 ## [1.22.2] - 2026-12-14
 
 **Summary.** Missing dyads together with sample-space constraints (two crashes fixed), faster fits with degree bounds, known issues in the manual rewritten. No change to the plugin or the Mata library.

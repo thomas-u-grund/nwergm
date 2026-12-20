@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.22.2  14dec2026 author: Thomas Grund}{...}
+{* *! version 1.22.3  20dec2026 author: Thomas Grund}{...}
 {vieweralsosee "nwergm" "help nwergm"}{...}
 {vieweralsosee "nwergm temporal" "help nwergm_temporal"}{...}
 {vieweralsosee "nwergm estimation" "help nwergm_estimation"}{...}
@@ -159,4 +159,4 @@ Krivitsky, P. N. and M. S. Handcock. 2023. tergm: Fit, simulate and diagnose mod
 {psee}{help nwergm}, {help nwergm_temporal}, {help nwergm_estimation}{p_end}
 
 {hline}
-{pstd}{it:nwergm version 1.22.2, 14 December 2026}{p_end}{* nwversion}
+{pstd}{it:nwergm version 1.22.3, 20 December 2026}{p_end}{* nwversion}

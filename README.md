@@ -1,6 +1,6 @@
 # nwergm
 
-<!--version-->**Version 1.22.2** (released 14 December 2026)<!--/version-->
+<!--version-->**Version 1.22.3** (released 20 December 2026)<!--/version-->
 
 Exponential-family random graph models (ERGM) for Stata, with a native MCMC plugin. Part of the [nwcommands](https://nwcommands.org) family of Stata packages for network analysis.
 
@@ -23,7 +23,7 @@ Install the core package first, then nwergm (Stata 17 or later; Stata/BE is enou
 . net install nwergm, from(https://raw.githubusercontent.com/thomas-u-grund/nwergm/main/) replace
 ```
 
-`nwergm` needs nwcommands (core) version 3.52.0 or later. `nwinstall, modelpkg(nwergm)` installs it from within the core, and `nwinstall, everything` installs the core and all model packages. For a given release, point `from()` at its tag, for example `from(https://raw.githubusercontent.com/thomas-u-grund/nwergm/vX.Y.Z/)` (the tags are listed under Releases). `nwergm version` shows the package, core and plugin versions. The package ships compiled plugins for macOS, Linux and Windows, with the C source in `native/`; if a plugin or the Mata library does not load in your Stata, `nwinstall, buildplugin(nwergm)` and `nwinstall, buildmata(nwergm)` rebuild them.
+`nwergm` needs nwcommands (core) version 3.60.0 or later. `nwinstall, modelpkg(nwergm)` installs it from within the core, and `nwinstall, everything` installs the core and all model packages. For a given release, point `from()` at its tag, for example `from(https://raw.githubusercontent.com/thomas-u-grund/nwergm/vX.Y.Z/)` (the tags are listed under Releases). `nwergm version` shows the package, core and plugin versions. The package ships compiled plugins for macOS, Linux and Windows, with the C source in `native/`; if a plugin or the Mata library does not load in your Stata, `nwinstall, buildplugin(nwergm)` and `nwinstall, buildmata(nwergm)` rebuild them.
 
 ## Example
 
